@@ -230,8 +230,6 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, size.x, 66), Color(0.05, 0.04, 0.08, 0.92))
 	draw_rect(Rect2(0, size.y - 50, size.x, 50), Color(0.05, 0.04, 0.08, 0.92))
 	draw_string(font, Vector2(36, 45), "MAP", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.8, 0.45))
-	var public := ROOMS.keys().filter(func(n: String) -> bool: return been.has(n) or not n in SECRET)
-	draw_string(font, Vector2(size.x - 436, 43), "Rooms found: %d of %d" % [been.size(), public.size()], HORIZONTAL_ALIGNMENT_RIGHT, 400, 20, Color(0.85, 0.8, 0.88))
 	var help := "Click: torch pin      Space: look closer      M: close" if far \
 			else "Arrow keys: look around      X or click: torch pin      Space: see everything      M: close"
 	draw_string(font, Vector2(0, size.y - 18), help, HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, Color(0.75, 0.7, 0.8))
