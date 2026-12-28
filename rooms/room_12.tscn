@@ -5,11 +5,11 @@
 [ext_resource type="Script" path="res://world/door.gd" id="4"]
 [ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
 [ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
-[ext_resource type="Script" path="res://world/gate.gd" id="9"]
 [ext_resource type="PackedScene" path="res://enemies/moth.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://enemies/water_bear.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://world/brazier.tscn" id="16"]
 [ext_resource type="Script" path="res://world/nest.gd" id="24"]
+[ext_resource type="PackedScene" path="res://world/jump_gift.tscn" id="40"]
 
 [node name="room_12" type="Node2D"]
 script = ExtResource("1")
@@ -55,17 +55,8 @@ waxy_top = false
 position = Vector2(0, 70)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(60, 410)
+size = Vector2(60, 590)
 waxy_top = false
-
-[node name="DoorBack" type="Area2D" parent="."]
-position = Vector2(-10, 480)
-script = ExtResource("4")
-goes_to = "res://rooms/room_11.tscn"
-arrive_at = "FromNest"
-
-[node name="FromBridge" type="Marker2D" parent="."]
-position = Vector2(110, 660)
 
 [node name="RightWallTop" type="StaticBody2D" parent="."]
 position = Vector2(1640, 70)
@@ -74,13 +65,13 @@ script = ExtResource("2")
 size = Vector2(60, 410)
 waxy_top = false
 
-[node name="DoorOn" type="Area2D" parent="."]
+[node name="DoorToTree" type="Area2D" parent="."]
 position = Vector2(1670, 480)
 script = ExtResource("4")
-goes_to = "res://rooms/room_13.tscn"
+goes_to = "res://rooms/garden_2.tscn"
 arrive_at = "FromNest"
 
-[node name="FromHeart" type="Marker2D" parent="."]
+[node name="FromTree" type="Marker2D" parent="."]
 position = Vector2(1590, 660)
 
 [node name="Floor" type="StaticBody2D" parent="."]
@@ -88,13 +79,6 @@ position = Vector2(0, 660)
 collision_mask = 0
 script = ExtResource("2")
 size = Vector2(1700, 200)
-
-[node name="Gate" type="StaticBody2D" parent="."]
-position = Vector2(1640, 480)
-collision_mask = 0
-script = ExtResource("9")
-size = Vector2(30, 180)
-waits_for = "nest"
 
 [node name="PerchA" type="StaticBody2D" parent="."]
 position = Vector2(420, 520)
@@ -125,7 +109,7 @@ position = Vector2(1540, 660)
 tall = 40.0
 
 [node name="Brazier1" parent="." instance=ExtResource("16")]
-position = Vector2(290, 660)
+position = Vector2(1440, 660)
 
 [node name="Nest" type="Node2D" parent="."]
 position = Vector2(840, 70)
@@ -136,6 +120,8 @@ script = ExtResource("24")
 [node name="Wave2" type="Node2D" parent="Nest"]
 
 [node name="Wave3" type="Node2D" parent="Nest"]
+
+[node name="Wave4" type="Node2D" parent="Nest"]
 
 [node name="Moth1" parent="Nest/Wave1" instance=ExtResource("10")]
 position = Vector2(780, 220)
@@ -157,3 +143,14 @@ position = Vector2(840, 250)
 
 [node name="Moth6" parent="Nest/Wave3" instance=ExtResource("10")]
 position = Vector2(1000, 220)
+
+[node name="MotherMoth" parent="Nest/Wave4" instance=ExtResource("10")]
+position = Vector2(840, 250)
+scale = Vector2(2.4, 2.4)
+health = 12
+beads = 10
+speed = 175.0
+thrown_back = 230.0
+
+[node name="JumpGift" parent="." instance=ExtResource("40")]
+position = Vector2(840, 660)

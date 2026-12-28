@@ -54,8 +54,30 @@ waxy_top = false
 position = Vector2(0, 70)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(60, 850)
+size = Vector2(60, 470)
 waxy_top = false
+
+[node name="LeftWallMiddle" type="StaticBody2D" parent="."]
+position = Vector2(0, 754)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 166)
+waxy_top = false
+
+[node name="NestBranch" type="StaticBody2D" parent="."]
+position = Vector2(0, 720)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(380, 34)
+
+[node name="DoorToNest" type="Area2D" parent="."]
+position = Vector2(-10, 540)
+script = ExtResource("4")
+goes_to = "res://rooms/room_12.tscn"
+arrive_at = "FromTree"
+
+[node name="FromNest" type="Marker2D" parent="."]
+position = Vector2(110, 720)
 
 [node name="Floor" type="StaticBody2D" parent="."]
 position = Vector2(0, 1100)
@@ -156,6 +178,17 @@ tall = 28.0
 [node name="Candle5" parent="." instance=ExtResource("6")]
 position = Vector2(1770, 1100)
 tall = 32.0
+
+[node name="Hint2" type="Label" parent="."]
+offset_left = 70.0
+offset_top = 560.0
+offset_right = 370.0
+offset_bottom = 620.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "Wings flutter in here.
+Go in if you dare!"
+horizontal_alignment = 1
 
 [node name="Hint1" type="Label" parent="."]
 offset_left = 1220.0

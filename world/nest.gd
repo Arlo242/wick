@@ -1,10 +1,10 @@
 extends Node2D
 ## A cocoon that lets enemies out in waves. Every child of this node is one
 ## wave, with its enemies inside. When they are all beaten, "nest" is finished
-## and any gate that waits for "nest" opens.
+## and any gate or prize that waits for "nest" appears.
 
-## The nest wakes up when Wick gets this far into the room.
-@export var wakes_at_x := 500.0
+## The nest wakes up when Wick is this close, left or right.
+@export var wakes_within := 420.0
 @export var beads := 20
 
 var waves: Array[Node] = []
@@ -38,7 +38,7 @@ func _physics_process(_delta: float) -> void:
 	if player == null or player.dead or player.frozen:
 		return
 	if not awake:
-		awake = player.global_position.x > wakes_at_x
+		awake = absf(player.global_position.x - global_position.x) < wakes_within
 		return
 	for enemy in fighting:
 		if is_instance_valid(enemy) and not enemy.dead:
@@ -69,7 +69,7 @@ func _finish(player: Node2D) -> void:
 	Sfx.play("lantern")
 	player.add_beads(beads)
 	get_tree().call_group("main", "finish", "nest")
-	get_tree().call_group("hud", "show_message", "The nest is quiet now.")
+	get_tree().call_group("hud", "show_message", "The nest is quiet now, and left something behind.")
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 1.2)
 	tween.tween_callback(queue_free)

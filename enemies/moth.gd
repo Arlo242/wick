@@ -9,6 +9,8 @@ extends CharacterBody2D
 @export var speed := 150.0
 ## How close Wick must be before the moth notices.
 @export var sees_from := 400.0
+## How far a hit throws it back. Big moths are hard to push.
+@export var thrown_back := 420.0
 
 var dead := false
 var flash := 0.0
@@ -47,7 +49,7 @@ func take_hit(damage: int, direction: Vector2) -> void:
 		return
 	health -= damage
 	flash = 1.0
-	velocity = direction * 420.0
+	velocity = direction * thrown_back
 	Sfx.play("hit")
 	if health <= 0:
 		dead = true

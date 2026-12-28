@@ -19,6 +19,8 @@ const FireNet := preload("res://enemies/fire_net.gd")
 
 var dead := false
 var facing := -1.0
+var awake := false       # the fight starts once Wick has landed on the same ground
+var home_x := 0.0
 var state := "walk"     # walk, raise, swing, aim, rest
 var state_left := 0.0
 var throw_wait := 1.5
@@ -30,6 +32,7 @@ var time := 0.0
 
 func _ready() -> void:
 	time = position.x
+	home_x = position.x
 	var player := get_tree().get_first_node_in_group("player")
 	if player and player.gear.has(gives):
 		queue_free()
@@ -61,9 +64,13 @@ func _walk(player: Node2D) -> void:
 	if knocked > 0.0:
 		return
 	var way: Vector2 = player.global_position - global_position
-	if absf(way.x) > sees_from or absf(way.y) > 170.0 or player.frozen or player.dead:
+	if not awake and player.is_on_floor() and absf(way.x) < sees_from and absf(way.y) < 60.0:
+		awake = true
+	if not awake or absf(way.x) > sees_from or absf(way.y) > 170.0 or player.frozen or player.dead:
 		# Nobody around: wander up and down
 		if is_on_wall() and get_wall_normal().x * facing < 0.0 or not _floor_at(facing):
+			facing = -facing
+		if not awake and (position.x - home_x) * facing > 80.0:
 			facing = -facing
 		velocity.x = facing * speed * 0.55
 		return

@@ -27,6 +27,7 @@ func _ready() -> void:
 	sounds["chime0"] = _make(660, 655, 0.9, 0.0, 0.35)
 	sounds["chime1"] = _make(880, 875, 0.9, 0.0, 0.32)
 	sounds["chime2"] = _make(1109, 1102, 0.9, 0.0, 0.28)
+	sounds["flutter"] = _make(380, 820, 0.18, 0.3, 0.3)
 	sounds["zap"] = _make(1700, 260, 0.2, 0.25, 0.22)
 	sounds["lantern"] = _make(330, 990, 1.1, 0.03, 0.45)
 	for i in 8:

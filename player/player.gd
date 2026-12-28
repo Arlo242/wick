@@ -15,6 +15,10 @@ signal died
 @export var gravity := 2200.0
 @export var max_fall_speed := 900.0
 
+@export_group("Double jump")
+@export var can_double_jump := false  # The prize in the Moth Nest
+@export var double_jump_speed := 740.0
+
 @export_group("Dashing")
 @export var can_dash := false  # Wick finds this in the Moth Gallery
 @export var dash_speed := 900.0
@@ -58,6 +62,7 @@ var attack_cooldown := 0.0
 var dash_left := 0.0        # seconds left in this dash
 var dash_cooldown := 0.0
 var dash_ready := true      # one dash per jump, back when you land
+var air_jump_ready := true  # one extra jump, back when you land or bounce
 var flare_cooldown := 0.0
 var safe_left := 0.0        # can't be hurt while this is above 0
 var knocked_left := 0.0     # no steering while this is above 0
@@ -116,6 +121,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		coyote_left = 0.1
 		dash_ready = true
+		air_jump_ready = true
 		if not was_on_floor:
 			Sfx.play("land")
 		_remember_safe_spot()
@@ -187,6 +193,17 @@ func _jump() -> void:
 		jump_wish_left = 0.0
 		coyote_left = 0.0
 		Sfx.play("jump")
+	elif Input.is_action_just_pressed("jump") and can_double_jump and air_jump_ready \
+			and not is_on_floor() and knocked_left <= 0.0:
+		velocity.y = -double_jump_speed
+		can_cut_jump = true
+		air_jump_ready = false
+		jump_wish_left = 0.0
+		Sfx.play("flutter")
+		var puff := Node2D.new()
+		puff.set_script(preload("res://player/puff.gd"))
+		puff.position = position
+		get_tree().call_group("main", "add_to_room", puff)
 	# Letting go early makes a shorter jump.
 	if can_cut_jump and Input.is_action_just_released("jump") and velocity.y < -250.0:
 		velocity.y = -250.0
@@ -202,6 +219,7 @@ func bounce(speed: float) -> void:
 	jump_wish_left = 0.0
 	dash_left = 0.0
 	dash_ready = true
+	air_jump_ready = true
 
 
 func _attack() -> void:
@@ -239,7 +257,9 @@ func _hit_things_in_front() -> void:
 		get_tree().call_group("main", "hit_pause", 0.05)
 		if attack_direction == Vector2.DOWN:
 			velocity.y = -bounce_speed
+			can_cut_jump = false
 			dash_ready = true
+			air_jump_ready = true
 		elif attack_direction.x != 0.0:
 			velocity.x = -attack_direction.x * 260.0
 
@@ -370,11 +390,12 @@ func _use_gear() -> void:
 
 ## What the save file remembers about Wick.
 func things_to_save() -> Dictionary:
-	return {"can_dash": can_dash, "can_cast": can_cast, "beads": beads, "gear": gear, "worn": worn}
+	return {"can_dash": can_dash, "can_double_jump": can_double_jump, "can_cast": can_cast, "beads": beads, "gear": gear, "worn": worn}
 
 
 func use_saved(things: Dictionary) -> void:
 	can_dash = things.can_dash
+	can_double_jump = things.get("can_double_jump", false)
 	can_cast = things.can_cast
 	gear = things.gear
 	worn = things.worn
@@ -395,6 +416,7 @@ func use_saved(things: Dictionary) -> void:
 ## Forgets everything Wick has found, for starting again.
 func new_game() -> void:
 	can_dash = false
+	can_double_jump = false
 	can_cast = false
 	gear.clear()
 	worn.clear()

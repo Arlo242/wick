@@ -77,10 +77,10 @@ waxy_top = false
 [node name="DoorOn" type="Area2D" parent="."]
 position = Vector2(3210, 580)
 script = ExtResource("4")
-goes_to = "res://rooms/room_12.tscn"
+goes_to = "res://rooms/room_13.tscn"
 arrive_at = "FromBridge"
 
-[node name="FromNest" type="Marker2D" parent="."]
+[node name="FromHeart" type="Marker2D" parent="."]
 position = Vector2(3130, 760)
 
 [node name="FloorA" type="StaticBody2D" parent="."]
@@ -201,4 +201,4 @@ horizontal_alignment = 1
 
 [node name="Lantern" parent="." instance=ExtResource("8")]
 position = Vector2(2920, 760)
-message = "You hear wings up ahead..."
+message = "The heart of the cave is close now."

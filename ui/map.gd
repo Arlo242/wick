@@ -19,15 +19,15 @@ const ROOMS := {
 	"room_7": Vector2(24960, -2100),
 	"crossroads": Vector2(27945, -2080),
 	"room_8": Vector2(30125, -2660),
-	"garden_1": Vector2(30125, -400),
+	"garden_1": Vector2(30125, -100),
 	"room_9": Vector2(31940, -4205),
 	"mountain_1": Vector2(33715, -3400),
-	"garden_2": Vector2(33405, -880),
+	"garden_2": Vector2(33405, -580),
 	"mountain_2": Vector2(37495, -4100),
+	"room_12": Vector2(31425, -1380),
 	"room_10": Vector2(40775, -3700),
 	"room_11": Vector2(43655, -4080),
-	"room_12": Vector2(47175, -3980),
-	"room_13": Vector2(49155, -4320),
+	"room_13": Vector2(47175, -4320),
 }
 ## Rooms that stay secret: no "?" gives them away.
 const SECRET := ["room_9"]
