@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://enemies/drip.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://enemies/water_bear.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://enemies/jelly.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
 
 [node name="room_5" type="Node2D"]
 script = ExtResource("1")
@@ -179,7 +180,7 @@ text = "Keep bouncing..."
 horizontal_alignment = 1
 
 [node name="WaterBear1" parent="." instance=ExtResource("13")]
-position = Vector2(3230, 560)
+position = Vector2(3130, 560)
 
 [node name="Jelly1" parent="." instance=ExtResource("14")]
 position = Vector2(770, 705)
@@ -201,3 +202,7 @@ position = Vector2(2620, 690)
 
 [node name="Jelly7" parent="." instance=ExtResource("14")]
 position = Vector2(2790, 625)
+
+[node name="Lantern" parent="." instance=ExtResource("8")]
+position = Vector2(3330, 560)
+message = "It feels like something big is close..."

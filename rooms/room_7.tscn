@@ -207,4 +207,4 @@ friendly = true
 [node name="Lantern" parent="." instance=ExtResource("8")]
 position = Vector2(1750, 700)
 message = "The village lantern is lit.
-Press E beside a lit lantern to change your gear."
+Press E beside a lit lantern to rest, save and change your gear."

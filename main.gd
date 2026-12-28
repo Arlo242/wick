@@ -1,6 +1,8 @@
 extends Node2D
 ## Runs the whole game: loads rooms, moves the player between them,
-## and handles dying, pausing and restarting.
+## and handles saving, dying and restarting. The game is only saved at lanterns.
+
+const SAVE_FILE := "user://wick.save"
 
 @export_file("*.tscn") var first_room := "res://rooms/room_1.tscn"
 @export var first_entry := "Start"
@@ -8,7 +10,8 @@ extends Node2D
 var progress := {}  # what has been done so far, such as lanterns lit
 var room: Node2D
 var room_path := ""
-var entry_name := ""
+var saved_room := ""   # where Wick wakes up: the last lantern used
+var saved_entry := ""
 var busy := false
 var shake := 0.0
 
@@ -25,7 +28,10 @@ func _ready() -> void:
 	player.died.connect(_on_player_died)
 	hud.show_health(player.health, player.max_health)
 	hud.show_embers(player.embers, player.max_embers)
-	_put_player_in_room(first_room, first_entry)
+	saved_room = first_room
+	saved_entry = first_entry
+	_load_game()
+	_put_player_in_room(saved_room, saved_entry)
 	hud.fade_from_black()
 
 
@@ -37,11 +43,16 @@ func _process(delta: float) -> void:
 	camera.offset = Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
 
 
-## Starts the whole game again. The pause screen and the ending call this.
+## Starts the whole game again and erases the save. The pause screen and the
+## ending call this.
 func restart() -> void:
 	if busy:
 		return
 	progress.clear()
+	saved_room = first_room
+	saved_entry = first_entry
+	if FileAccess.file_exists(SAVE_FILE):
+		DirAccess.remove_absolute(SAVE_FILE)
 	player.new_game()
 	change_room(first_room, first_entry)
 
@@ -102,7 +113,35 @@ func lantern_lit(message: String, is_the_end: bool) -> void:
 	add_shake(8.0)
 	player.refill()
 	finish("lantern")
+	var saved := save_at_lantern()
+	if not is_the_end:
+		message += "\nGame saved." if saved else "\nThe game could not be saved."
 	hud.show_message(message, is_the_end)
+
+
+## Remembers everything in a file, so the game can be closed. Only lanterns
+## call this. Returns false if the file could not be written.
+func save_at_lantern() -> bool:
+	saved_room = room_path
+	saved_entry = "Lantern"
+	var file := FileAccess.open(SAVE_FILE, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_var({"room": saved_room, "progress": progress, "player": player.things_to_save()})
+	return true
+
+
+func _load_game() -> void:
+	if not FileAccess.file_exists(SAVE_FILE):
+		return
+	var file := FileAccess.open(SAVE_FILE, FileAccess.READ)
+	var saved: Variant = file.get_var() if file and file.get_length() > 4 else null
+	if not saved is Dictionary or not saved.has_all(["room", "progress", "player"]) or not ResourceLoader.exists(saved.room):
+		return  # a broken save: start from the beginning
+	saved_room = saved.room
+	saved_entry = "Lantern"
+	progress = saved.progress
+	player.use_saved(saved.player)
 
 
 func _put_player_in_room(path: String, entry: String) -> void:
@@ -110,7 +149,6 @@ func _put_player_in_room(path: String, entry: String) -> void:
 		remove_child(room)
 		room.queue_free()
 	room_path = path
-	entry_name = entry
 	room = load(path).instantiate()
 	player.place_at(room.get_node(entry).position)
 	add_child(room)
@@ -133,4 +171,4 @@ func _on_player_died() -> void:
 	if not player.dead:
 		return  # R was pressed in the meantime
 	player.refill()
-	change_room(room_path, entry_name)
+	change_room(saved_room, saved_entry)  # wake up at the last lantern

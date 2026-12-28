@@ -8,6 +8,8 @@ extends CanvasLayer
 var title_tween: Tween
 var message_tween: Tween
 var game_finished := false
+var sure_about_restart := false
+@onready var pause_words: String = $Paused/Text.text
 
 
 func _ready() -> void:
@@ -20,8 +22,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		get_tree().paused = not get_tree().paused
 		paused.visible = get_tree().paused
+		sure_about_restart = false
+		$Paused/Text.text = pause_words
 	# R only works while paused or at the end, so it can't be pressed by accident.
 	elif event.is_action_pressed("restart") and (get_tree().paused or game_finished):
+		if not game_finished and not sure_about_restart:
+			sure_about_restart = true
+			$Paused/Text.text = "START AGAIN?\n\nThis erases your saved game.\n\nR: yes, start from the beginning\nEsc: no, keep playing"
+			return
 		get_tree().paused = false
 		paused.hide()
 		get_parent().restart()
@@ -51,9 +59,9 @@ func start_talk(who: String, words: PackedStringArray, shop: String) -> void:
 
 
 ## Lit lanterns call this.
-func start_equip() -> void:
+func start_equip(saved: bool) -> void:
 	_hide_message()
-	$Talk.start_equip()
+	$Talk.start_equip(saved)
 
 
 func show_title(text: String) -> void:

@@ -18,9 +18,12 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Dash (after you find it in room 3) | V, K or right mouse button |
 | Flare spell (after you beat the Golem of Stone, uses 3 embers) | E, L or B (E talks instead when you stand by someone) |
 | Heal (stand still, uses 3 embers) | Hold F or C |
-| Talk to someone, or change gear at a lit lantern | E, Enter, Up or W |
+| Talk to someone, or rest at a lit lantern | E, Enter, Up or W |
 | Pause | Esc |
-| Start again | Esc, then R |
+| Start again (erases your save) | Esc, then R twice |
+
+Lit lanterns are the only places that save the game. Resting at one also fills
+your flames. If you run out of flames, you wake up at the last lantern you used.
 
 Every hit on an enemy gives you an ember. Three embers can heal one flame.
 
@@ -28,16 +31,12 @@ A game controller should work too.
 
 ## Put a new version on itch.io
 
-On GitHub, open **Actions**, click **Build and upload to itch.io**, then **Run workflow**.
-It builds the browser and Windows versions and uploads only what changed.
-Nothing is uploaded unless someone presses that button.
+Uploads are started from [Publish a game](https://github.com/Arlo242/game-publisher/actions/workflows/publish.yml):
+click **Run workflow**, pick **wick from wick**, and tick **Upload**. Nothing is
+uploaded unless someone does that. It uses the `Web` and `Windows` presets in
+`export_presets.cfg`, so keep those names.
 
-It needs a repository **secret** named `BUTLER_API_KEY`, which is an itch.io API key.
-Save it on GitHub under **Settings > Secrets and variables > Actions**, never in a file
-or a chat. The itch.io page it uploads to is `ITCH_GAME` in `.github/workflows/itch.yml`.
-
-Browser games on itch.io can have at most 1,000 files, 500 MB in total and 200 MB in
-one file. Downloads can be much bigger.
+Every push to this repository only checks that the game still builds.
 
 ## Easy things to change
 
@@ -50,10 +49,10 @@ Open the project in Godot, then:
 
 ## What is where
 
-- `main.gd` changes rooms and handles dying and restarting
+- `main.gd` changes rooms and handles saving, dying and restarting
 - `player/` Wick, and `gear.gd` with everything the smith and the fox sell
 - `enemies/` Drips, moths, water bears, bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`)
-- `world/` ground, water, doors, candles, ice, braziers, the lantern
-- `rooms/` the eight levels, and a hidden ninth room
+- `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, the lantern
+- `rooms/` the twelve levels, and one hidden room
 - `ui/` health flames and messages
 - `sfx.gd` sound effects

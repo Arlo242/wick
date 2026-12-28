@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
+[ext_resource type="Script" path="res://world/block.gd" id="2"]
+[ext_resource type="Script" path="res://world/water.gd" id="3"]
+[ext_resource type="Script" path="res://world/door.gd" id="4"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://enemies/drip.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://enemies/moth.tscn" id="10"]
+[ext_resource type="Script" path="res://world/updraft.gd" id="22"]
+
+[node name="room_10" type="Node2D"]
+script = ExtResource("1")
+title = "The Warm Winds"
+room_size = Vector2(2600, 1300)
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.72, 0.58, 0.56, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("5")
+room_size = Vector2(2600, 1300)
+distance = 0.6
+color = Color(0.180, 0.090, 0.078, 1)
+pattern = 201
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("5")
+room_size = Vector2(2600, 1300)
+distance = 0.35
+color = Color(0.240, 0.120, 0.104, 1)
+pattern = 211
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("5")
+room_size = Vector2(2600, 1300)
+distance = 0.15
+color = Color(0.300, 0.150, 0.130, 1)
+pattern = 221
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(2600, 70)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 850)
+waxy_top = false
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(-10, 920)
+script = ExtResource("4")
+goes_to = "res://rooms/room_8.tscn"
+arrive_at = "FromWinds"
+
+[node name="FromFrozen" type="Marker2D" parent="."]
+position = Vector2(110, 1100)
+
+[node name="FloorA" type="StaticBody2D" parent="."]
+position = Vector2(0, 1100)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(560, 200)
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(560, 1180)
+script = ExtResource("3")
+size = Vector2(340, 120)
+
+[node name="Updraft1" type="Area2D" parent="."]
+position = Vector2(640, 560)
+script = ExtResource("22")
+size = Vector2(150, 620)
+
+[node name="PillarB" type="StaticBody2D" parent="."]
+position = Vector2(900, 640)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(400, 660)
+
+[node name="Water2" type="Area2D" parent="."]
+position = Vector2(1300, 1180)
+script = ExtResource("3")
+size = Vector2(660, 120)
+
+[node name="Updraft2" type="Area2D" parent="."]
+position = Vector2(1400, 430)
+script = ExtResource("22")
+size = Vector2(150, 750)
+
+[node name="Updraft3" type="Area2D" parent="."]
+position = Vector2(1690, 300)
+script = ExtResource("22")
+size = Vector2(150, 880)
+
+[node name="PillarC" type="StaticBody2D" parent="."]
+position = Vector2(1960, 380)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(640, 920)
+
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(2540, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 130)
+waxy_top = false
+
+[node name="DoorOn" type="Area2D" parent="."]
+position = Vector2(2570, 200)
+script = ExtResource("4")
+goes_to = "res://rooms/room_11.tscn"
+arrive_at = "FromWinds"
+
+[node name="FromBridge" type="Marker2D" parent="."]
+position = Vector2(2490, 380)
+
+[node name="Candle1" parent="." instance=ExtResource("6")]
+position = Vector2(220, 1100)
+tall = 24.0
+
+[node name="Candle2" parent="." instance=ExtResource("6")]
+position = Vector2(500, 1100)
+tall = 34.0
+
+[node name="Candle3" parent="." instance=ExtResource("6")]
+position = Vector2(950, 640)
+tall = 24.0
+
+[node name="Candle4" parent="." instance=ExtResource("6")]
+position = Vector2(1250, 640)
+tall = 34.0
+
+[node name="Candle5" parent="." instance=ExtResource("6")]
+position = Vector2(2020, 380)
+tall = 24.0
+
+[node name="Candle6" parent="." instance=ExtResource("6")]
+position = Vector2(2440, 380)
+tall = 34.0
+
+[node name="Moth1" parent="." instance=ExtResource("10")]
+position = Vector2(1100, 420)
+
+[node name="Moth2" parent="." instance=ExtResource("10")]
+position = Vector2(1620, 330)
+
+[node name="Drip1" parent="." instance=ExtResource("7")]
+position = Vector2(1150, 640)
+
+[node name="Drip2" parent="." instance=ExtResource("7")]
+position = Vector2(2220, 380)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 170.0
+offset_top = 900.0
+offset_right = 670.0
+offset_bottom = 960.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "Jump into the warm wind. It will carry you up."
+horizontal_alignment = 1

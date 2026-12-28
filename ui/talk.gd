@@ -23,17 +23,19 @@ func start(who: String, words: PackedStringArray, shop: String) -> void:
 
 
 ## The menu for putting gear on and taking it off.
-func start_equip() -> void:
-	_open("Your gear")
+func start_equip(saved: bool) -> void:
+	var news := "Game saved. " if saved else "The game could not be saved. "
+	_open("Resting")
 	var owned := Gear.ITEMS.filter(func(item: Dictionary) -> bool:
 		return player.gear.has(item.id) and not item.has("always_on"))
 	if owned.is_empty():
 		mode = "talk"
-		lines = ["You have nothing to put on yet. Cinder the Smith in Tallow Village sells gear."]
+		lines = [news + "Your flames are full again."]
 		line = 0
 		shop_after = ""
 	else:
 		_open_menu("equip", owned)
+		remark = news + "You can change your gear here."
 	_refresh()
 
 
@@ -120,6 +122,7 @@ func _buy(item: Dictionary) -> void:
 
 func _swap(item: Dictionary) -> void:
 	if player.swap_gear(item):
+		get_tree().get_first_node_in_group("main").save_at_lantern()
 		remark = "You put it on." if player.worn.has(item.id) else "You took it off."
 		Sfx.play("heal")
 	else:

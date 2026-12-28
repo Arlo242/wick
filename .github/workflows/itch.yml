@@ -1,7 +1,6 @@
-name: Build and upload to itch.io
+name: Check that the game builds
 
-# Every push to main only checks that the game still builds.
-# Uploading to itch.io happens only when someone presses "Run workflow".
+# Uploading to itch.io is done from the game-publisher repository.
 on:
   push:
     branches: [main]
@@ -12,11 +11,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: itch-${{ github.ref }}
+  group: build-${{ github.ref }}
 
 env:
   GODOT_VERSION: "4.8"
-  ITCH_GAME: arlo363/wick
 
 jobs:
   build:
@@ -68,32 +66,3 @@ jobs:
           path: ${{ runner.temp }}/out
           retention-days: 7
           if-no-files-found: error
-
-  upload:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: wick
-          path: out
-
-      - name: Get butler, itch.io's upload tool
-        run: |
-          curl -sSfL --retry 3 -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
-          unzip -q butler.zip -d butler
-          chmod +x butler/butler
-          ./butler/butler version
-
-      - name: Upload to itch.io
-        env:
-          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-          VERSION: ${{ github.run_number }}
-        run: |
-          if [ -z "$BUTLER_API_KEY" ]; then
-            echo "::error::Add a repository secret named BUTLER_API_KEY first."; exit 1
-          fi
-          ./butler/butler push out/web "$ITCH_GAME:html5" --userversion "$VERSION" --if-changed
-          ./butler/butler push out/windows "$ITCH_GAME:windows" --userversion "$VERSION" --if-changed

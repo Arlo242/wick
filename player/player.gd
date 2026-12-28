@@ -353,6 +353,21 @@ func _use_gear() -> void:
 	set_embers(embers)
 
 
+## What the save file remembers about Wick.
+func things_to_save() -> Dictionary:
+	return {"can_dash": can_dash, "can_cast": can_cast, "beads": beads, "gear": gear, "worn": worn}
+
+
+func use_saved(things: Dictionary) -> void:
+	can_dash = things.can_dash
+	can_cast = things.can_cast
+	gear = things.gear
+	worn = things.worn
+	_use_gear()
+	add_beads(things.beads - beads)
+	refill()
+
+
 ## Forgets everything Wick has found, for starting again.
 func new_game() -> void:
 	can_dash = false
@@ -389,6 +404,7 @@ func _remember_safe_spot() -> void:
 	for side in [-34.0, 34.0]:
 		var from := global_position + Vector2(side, -10)
 		var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 24), 1)
-		if space.intersect_ray(ray).is_empty():
+		var ground := space.intersect_ray(ray)
+		if ground.is_empty() or ground.collider.has_method("is_safe") and not ground.collider.is_safe():
 			return
 	last_safe_spot = global_position

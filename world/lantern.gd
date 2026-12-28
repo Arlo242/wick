@@ -1,6 +1,7 @@
 extends Area2D
 ## Strike it with the match to light it. Once it is lit, Wick can stand by it
-## and press E to change gear.
+## and press E to rest: that fills his flames, saves the game and lets him
+## change gear. Lanterns are the only places where the game is saved.
 
 @export_multiline var message := "A lantern is lit."
 ## Turn this on for the last lantern in the game.
@@ -36,8 +37,10 @@ func _physics_process(_delta: float) -> void:
 	var gap: Vector2 = player.global_position - global_position
 	near = lit and absf(gap.x) < 100.0 and absf(gap.y) < 160.0 and not player.frozen
 	if near and player.wants_to_talk():
-		Sfx.play("talk")
-		get_tree().call_group("hud", "start_equip")
+		Sfx.play("heal")
+		player.refill()
+		var saved: bool = get_tree().get_first_node_in_group("main").save_at_lantern()
+		get_tree().call_group("hud", "start_equip", saved)
 
 
 func _process(delta: float) -> void:
@@ -63,5 +66,5 @@ func _draw() -> void:
 	draw_arc(Vector2(0, -162), 12.0, 0, TAU, 20, iron, 4.0)
 	if near:
 		var font := ThemeDB.fallback_font
-		draw_string_outline(font, Vector2(-120, -188), "Press E to change gear", HORIZONTAL_ALIGNMENT_CENTER, 240, 18, 6, Color(0.1, 0.06, 0.1))
-		draw_string(font, Vector2(-120, -188), "Press E to change gear", HORIZONTAL_ALIGNMENT_CENTER, 240, 18, Color(1, 0.95, 0.82))
+		draw_string_outline(font, Vector2(-120, -188), "Press E to rest and save", HORIZONTAL_ALIGNMENT_CENTER, 240, 18, 6, Color(0.1, 0.06, 0.1))
+		draw_string(font, Vector2(-120, -188), "Press E to rest and save", HORIZONTAL_ALIGNMENT_CENTER, 240, 18, Color(1, 0.95, 0.82))

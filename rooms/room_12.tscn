@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
+[ext_resource type="Script" path="res://world/block.gd" id="2"]
+[ext_resource type="Script" path="res://world/door.gd" id="4"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
+[ext_resource type="Script" path="res://world/gate.gd" id="9"]
+[ext_resource type="PackedScene" path="res://enemies/moth.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://enemies/water_bear.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://world/brazier.tscn" id="16"]
+[ext_resource type="Script" path="res://world/nest.gd" id="24"]
+
+[node name="room_12" type="Node2D"]
+script = ExtResource("1")
+title = "The Moth Nest"
+room_size = Vector2(1700, 860)
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.60, 0.54, 0.74, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("5")
+room_size = Vector2(1700, 860)
+distance = 0.6
+color = Color(0.108, 0.078, 0.168, 1)
+pattern = 261
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("5")
+room_size = Vector2(1700, 860)
+distance = 0.35
+color = Color(0.144, 0.104, 0.224, 1)
+pattern = 271
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("5")
+room_size = Vector2(1700, 860)
+distance = 0.15
+color = Color(0.180, 0.130, 0.280, 1)
+pattern = 281
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(1700, 70)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 410)
+waxy_top = false
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(-10, 480)
+script = ExtResource("4")
+goes_to = "res://rooms/room_11.tscn"
+arrive_at = "FromNest"
+
+[node name="FromBridge" type="Marker2D" parent="."]
+position = Vector2(110, 660)
+
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(1640, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 410)
+waxy_top = false
+
+[node name="DoorOn" type="Area2D" parent="."]
+position = Vector2(1670, 480)
+script = ExtResource("4")
+goes_to = "res://rooms/room_13.tscn"
+arrive_at = "FromNest"
+
+[node name="FromHeart" type="Marker2D" parent="."]
+position = Vector2(1590, 660)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(0, 660)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(1700, 200)
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(1640, 480)
+collision_mask = 0
+script = ExtResource("9")
+size = Vector2(30, 180)
+waits_for = "nest"
+
+[node name="PerchA" type="StaticBody2D" parent="."]
+position = Vector2(420, 520)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(190, 30)
+
+[node name="PerchB" type="StaticBody2D" parent="."]
+position = Vector2(1060, 520)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(190, 30)
+
+[node name="Candle1" parent="." instance=ExtResource("6")]
+position = Vector2(170, 660)
+tall = 24.0
+
+[node name="Candle2" parent="." instance=ExtResource("6")]
+position = Vector2(640, 660)
+tall = 34.0
+
+[node name="Candle3" parent="." instance=ExtResource("6")]
+position = Vector2(1010, 660)
+tall = 20.0
+
+[node name="Candle4" parent="." instance=ExtResource("6")]
+position = Vector2(1540, 660)
+tall = 40.0
+
+[node name="Brazier1" parent="." instance=ExtResource("16")]
+position = Vector2(290, 660)
+
+[node name="Nest" type="Node2D" parent="."]
+position = Vector2(840, 70)
+script = ExtResource("24")
+
+[node name="Wave1" type="Node2D" parent="Nest"]
+
+[node name="Wave2" type="Node2D" parent="Nest"]
+
+[node name="Wave3" type="Node2D" parent="Nest"]
+
+[node name="Moth1" parent="Nest/Wave1" instance=ExtResource("10")]
+position = Vector2(780, 220)
+
+[node name="Moth2" parent="Nest/Wave1" instance=ExtResource("10")]
+position = Vector2(960, 240)
+
+[node name="WaterBear1" parent="Nest/Wave2" instance=ExtResource("13")]
+position = Vector2(1300, 660)
+
+[node name="Moth3" parent="Nest/Wave2" instance=ExtResource("10")]
+position = Vector2(840, 220)
+
+[node name="Moth4" parent="Nest/Wave3" instance=ExtResource("10")]
+position = Vector2(700, 220)
+
+[node name="Moth5" parent="Nest/Wave3" instance=ExtResource("10")]
+position = Vector2(840, 250)
+
+[node name="Moth6" parent="Nest/Wave3" instance=ExtResource("10")]
+position = Vector2(1000, 220)
