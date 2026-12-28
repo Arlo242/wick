@@ -56,7 +56,7 @@ Open the project in Godot, then:
 - `main.gd` changes rooms and handles saving, dying and restarting
 - `player/` Wick, and `gear.gd` with everything the smith and the fox sell
 - `enemies/` Drips, moths, water bears, crystal crabs, thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`)
-- `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, singing crystals and their bridges, springy mushrooms, turning cogs, lifts, lasers and their levers, the signpost, the lantern
+- `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, cracked walls with secrets behind them (`weak_wall`), singing crystals and their bridges, springy mushrooms, turning cogs, lifts, lasers and their levers, the signpost, the lantern
 - `world/decor.gd` and `world/motes.gd` plants, crystals and dust; pick a room's **Theme** in the Inspector
 - `rooms/` all the levels. After the village (`room_7`) comes `crossroads`, where one way goes to `room_8` and the other to `garden_1` and `garden_2`. After `room_8` come `crystal_1`, `crystal_2`, `mountain_1`, `mountain_2` and then `room_10`. The moth fight (`room_12`) is an extra room off `garden_2`
 - `ui/` health flames, messages and the map (`map.gd` has a list saying where each room goes)

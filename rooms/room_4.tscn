@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://enemies/water_bear.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://enemies/candle_keeper.tscn" id="35"]
+[ext_resource type="Script" path="res://world/weak_wall.gd" id="40"]
 
 [node name="room_4" type="Node2D"]
 script = ExtResource("1")
@@ -95,7 +96,7 @@ size = Vector2(560, 400)
 position = Vector2(1960, 690)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(200, 30)
+size = Vector2(245, 30)
 
 [node name="Ledge2" type="StaticBody2D" parent="."]
 position = Vector2(1690, 580)
@@ -113,7 +114,40 @@ size = Vector2(220, 30)
 position = Vector2(2520, 470)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(880, 730)
+size = Vector2(880, 130)
+
+[node name="SecretFloor" type="StaticBody2D" parent="."]
+position = Vector2(2520, 790)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(880, 410)
+
+[node name="SecretBack" type="StaticBody2D" parent="."]
+position = Vector2(3240, 600)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(160, 190)
+waxy_top = false
+
+[node name="LowStep" type="StaticBody2D" parent="."]
+position = Vector2(2305, 670)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(72, 26)
+
+[node name="LowLedge" type="StaticBody2D" parent="."]
+position = Vector2(2376, 790)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(144, 30)
+
+[node name="WeakWall" type="StaticBody2D" parent="."]
+position = Vector2(2520, 600)
+script = ExtResource("40")
+size = Vector2(60, 190)
+cover_from = Vector2(2520, 470)
+cover_size = Vector2(880, 730)
+cover_waxy_top = true
 
 [node name="RightWall" type="StaticBody2D" parent="."]
 position = Vector2(3340, 70)
@@ -169,7 +203,15 @@ position = Vector2(3280, 470)
 tall = 36.0
 
 [node name="CandleKeeper" parent="." instance=ExtResource("35")]
-position = Vector2(1640, 800)
+position = Vector2(3060, 790)
+
+[node name="SecretCandle1" parent="." instance=ExtResource("6")]
+position = Vector2(2680, 790)
+tall = 26.0
+
+[node name="SecretCandle2" parent="." instance=ExtResource("6")]
+position = Vector2(3200, 790)
+tall = 40.0
 
 [node name="Moth1" parent="." instance=ExtResource("10")]
 position = Vector2(2370, 330)

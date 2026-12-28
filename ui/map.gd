@@ -119,7 +119,7 @@ func _wick() -> Vector2:
 func _picture(room_name: String) -> Dictionary:
 	if pictures.has(room_name):
 		return pictures[room_name]
-	var picture := {"title": "", "size": Vector2(1280, 720), "theme": "moss", "blocks": [], "water": [], "doors": [], "lanterns": []}
+	var picture := {"title": "", "size": Vector2(1280, 720), "theme": "moss", "blocks": [], "water": [], "doors": [], "lanterns": [], "secrets": []}
 	var scene: SceneState = load("res://rooms/%s.tscn" % room_name).get_state()
 	for i in scene.get_node_count():
 		var has := {}
@@ -134,6 +134,8 @@ func _picture(room_name: String) -> Dictionary:
 			picture.blocks.append(Rect2(spot, has.get(&"size", Vector2(200, 40))))
 		elif has.get(&"script") == Water:
 			picture.water.append(Rect2(spot, has.get(&"size", Vector2(200, 100))))
+		elif has.has(&"cover_size"):  # a weak wall: hides its secret here too
+			picture.secrets.append({"name": String(scene.get_node_name(i)), "box": Rect2(has[&"cover_from"], has[&"cover_size"])})
 		elif has.get(&"script") == Door:
 			picture.doors.append({"to": has[&"goes_to"].get_file().get_basename(), "spot": spot + Vector2(20, 90)})
 		elif scene.get_node_instance(i) and scene.get_node_instance(i).resource_path.ends_with("lantern.tscn"):
@@ -258,6 +260,9 @@ func _draw_room(room_name: String) -> void:
 		draw_rect(Rect2(corner + water.position * zoom, water.size * zoom), Color(0.2, 0.5, 0.85, 0.8))
 	for block: Rect2 in picture.blocks:
 		draw_rect(Rect2(corner + block.position * zoom, (block.size * zoom).max(Vector2(1.5, 1.5))), color.darkened(0.25))
+	for secret in picture.secrets:
+		if not main.progress.has("res://rooms/%s.tscn:%s" % [room_name, secret.name]):
+			draw_rect(Rect2(corner + secret.box.position * zoom, secret.box.size * zoom), color.darkened(0.25))
 	draw_rect(box, Color(1.0, 0.85, 0.5) if here else color, false, 3.0 if here else 1.5)
 	var lit: bool = main.progress.has("res://rooms/%s.tscn:lantern" % room_name)
 	for lantern: Vector2 in picture.lanterns:
