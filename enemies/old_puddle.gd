@@ -7,6 +7,8 @@ extends CharacterBody2D
 ##   throw  - digs up a boulder and hurls it (far)
 ##   leap   - jumps at Wick, but only once it is below half health
 ## Enough hits stun it: it drops to its knees and can't hurt Wick for a while.
+## Once beaten, it is a pile of rocks when Wick comes back. Pressing E there
+## puts it together again for another fight.
 
 @export var max_health := 24
 @export var embers_per_hit := 1
@@ -32,6 +34,7 @@ var facing := -1.0
 var flash := 0.0
 var time := 0.0
 var steps := 0.0            # counts up as it walks, to move the legs
+var near_pile := false      # Wick is close enough to wake the pile of rocks
 var crumble := 0.0          # 0 = in one piece, 1 = a pile of rocks
 
 # The pose it is in now. Each moves smoothly towards where it should be.
@@ -45,7 +48,9 @@ func _ready() -> void:
 	health = max_health
 	var main := get_tree().get_first_node_in_group("main")
 	if main and main.is_finished("boss"):
-		queue_free()
+		state = "pile"
+		crumble = 1.0
+		collision_layer = 0  # just rocks: nothing to hit, and nothing that hurts
 
 
 func _physics_process(delta: float) -> void:
@@ -58,14 +63,15 @@ func _physics_process(delta: float) -> void:
 	var time_up := state_left <= 0.0
 	# Below half health, everything takes less time
 	var hurry := 0.75 if _is_angry() else 1.0
+	near_pile = state == "pile" and absf(to_player) < 110.0 and not player.frozen
 	match state:
+		"pile":
+			if near_pile and player.wants_to_talk():
+				_wake_again()
 		"asleep":
 			velocity.x = 0.0
 			if absf(to_player) < wakes_from and not player.frozen:
-				get_tree().call_group("hud", "show_boss", "Golem of Stone", 1.0)
-				Music.play("boss")
-				get_tree().call_group("gates", "close_up")
-				_start("walk", 1.0)
+				_start_fight()
 		"walk":
 			_walk(to_player, delta, hurry)
 			if time_up:
@@ -122,6 +128,26 @@ func _physics_process(delta: float) -> void:
 				harmless = false  # after a stun, Wick gets a moment to back away
 				_start("walk", 0.9 * hurry)
 	move_and_slide()
+
+
+func _start_fight() -> void:
+	get_tree().call_group("hud", "show_boss", "Golem of Stone", 1.0)
+	Music.play("boss")
+	get_tree().call_group("gates", "close_up")
+	_start("walk", 1.0)
+
+
+## The rocks roll back together. It can't hurt or be hurt until it stands.
+func _wake_again() -> void:
+	_start("waking", 2.0)
+	Sfx.play("thud")
+	get_tree().call_group("main", "add_shake", 8.0)
+	var tween := create_tween()
+	tween.tween_property(self, "crumble", 0.0, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_interval(0.4)
+	tween.tween_callback(func() -> void:
+		collision_layer = 4
+		_start_fight())
 
 
 ## Heavy steps: it pushes off with each foot, then nearly stops.
@@ -382,6 +408,11 @@ func _draw() -> void:
 		_rock((fists[1.0] + fists[-1.0]) * 0.5 + Vector2(0, -22), Vector2(48, 44), 60, 0.95)
 
 	_arm(facing, chest, water)
+
+	if near_pile:
+		var font := ThemeDB.fallback_font
+		draw_string_outline(font, Vector2(-150, -90), "Press E to fight the golem again", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, 6, Color(0.1, 0.06, 0.1))
+		draw_string(font, Vector2(-150, -90), "Press E to fight the golem again", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color(1, 0.95, 0.82))
 
 	if stunned and not dead:
 		# Drops of water circle its head

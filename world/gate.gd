@@ -26,7 +26,10 @@ func _ready() -> void:
 	add_to_group("gates")
 	var main := get_tree().get_first_node_in_group("main")
 	if main and main.is_finished(waits_for):
-		queue_free()
+		if waits_for != "boss":
+			queue_free()
+			return
+		starts_open = true  # stays hidden, unless Wick wakes the boss again
 	if starts_open:
 		hide()
 		shape_node.disabled = true

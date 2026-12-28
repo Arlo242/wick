@@ -99,6 +99,10 @@ const TUNES := {
 	]},
 }
 
+## How fast all the music goes. 1.0 is the speed written above, smaller is
+## slower.
+const SPEED := 0.85
+
 const RATE := 22050
 const LETTERS := {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 const SETTINGS_FILE := "user://settings.cfg"
@@ -176,7 +180,7 @@ func _process(delta: float) -> void:
 		return
 	until_next -= minf(delta, 0.1)
 	while until_next <= 0.0:
-		until_next += TUNES[tune].step
+		until_next += TUNES[tune].step / SPEED
 		for part in parts:
 			var steps: Array = part[2]
 			for hz in steps[step % steps.size()]:
