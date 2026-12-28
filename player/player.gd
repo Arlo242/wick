@@ -3,6 +3,7 @@ extends CharacterBody2D
 ## numbers in the Inspector on the right, no coding needed.
 
 signal health_changed(health: int, max_health: int)
+signal embers_changed(embers: int, max_embers: int)
 signal died
 
 @export_group("Moving")
@@ -19,7 +20,14 @@ signal died
 @export var bounce_speed := 680.0
 @export var safe_seconds_after_hurt := 1.2
 
+@export_group("Healing")
+@export var max_embers := 9
+@export var embers_to_heal := 3
+@export var heal_seconds := 0.8
+
 var health := 5
+var embers := 0             # earned by hitting enemies, spent on healing
+var heal_time := 0.0        # how long the heal button has been held
 var facing := 1.0
 var frozen := false
 var dead := false
@@ -52,12 +60,17 @@ func _physics_process(delta: float) -> void:
 	jump_wish_left = maxf(jump_wish_left - delta, 0.0)
 	if frozen or dead:
 		velocity = Vector2.ZERO
+		heal_time = 0.0
 		return
 
 	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
-	_run(delta)
-	_jump()
-	_attack()
+	_heal(delta)
+	if heal_time > 0.0:
+		velocity.x = 0.0  # Wick stands still while healing
+	else:
+		_run(delta)
+		_jump()
+		_attack()
 	move_and_slide()
 
 	if is_on_floor():
@@ -76,6 +89,28 @@ func _run(delta: float) -> void:
 	if absf(direction) > 0.1 and attack_left <= 0.0:
 		facing = signf(direction)
 	velocity.x = move_toward(velocity.x, direction * run_speed, 3600.0 * delta)
+
+
+## Hold the heal button on the ground to turn embers into one flame.
+## Letting go or getting hurt stops it, and costs nothing.
+func _heal(delta: float) -> void:
+	var can_heal := health < max_health and embers >= embers_to_heal \
+			and is_on_floor() and knocked_left <= 0.0 and attack_left <= 0.0
+	if not can_heal or not Input.is_action_pressed("heal"):
+		heal_time = 0.0
+		return
+	heal_time += delta
+	if heal_time >= heal_seconds:
+		heal_time = 0.0
+		health += 1
+		health_changed.emit(health, max_health)
+		set_embers(embers - embers_to_heal)
+		Sfx.play("heal")
+
+
+func set_embers(amount: int) -> void:
+	embers = clampi(amount, 0, max_embers)
+	embers_changed.emit(embers, max_embers)
 
 
 func _jump() -> void:
@@ -120,12 +155,24 @@ func _hit_things_in_front() -> void:
 			continue
 		already_hit.append(target)
 		target.take_hit(attack_damage, attack_direction)
+		if "embers_per_hit" in target:
+			_collect_embers(target)
 		get_tree().call_group("main", "add_shake", 3.0)
 		get_tree().call_group("main", "hit_pause", 0.05)
 		if attack_direction == Vector2.DOWN:
 			velocity.y = -bounce_speed
 		elif attack_direction.x != 0.0:
 			velocity.x = -attack_direction.x * 260.0
+
+
+func _collect_embers(enemy: Node2D) -> void:
+	set_embers(embers + enemy.embers_per_hit)
+	for i in enemy.embers_per_hit:
+		var spark := Node2D.new()
+		spark.set_script(preload("res://player/ember.gd"))
+		spark.position = enemy.position + Vector2(0, -24)
+		spark.player = self
+		enemy.get_parent().add_child(spark)
 
 
 func _check_enemies() -> void:
@@ -145,11 +192,13 @@ func take_damage(knockback: Vector2) -> void:
 	health_changed.emit(health, max_health)
 	safe_left = safe_seconds_after_hurt
 	knocked_left = 0.22
+	heal_time = 0.0
 	velocity = knockback
 	Sfx.play("hurt")
 	get_tree().call_group("main", "add_shake", 7.0)
 	if health <= 0:
 		dead = true
+		set_embers(0)
 		died.emit()
 
 

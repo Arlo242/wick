@@ -49,6 +49,10 @@ attack={
 "deadzone": 0.35,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":88), Object(InputEventKey,"device":-1,"physical_keycode":74), Object(InputEventMouseButton,"device":-1,"button_index":1,"pressed":true), Object(InputEventJoypadButton,"device":-1,"button_index":2,"pressed":true)]
 }
+heal={
+"deadzone": 0.35,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":70), Object(InputEventKey,"device":-1,"physical_keycode":67), Object(InputEventJoypadButton,"device":-1,"button_index":1,"pressed":true)]
+}
 pause={
 "deadzone": 0.35,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":4194305), Object(InputEventJoypadButton,"device":-1,"button_index":6,"pressed":true)]

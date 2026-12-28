@@ -66,6 +66,8 @@ func _draw() -> void:
 		_flame(top - 3, 3.5, tall * 0.4, back * 0.3, Color(1.0, 0.97, 0.8))
 
 	_draw_match(top)
+	if player.heal_time > 0.0:
+		_draw_healing(top)
 
 
 func _flame(y: float, wide: float, tall: float, back: float, color: Color) -> void:
@@ -82,6 +84,18 @@ func _flame(y: float, wide: float, tall: float, back: float, color: Color) -> vo
 		var t := i / 8.0
 		points.append(Vector2(wide * (1.0 - t * t) + back * t, y - tall * t))
 	draw_colored_polygon(points, color)
+
+
+## Embers spiral in and a ring fills up while the heal button is held.
+func _draw_healing(top: float) -> void:
+	var done: float = player.heal_time / player.heal_seconds
+	var center := Vector2(0, top + 18)
+	draw_arc(center, 46.0, -PI / 2.0, -PI / 2.0 + TAU, 40, Color(1.0, 0.6, 0.2, 0.2), 4.0)
+	draw_arc(center, 46.0, -PI / 2.0, -PI / 2.0 + TAU * done, 40, Color(1.0, 0.75, 0.3), 4.0)
+	for i in 6:
+		var pull := fmod(time * 1.6 + i / 6.0, 1.0)
+		var spot := center + Vector2.from_angle(i * TAU / 6.0 + time * 3.0) * lerpf(44.0, 6.0, pull)
+		draw_circle(spot, 3.0, Color(1.0, 0.8, 0.4, pull))
 
 
 ## The matchstick weapon and the fiery slash behind it.

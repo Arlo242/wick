@@ -19,8 +19,10 @@ var shake := 0.0
 func _ready() -> void:
 	add_to_group("main")
 	player.health_changed.connect(hud.show_health)
+	player.embers_changed.connect(hud.show_embers)
 	player.died.connect(_on_player_died)
 	hud.show_health(player.health, player.max_health)
+	hud.show_embers(player.embers, player.max_embers)
 	_put_player_in_room(first_room, first_entry)
 	hud.fade_from_black()
 
@@ -35,6 +37,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart") and not busy:
+		player.set_embers(0)
 		player.refill()
 		change_room(first_room, first_entry)
 

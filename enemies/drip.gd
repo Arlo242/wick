@@ -3,6 +3,8 @@ extends CharacterBody2D
 
 @export var health := 3
 @export var speed := 70.0
+## How many embers Wick gets for each hit.
+@export var embers_per_hit := 1
 @export var starts_facing := -1.0
 
 var dead := false

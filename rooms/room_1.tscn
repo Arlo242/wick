@@ -200,3 +200,14 @@ theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
 theme_override_font_sizes/font_size = 20
 text = "In the air, hold down and swing\nto bounce off enemies"
 horizontal_alignment = 1
+
+[node name="Hint6" type="Label" parent="."]
+offset_left = 1650.0
+offset_top = 560.0
+offset_right = 2050.0
+offset_bottom = 620.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "Hits give you embers
+Hurt? Hold F or C to heal"
+horizontal_alignment = 1

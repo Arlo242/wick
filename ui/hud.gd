@@ -20,6 +20,13 @@ func show_health(health: int, max_health: int) -> void:
 	$Flames.queue_redraw()
 
 
+func show_embers(embers: int, max_embers: int) -> void:
+	$Embers.embers = embers
+	$Embers.max_embers = max_embers
+	$Embers.per_heal = $"../Player".embers_to_heal
+	$Embers.queue_redraw()
+
+
 func show_title(text: String) -> void:
 	title_label.text = text
 	title_label.modulate.a = 0.0

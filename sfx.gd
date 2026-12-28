@@ -16,6 +16,7 @@ func _ready() -> void:
 	sounds["splat"] = _make(420, 50, 0.32, 0.5, 0.5)
 	sounds["hurt"] = _make(210, 60, 0.35, 0.3, 0.6)
 	sounds["splash"] = _make(500, 120, 0.4, 0.8, 0.4)
+	sounds["heal"] = _make(440, 880, 0.45, 0.04, 0.4)
 	sounds["lantern"] = _make(330, 990, 1.1, 0.03, 0.45)
 	for i in 8:
 		var voice := AudioStreamPlayer.new()
