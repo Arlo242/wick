@@ -4,6 +4,8 @@ extends Node2D
 
 var direction := 1.0
 var damage := 3
+var size := 1.0
+var is_fox_fire := false  # the stronger, purple fire Rowan teaches
 var speed := 720.0
 var time_left := 1.1
 var time := 0.0
@@ -18,8 +20,8 @@ func _ready() -> void:
 	material = self_lit
 	var glow := PointLight2D.new()
 	glow.set_script(preload("res://world/glow.gd"))
-	glow.radius = 260.0
-	glow.color = Color(1.0, 0.6, 0.25)
+	glow.radius = 260.0 * size
+	glow.color = Color(0.75, 0.45, 1.0) if is_fox_fire else Color(1.0, 0.6, 0.25)
 	add_child(glow)
 
 
@@ -45,7 +47,7 @@ func _physics_process(delta: float) -> void:
 	position += step
 
 	var ball := CircleShape2D.new()
-	ball.radius = 24.0
+	ball.radius = 24.0 * size
 	var search := PhysicsShapeQueryParameters2D.new()
 	search.shape = ball
 	search.transform = Transform2D(0.0, global_position)
@@ -56,6 +58,8 @@ func _physics_process(delta: float) -> void:
 		if target in already_hit or not target.has_method("take_hit"):
 			continue
 		already_hit.append(target)
+		if is_fox_fire and "curl_left" in target:
+			target.curl_left = 0.0
 		target.take_hit(damage, Vector2(direction, 0))
 		get_tree().call_group("main", "add_shake", 4.0)
 
@@ -74,10 +78,17 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	var outside := Color(0.55, 0.25, 1.0) if is_fox_fire else Color(1.0, 0.45, 0.12)
+	var inside := Color(0.85, 0.6, 1.0) if is_fox_fire else Color(1.0, 0.76, 0.25)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(direction, 1.0) * size)
 	# A tail of smaller and smaller flames behind a bright ball
 	for i in range(6, 0, -1):
-		var spot := Vector2(-direction * i * 12.0, sin(time * 30.0 + i * 1.3) * 5.0)
-		draw_circle(spot, 17.0 - i * 2.2, Color(1.0, 0.42, 0.12, 0.75 - i * 0.1))
-	draw_circle(Vector2.ZERO, 20.0, Color(1.0, 0.45, 0.12))
-	draw_circle(Vector2(direction * 3.0, 0), 14.0, Color(1.0, 0.76, 0.25))
-	draw_circle(Vector2(direction * 6.0, 0), 7.0, Color(1.0, 0.97, 0.8))
+		var spot := Vector2(-i * 12.0, sin(time * 30.0 + i * 1.3) * 5.0)
+		draw_circle(spot, 17.0 - i * 2.2, Color(outside, 0.75 - i * 0.1))
+	if is_fox_fire:
+		# Two pointed ears, like a fox's head made of flame
+		for side in [-1.0, 1.0]:
+			draw_colored_polygon(PackedVector2Array([Vector2(-14, side * 9), Vector2(2, side * 17), Vector2(-22, side * 30)]), outside)
+	draw_circle(Vector2.ZERO, 20.0, outside)
+	draw_circle(Vector2(3, 0), 14.0, inside)
+	draw_circle(Vector2(6, 0), 7.0, Color(1.0, 0.97, 0.9))

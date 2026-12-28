@@ -6,19 +6,19 @@ const Gear := preload("res://player/gear.gd")
 var mode := "talk"          # "talk", "shop" or "equip"
 var lines: PackedStringArray = []
 var line := 0
-var shop_after := false
+var shop_after := ""        # whose shop opens when the talking is done
 var items: Array = []       # what the menu is showing
 var choice := 0
 var remark := ""
 var player: Node2D
 
 
-func start(who: String, words: PackedStringArray, has_shop: bool) -> void:
+func start(who: String, words: PackedStringArray, shop: String) -> void:
 	_open(who)
 	mode = "talk"
 	lines = words
 	line = 0
-	shop_after = has_shop
+	shop_after = shop
 	_refresh()
 
 
@@ -26,12 +26,12 @@ func start(who: String, words: PackedStringArray, has_shop: bool) -> void:
 func start_equip() -> void:
 	_open("Your gear")
 	var owned := Gear.ITEMS.filter(func(item: Dictionary) -> bool:
-		return player.gear.has(item.id) and not item.has("weapon"))
+		return player.gear.has(item.id) and not item.has("always_on"))
 	if owned.is_empty():
 		mode = "talk"
 		lines = ["You have nothing to put on yet. Cinder the Smith in Tallow Village sells gear."]
 		line = 0
-		shop_after = false
+		shop_after = ""
 	else:
 		_open_menu("equip", owned)
 	_refresh()
@@ -90,8 +90,8 @@ func _choose() -> void:
 		line += 1
 		if line < lines.size():
 			Sfx.play("talk")
-		elif shop_after:
-			_open_menu("shop", Gear.ITEMS)
+		elif shop_after != "":
+			_open_menu("shop", Gear.ITEMS.filter(func(item: Dictionary) -> bool: return item.seller == shop_after))
 		else:
 			close()
 			return
@@ -114,7 +114,7 @@ func _buy(item: Dictionary) -> void:
 	else:
 		player.add_beads(-item.price)
 		player.get_gear(item)
-		remark = "Sold! It's in your hand already." if item.has("weapon") else "Sold! Put it on at a lit lantern."
+		remark = item.get("thanks", "Sold! Put it on at a lit lantern.")
 		Sfx.play("heal")
 
 

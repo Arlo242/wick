@@ -45,9 +45,9 @@ func show_beads(beads: int) -> void:
 
 
 ## Villagers call this.
-func start_talk(who: String, words: PackedStringArray, has_shop: bool) -> void:
+func start_talk(who: String, words: PackedStringArray, shop: String) -> void:
 	_hide_message()
-	$Talk.start(who, words, has_shop)
+	$Talk.start(who, words, shop)
 
 
 ## Lit lanterns call this.

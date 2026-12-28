@@ -7,8 +7,8 @@ extends Node2D
 @export var lines: PackedStringArray = ["Hello!"]
 ## What they say after the first talk. Leave empty to repeat the first lines.
 @export var later_lines: PackedStringArray = []
-## Turn on to open the shop after they talk.
-@export var has_shop := false
+## Whose goods they sell after talking: the "seller" in gear.gd. Empty for none.
+@export var shop := ""
 ## Turn on if talking to them fills up all of Wick's flames.
 @export var heals := false
 
@@ -50,7 +50,7 @@ func _talk(player: Node2D) -> void:
 	if heals:
 		player.refill()
 	Sfx.play("talk")
-	get_tree().call_group("hud", "start_talk", villager_name, words, has_shop)
+	get_tree().call_group("hud", "start_talk", villager_name, words, shop)
 
 
 func _process(delta: float) -> void:
@@ -95,7 +95,12 @@ func _draw() -> void:
 	draw_circle(Vector2(0, top - 8), 6.5, flame)
 	draw_colored_polygon(PackedVector2Array([Vector2(-6.2, top - 10), Vector2(6.2, top - 10), Vector2(sway, tip)]), flame)
 	draw_circle(Vector2(0, top - 7), 3.2, Color(1.0, 0.96, 0.75))
-	if near:
-		var font := ThemeDB.fallback_font
-		draw_string_outline(font, Vector2(-100, top - 40), "Up / W to talk", HORIZONTAL_ALIGNMENT_CENTER, 200, 18, 6, Color(0.1, 0.06, 0.1))
-		draw_string(font, Vector2(-100, top - 40), "Up / W to talk", HORIZONTAL_ALIGNMENT_CENTER, 200, 18, Color(1, 0.95, 0.82))
+	_draw_prompt(top - 40.0)
+
+
+func _draw_prompt(y: float) -> void:
+	if not near:
+		return
+	var font := ThemeDB.fallback_font
+	draw_string_outline(font, Vector2(-100, y), "Up / W to talk", HORIZONTAL_ALIGNMENT_CENTER, 200, 18, 6, Color(0.1, 0.06, 0.1))
+	draw_string(font, Vector2(-100, y), "Up / W to talk", HORIZONTAL_ALIGNMENT_CENTER, 200, 18, Color(1, 0.95, 0.82))

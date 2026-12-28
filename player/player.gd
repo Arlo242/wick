@@ -34,6 +34,7 @@ signal died
 @export var flare_cost := 3
 @export var flare_damage := 3
 @export var flare_wait := 0.5
+@export var flare_size := 1.0
 
 @export_group("Healing")
 @export var max_embers := 9
@@ -233,6 +234,8 @@ func _cast_flare() -> void:
 	flare.set_script(preload("res://player/flare.gd"))
 	flare.direction = facing
 	flare.damage = flare_damage
+	flare.size = flare_size
+	flare.is_fox_fire = worn.has("fox_fire")
 	flare.position = position + Vector2(facing * 6.0, -30)
 	get_tree().call_group("main", "add_to_room", flare)
 
@@ -297,10 +300,10 @@ func add_beads(amount: int) -> void:
 	beads_changed.emit(beads)
 
 
-## Wick now owns something from gear.gd. Weapons are used straight away.
+## Wick now owns something from gear.gd. Some of it is used straight away.
 func get_gear(item: Dictionary) -> void:
 	gear[item.id] = true
-	if item.has("weapon"):
+	if item.has("always_on"):
 		worn[item.id] = true
 	_use_gear()
 
@@ -308,7 +311,7 @@ func get_gear(item: Dictionary) -> void:
 func slots_used() -> int:
 	var used := 0
 	for item in Gear.ITEMS:
-		if worn.has(item.id) and not item.has("weapon"):
+		if worn.has(item.id) and not item.has("always_on"):
 			used += 1
 	return used
 

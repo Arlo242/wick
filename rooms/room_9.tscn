@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
+[ext_resource type="Script" path="res://world/block.gd" id="2"]
+[ext_resource type="Script" path="res://world/door.gd" id="4"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://world/brazier.tscn" id="16"]
+[ext_resource type="Script" path="res://world/fox.gd" id="20"]
+[ext_resource type="Script" path="res://world/glow.gd" id="21"]
+
+[node name="room_9" type="Node2D"]
+script = ExtResource("1")
+title = "The Fox's Den"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.62, 0.54, 0.78, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("5")
+room_size = Vector2(1280, 720)
+distance = 0.6
+color = Color(0.10, 0.07, 0.17, 1)
+pattern = 171
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("5")
+room_size = Vector2(1280, 720)
+distance = 0.35
+color = Color(0.14, 0.10, 0.23, 1)
+pattern = 181
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("5")
+room_size = Vector2(1280, 720)
+distance = 0.15
+color = Color(0.18, 0.12, 0.29, 1)
+pattern = 191
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(1280, 90)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 90)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 310)
+waxy_top = false
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(0, 580)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(1280, 140)
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1180, 90)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(100, 490)
+waxy_top = false
+
+[node name="DoorToFrozen" type="Area2D" parent="."]
+position = Vector2(-10, 400)
+script = ExtResource("4")
+goes_to = "res://rooms/room_8.tscn"
+arrive_at = "FromFox"
+
+[node name="FromFrozen" type="Marker2D" parent="."]
+position = Vector2(110, 580)
+
+[node name="Brazier1" parent="." instance=ExtResource("16")]
+position = Vector2(420, 580)
+
+[node name="Candle1" parent="." instance=ExtResource("6")]
+position = Vector2(240, 580)
+tall = 22
+
+[node name="Candle2" parent="." instance=ExtResource("6")]
+position = Vector2(960, 580)
+tall = 34
+
+[node name="Candle3" parent="." instance=ExtResource("6")]
+position = Vector2(1010, 580)
+tall = 20
+
+[node name="Candle4" parent="." instance=ExtResource("6")]
+position = Vector2(1120, 580)
+tall = 28
+
+[node name="FoxGlow" type="PointLight2D" parent="."]
+position = Vector2(820, 520)
+color = Color(0.72, 0.42, 1, 1)
+energy = 0.8
+script = ExtResource("21")
+radius = 330
+
+[node name="Rowan" type="Node2D" parent="."]
+z_index = 2
+position = Vector2(820, 580)
+script = ExtResource("20")
+villager_name = "Rowan the Shaman Fox"
+lines = PackedStringArray("Sniff, sniff. Little candle, you smell of golem dust and borrowed fire.", "That Flare of yours is only a spark. My people have kept a deeper fire since before this cave had a roof.", "I could breathe it into you. But old magic is never free.")
+later_lines = PackedStringArray("The spirit flames told me you would come back.")
+shop = "fox"

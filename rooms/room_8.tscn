@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://enemies/jelly.tscn" id="14"]
 [ext_resource type="Script" path="res://world/ice.gd" id="15"]
 [ext_resource type="PackedScene" path="res://world/brazier.tscn" id="16"]
+[ext_resource type="Script" path="res://world/glow.gd" id="21"]
 
 [node name="room_8" type="Node2D"]
 script = ExtResource("1")
@@ -85,11 +86,43 @@ script = ExtResource("2")
 size = Vector2(1800, 200)
 
 [node name="WallB" type="StaticBody2D" parent="."]
+position = Vector2(2360, 390)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(80, 170)
+waxy_top = false
+
+[node name="WallBTop" type="StaticBody2D" parent="."]
 position = Vector2(2360, 70)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(80, 490)
+size = Vector2(80, 130)
 waxy_top = false
+
+[node name="WallBBack" type="StaticBody2D" parent="."]
+position = Vector2(2430, 200)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(10, 190)
+waxy_top = false
+
+[node name="FoxStep1" type="StaticBody2D" parent="."]
+position = Vector2(1640, 640)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(140, 30)
+
+[node name="FoxStep2" type="StaticBody2D" parent="."]
+position = Vector2(1850, 515)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(140, 30)
+
+[node name="FoxLedge" type="StaticBody2D" parent="."]
+position = Vector2(2080, 390)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(280, 30)
 
 [node name="RightWall" type="StaticBody2D" parent="."]
 position = Vector2(3240, 70)
@@ -194,3 +227,26 @@ position = Vector2(2380, 560)
 collision_mask = 0
 script = ExtResource("15")
 size = Vector2(40, 200)
+
+[node name="IceFox" type="StaticBody2D" parent="."]
+position = Vector2(2360, 200)
+collision_mask = 0
+script = ExtResource("15")
+size = Vector2(40, 190)
+
+[node name="DoorToFox" type="Area2D" parent="."]
+position = Vector2(2405, 205)
+script = ExtResource("4")
+goes_to = "res://rooms/room_9.tscn"
+arrive_at = "FromFrozen"
+size = Vector2(25, 180)
+
+[node name="FromFox" type="Marker2D" parent="."]
+position = Vector2(2290, 390)
+
+[node name="FoxGlow" type="PointLight2D" parent="."]
+position = Vector2(2330, 300)
+color = Color(0.72, 0.42, 1, 1)
+energy = 0.8
+script = ExtResource("21")
+radius = 230

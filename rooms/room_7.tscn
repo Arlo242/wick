@@ -184,14 +184,14 @@ flame = Color(0.5, 0.75, 1, 1)
 tall = 46.0
 wide = 42.0
 wears = "apron"
-has_shop = true
+shop = "smith"
 
 [node name="Dot" type="Node2D" parent="."]
 z_index = 2
 position = Vector2(2290, 700)
 script = ExtResource("18")
 villager_name = "Dot"
-lines = PackedStringArray("Hi hi hi! I'm Dot! I'm small because I'm a tealight. I'm not a baby.", "That's Biscuit, my water bear. He's a nice one. He curls up when he's sleepy.", "When I'm big, I'm going to bounce on jellies all day, like you!")
+lines = PackedStringArray("Hi hi hi! I'm Dot! I'm small because I'm a tealight. I'm not a baby.", "That's Biscuit, my water bear. He's a nice one. He curls up when he's sleepy.", "When I'm big, I'm going to bounce on jellies all day, like you!", "Want to know a secret? A fox with purple fire lives up high in the Frozen Hall, behind some ice. Shhh!")
 later_lines = PackedStringArray("Biscuit says hello. Well, he said 'snrf'. That means hello.", "Did you know jellies can't be beaten? They just like being bounced on.")
 wax = Color(0.95, 0.72, 0.78, 1)
 flame = Color(1, 0.8, 0.4, 1)
