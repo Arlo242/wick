@@ -69,6 +69,10 @@ pause={
 "deadzone": 0.35,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":4194305), Object(InputEventJoypadButton,"device":-1,"button_index":6,"pressed":true)]
 }
+map={
+"deadzone": 0.35,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":77), Object(InputEventKey,"device":-1,"physical_keycode":4194306), Object(InputEventJoypadButton,"device":-1,"button_index":9,"pressed":true)]
+}
 restart={
 "deadzone": 0.35,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":82), Object(InputEventJoypadButton,"device":-1,"button_index":4,"pressed":true)]

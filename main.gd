@@ -153,6 +153,7 @@ func _put_player_in_room(path: String, entry: String) -> void:
 		remove_child(room)
 		room.queue_free()
 	room_path = path
+	progress[path + ":visited"] = true  # so it shows on the map
 	room = load(path).instantiate()
 	player.place_at(room.get_node(entry).position)
 	add_child(room)

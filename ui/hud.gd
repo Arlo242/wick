@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Everything drawn on top of the game: flames, room names, messages.
+## Everything drawn on top of the game: flames, room names, messages, the map.
 
 @onready var black: ColorRect = $Black
 @onready var title_label: Label = $Title
@@ -17,7 +17,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if $Talk.use_input(event):
+	if $Talk.use_input(event) or $Map.use_input(event):
 		return
 	if event.is_action_pressed("pause"):
 		get_tree().paused = not get_tree().paused
