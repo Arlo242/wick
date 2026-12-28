@@ -66,10 +66,10 @@ waxy_top = false
 [node name="DoorBack" type="Area2D" parent="."]
 position = Vector2(-10, 1320)
 script = ExtResource("4")
-goes_to = "res://rooms/room_8.tscn"
+goes_to = "res://rooms/crystal_2.tscn"
 arrive_at = "FromMountain"
 
-[node name="FromFrozen" type="Marker2D" parent="."]
+[node name="FromCavern" type="Marker2D" parent="."]
 position = Vector2(110, 1500)
 
 [node name="FloorA" type="StaticBody2D" parent="."]

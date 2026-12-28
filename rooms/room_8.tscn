@@ -258,11 +258,11 @@ collision_mask = 0
 script = ExtResource("9")
 size = Vector2(30, 180)
 
-[node name="DoorToMountain" type="Area2D" parent="."]
+[node name="DoorToCrystals" type="Area2D" parent="."]
 position = Vector2(3280, 580)
 script = ExtResource("4")
-goes_to = "res://rooms/mountain_1.tscn"
+goes_to = "res://rooms/crystal_1.tscn"
 arrive_at = "FromFrozen"
 
-[node name="FromMountain" type="Marker2D" parent="."]
+[node name="FromCrystals" type="Marker2D" parent="."]
 position = Vector2(3190, 760)

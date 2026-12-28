@@ -122,10 +122,10 @@ script = ExtResource("2")
 size = Vector2(60, 220)
 waxy_top = false
 
-[node name="DoorToCavern" type="Area2D" parent="."]
+[node name="DoorToGallery" type="Area2D" parent="."]
 position = Vector2(-10, 720)
 script = ExtResource("4")
-goes_to = "res://rooms/crystal_2.tscn"
+goes_to = "res://rooms/room_3.tscn"
 arrive_at = "FromDark"
 
 [node name="DoorToDrift" type="Area2D" parent="."]
@@ -134,7 +134,7 @@ script = ExtResource("4")
 goes_to = "res://rooms/room_5.tscn"
 arrive_at = "FromDark"
 
-[node name="FromCavern" type="Marker2D" parent="."]
+[node name="FromGallery" type="Marker2D" parent="."]
 position = Vector2(110, 900)
 
 [node name="FromDrift" type="Marker2D" parent="."]
