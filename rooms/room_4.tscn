@@ -15,6 +15,7 @@
 script = ExtResource("1")
 title = "The Long Dark"
 room_size = Vector2(3400, 1200)
+theme = "glow"
 
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.36, 0.42, 0.52, 1)

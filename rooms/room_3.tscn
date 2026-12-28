@@ -15,6 +15,7 @@
 script = ExtResource("1")
 title = "The Moth Gallery"
 room_size = Vector2(3200, 1000)
+theme = "silk"
 
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.62, 0.56, 0.76, 1)

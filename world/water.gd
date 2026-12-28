@@ -44,4 +44,18 @@ func _draw() -> void:
 	body.append(size)
 	body.append(Vector2(0, size.y))
 	draw_colored_polygon(body, Color(0.12, 0.42, 0.62, 0.85))
+	# Slanted light from above, fading into the deep
+	for i in int(size.x / 85.0):
+		var x := i * 85.0 + 24.0 + sin(time * 0.6 + i * 2.0) * 9.0
+		var down := minf(size.y, 95.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(x, 8), Vector2(minf(x + 24.0, size.x), 8), Vector2(maxf(x - 6.0, 0.0), down), Vector2(maxf(x - 24.0, 0.0), down)]), Color(0.45, 0.85, 1.0, 0.09))
+	if size.y > 60.0:
+		draw_rect(Rect2(0, 60, size.x, size.y - 60), Color(0.02, 0.08, 0.2, 0.3))
+	# Bubbles and glints
+	for i in int(size.x / 46.0):
+		var rise := fmod(time * (0.18 + fmod(i * 0.07, 0.15)) + i * 0.37, 1.0)
+		var spot := Vector2(fmod(i * 73.0 + 19.0, size.x - 10.0) + 5.0 + sin(time * 2.0 + i) * 3.0, lerpf(size.y, 9.0, rise))
+		draw_arc(spot, 2.0 + fmod(i * 1.3, 2.5), 0, TAU, 8, Color(0.7, 0.95, 1.0, 0.5 * sin(rise * PI)), 1.2)
+		var glint := Vector2(fmod(i * 61.0 + time * 9.0, maxf(size.x - 26.0, 1.0)), 13.0 + fmod(i * 7.0, 14.0))
+		draw_line(glint, glint + Vector2(22, 0), Color(0.6, 0.93, 1.0, 0.3 + 0.2 * sin(time * 2.0 + i)), 2.0)
 	draw_polyline(line, Color(0.5, 0.9, 1.0), 3.0)

@@ -15,6 +15,7 @@
 script = ExtResource("1")
 title = "The Melting Bridge"
 room_size = Vector2(3240, 960)
+theme = "ember"
 
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.70, 0.60, 0.50, 1)

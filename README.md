@@ -53,6 +53,7 @@ Open the project in Godot, then:
 - `player/` Wick, and `gear.gd` with everything the smith and the fox sell
 - `enemies/` Drips, moths, water bears, bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`)
 - `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, the lantern
+- `world/decor.gd` and `world/motes.gd` plants, crystals and dust; pick a room's **Theme** in the Inspector
 - `rooms/` the twelve levels, and one hidden room
 - `ui/` health flames and messages
 - `sfx.gd` sound effects

@@ -15,6 +15,7 @@
 script = ExtResource("1")
 title = "The Golem's Den"
 room_size = Vector2(1900, 800)
+theme = "stone"
 
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.5, 0.58, 0.72, 1)

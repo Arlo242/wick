@@ -118,10 +118,20 @@ func _draw() -> void:
 		draw_circle(spot, size + 2.0, fold)
 		draw_circle(spot, size, skin)
 		draw_circle(spot + Vector2(0, -size * 0.45), size * 0.45, light)
+		# Wrinkles, freckles and a few stiff hairs
+		draw_arc(spot, size * 0.8, PI * 0.15, PI * 0.5, 7, fold.lerp(skin, 0.4), 1.5)
+		draw_arc(spot, size * 0.62, PI * 0.5, PI * 0.85, 7, fold.lerp(skin, 0.4), 1.5)
+		for speck in 3:
+			draw_circle(spot + Vector2((speck - 1) * 5.0, -2.0 + (speck % 2) * 5.0), 1.3, fold.lerp(skin, 0.3))
+		draw_line(spot + Vector2(-2, -size), spot + Vector2(-facing * 6.0, -size - 6), fold, 1.2)
 	# Head, tiny eyes and the round snout
 	var head := Vector2(facing * 36, -24)
 	draw_circle(head, 12.0, skin)
 	draw_circle(head + Vector2(facing * 10, 3), 6.0, fold)
 	draw_circle(head + Vector2(facing * 11, 3), 3.0, Color(0.2, 0.12, 0.16))
+	draw_arc(head, 11.0, 0.5, 2.6, 9, fold, 1.5)
+	draw_circle(head + Vector2(facing * 2, 4), 2.6, Color(0.95, 0.5, 0.45, 0.45))
+	for ring in 5:
+		draw_circle(head + Vector2(facing * 10, 3) + Vector2.from_angle(ring * TAU / 5.0 + 0.3) * 4.4, 1.1, skin)
 	draw_circle(head + Vector2(facing * 1, -5), 2.6, Color(0.1, 0.07, 0.12))
 	draw_circle(head + Vector2(facing * 1.8, -5.8), 0.9, Color.WHITE)

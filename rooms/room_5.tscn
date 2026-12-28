@@ -15,6 +15,7 @@
 script = ExtResource("1")
 title = "The Jelly Drift"
 room_size = Vector2(3500, 1000)
+theme = "coral"
 
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.5, 0.5, 0.7, 1)

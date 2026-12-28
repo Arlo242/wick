@@ -81,7 +81,18 @@ func _draw() -> void:
 		var peak := pow(maxf(-sin(a), 0.0), 8.0)
 		body.append(point + Vector2(-facing * 9.0 * peak, -9.0 * peak))
 	draw_colored_polygon(body, Color(0.2, 0.52, 0.72).lerp(Color.WHITE, flash))
+	# Darker and lighter water inside, with bubbles rising through it
+	draw_circle(Vector2(facing * -5.0, -10), 9.0, Color(0.1, 0.34, 0.55, 0.7))
+	draw_circle(Vector2(facing * 6.0, -14), 11.0, Color(0.32, 0.68, 0.86, 0.5))
+	for i in 4:
+		var rise := fmod(time * 0.5 + i * 0.27, 1.0)
+		draw_arc(Vector2((i - 1.5) * 8.0, -4.0 - rise * 22.0), 1.8 + i % 2, 0, TAU, 8, Color(0.75, 0.97, 1.0, 0.7 * (1.0 - rise)), 1.2)
 	draw_polyline(body, Color(0.55, 0.92, 1.0), 2.5)
+	draw_arc(Vector2(-facing * 2.0, -14), 17.0, PI + 0.5 if facing > 0.0 else -1.2, PI + 1.2 if facing > 0.0 else -0.5, 8, Color(0.9, 1.0, 1.0, 0.85), 3.0)
+	# A puddle it drags along, and a grumpy mouth
+	for x in [-24.0, -12.0, 0.0, 12.0, 24.0]:
+		draw_circle(Vector2(x + sin(time * 4.0 + x) * 2.0, -2), 4.5, Color(0.3, 0.66, 0.84).lerp(Color.WHITE, flash))
+	draw_arc(Vector2(facing * 9.0, -5), 4.0, PI + 0.4, TAU - 0.4, 7, Color(0.05, 0.15, 0.25), 2.0)
 	for x in [2.0, 14.0]:
 		var eye := Vector2(facing * x, -17)
 		draw_circle(eye, 5.0, Color(0.9, 1.0, 1.0))

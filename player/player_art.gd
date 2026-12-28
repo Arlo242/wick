@@ -47,15 +47,29 @@ func _draw() -> void:
 		var lift := maxf(cos(steps + side * PI / 2.0), 0.0) * 4.0 if moving else 0.0
 		draw_circle(Vector2(side * 7.0 + swing, -4.0 - lift), 5.0, INK)
 
-	# Body, with melted wax at the base and down one side
+	# A dark outline, then the body with melted wax at the base and down one side
+	draw_polyline(PackedVector2Array([Vector2(-17, -6), Vector2(-14, -16), Vector2(-12, top + 4), Vector2(-9, top), Vector2(9, top),
+		Vector2(12, top + 4), Vector2(14, -16), Vector2(17, -6), Vector2(-17, -6)]), INK, 4.0)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-12, top + 4), Vector2(-9, top), Vector2(9, top), Vector2(12, top + 4),
 		Vector2(14, -16), Vector2(17, -7), Vector2(-17, -7), Vector2(-14, -16)]), WAX)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-12, top + 4), Vector2(-9, top), Vector2(-4, top), Vector2(-7, top + 16),
 		Vector2(-8, -7), Vector2(-17, -7), Vector2(-14, -16)]), WAX_SHADE)
-	draw_circle(Vector2(8, top + 8), 4.0, WAX)
-	draw_circle(Vector2(12, top + 11), 3.0, WAX)
+	# Runs of wax, each with a shadow and a shine
+	for run in [[-9.0, 21.0, 2.6], [-3.0, 9.0, 2.4], [5.0, 7.0, 2.2], [11.0, 15.0, 2.8]]:
+		var end := Vector2(run[0], top + run[1])
+		draw_line(Vector2(run[0] + 1, top + 2), end + Vector2(1, 1), WAX_SHADE.darkened(0.12), run[2] * 2.0)
+		draw_line(Vector2(run[0], top + 1), end, WAX.lightened(0.25), run[2] * 1.7)
+		draw_circle(end, run[2], WAX.lightened(0.25))
+	# Wax glows from inside near the flame
+	for i in 4:
+		draw_rect(Rect2(-9 + i, top + 1 + i * 2.5, 18 - i * 2, 3), Color(1.0, 0.66, 0.25, 0.4 - i * 0.09))
+	# Folds and puddled wax at the bottom
+	draw_polyline(PackedVector2Array([Vector2(-13, -15), Vector2(-4, -12), Vector2(5, -14), Vector2(14, -12)]), WAX_SHADE, 1.5)
+	for x in [-14.0, -6.0, 3.0, 12.0]:
+		draw_circle(Vector2(x, -8), 3.4, WAX.lightened(0.15))
+	draw_line(Vector2(12, top + 20), Vector2(13, -18), Color(1.0, 0.97, 0.88), 1.5)
 
 	if player.worn.has("thick_wax"):
 		# A thick collar of extra wax
@@ -71,6 +85,9 @@ func _draw() -> void:
 		else:
 			draw_circle(Vector2(x, top + 16), 2.6, INK)
 			draw_circle(Vector2(x, top + 20), 2.6, INK)
+			draw_circle(Vector2(x + 0.8, top + 15.4), 1.0, Color.WHITE)
+	for x in [-2.5, 12.0]:
+		draw_circle(Vector2(x, top + 23), 2.0, Color(0.95, 0.5, 0.36, 0.55))
 
 	# Flame. Wick's flame trails behind when running.
 	draw_line(Vector2(0, top), Vector2(0, top - 6), INK, 2.0)
@@ -80,6 +97,11 @@ func _draw() -> void:
 		_flame(top - 3, 9.5, tall, back, Color(1.0, 0.45, 0.12))
 		_flame(top - 3, 6.5, tall * 0.68, back * 0.6, Color(1.0, 0.76, 0.25))
 		_flame(top - 3, 3.5, tall * 0.4, back * 0.3, Color(1.0, 0.97, 0.8))
+		draw_circle(Vector2(0, top - 3), 3.0, Color(0.35, 0.6, 1.0, 0.55))
+		# Sparks float up
+		for i in 4:
+			var rise := fmod(time * 0.9 + i * 0.27, 1.0)
+			draw_circle(Vector2(sin(time * 4.0 + i * 2.2) * 6.0 + back * rise * 2.0, top - 18.0 - rise * 30.0), 1.8 * (1.0 - rise), Color(1.0, 0.75, 0.3, 1.0 - rise))
 
 	_draw_match(top)
 	if player.heal_time > 0.0:
@@ -141,10 +163,16 @@ func _draw_match(top: float) -> void:
 		draw_polyline(outer, Color(1.0, 0.95, 0.75, fade), 3.0)
 		hand = center + Vector2.from_angle(angle) * 26.0
 	var tip := hand + Vector2.from_angle(angle) * 40.0
-	draw_line(hand - Vector2.from_angle(angle) * 7.0, tip, Color(0.62, 0.42, 0.24), 4.0)
+	var along := Vector2.from_angle(angle)
+	draw_line(hand - along * 8.0, tip, INK, 6.0)
+	draw_line(hand - along * 7.0, tip, Color(0.62, 0.42, 0.24), 4.0)
+	draw_line(hand - along * 5.0 + along.orthogonal(), tip + along.orthogonal(), Color(0.8, 0.6, 0.38), 1.2)
+	draw_line(tip - along * 9.0, tip, Color(0.25, 0.16, 0.14), 4.0)
 	if player.worn.has("blue_match"):
 		draw_circle(tip, 9.0 + sin(time * 15.0) * 1.5, Color(0.25, 0.6, 1.0, 0.45))
 		draw_circle(tip, 5.5, Color(0.6, 0.88, 1.0))
 	else:
-		draw_circle(tip, 5.0, Color(0.83, 0.2, 0.16))
+		draw_circle(tip, 5.5, Color(0.6, 0.12, 0.12))
+		draw_circle(tip, 4.2, Color(0.88, 0.24, 0.18))
+		draw_circle(tip - Vector2(1.2, 1.5), 1.4, Color(1.0, 0.6, 0.5))
 	draw_circle(hand, 4.0, WAX)

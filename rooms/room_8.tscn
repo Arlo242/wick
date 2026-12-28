@@ -20,6 +20,7 @@
 script = ExtResource("1")
 title = "The Frozen Hall"
 room_size = Vector2(3300, 960)
+theme = "frost"
 
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.5, 0.62, 0.8, 1)

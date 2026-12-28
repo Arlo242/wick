@@ -73,9 +73,27 @@ func _draw() -> void:
 		draw_colored_polygon(low, wing.darkened(0.2))
 		draw_colored_polygon(top, wing)
 		draw_polyline(top, edge, 1.5)
+		# Veins, eye spots and a dusty edge
+		for i in 3:
+			draw_line(Vector2(side * 5, -1), top[1 + i].lerp(Vector2(side * 5, 0), 0.12), wing.darkened(0.25), 1.2)
+		draw_line(Vector2(side * 5, 4), low[2].lerp(Vector2(side * 5, 4), 0.15), wing.darkened(0.4), 1.2)
+		draw_polyline(low, edge.darkened(0.25), 1.2)
+		for i in 4:
+			draw_circle(top[1].lerp(top[2], i / 3.0).lerp(Vector2.ZERO, 0.1), 1.4, edge)
+		draw_circle(Vector2(side * 22, -8 * flap - 3), 5.2, Color(0.3, 0.2, 0.34))
 		draw_circle(Vector2(side * 22, -8 * flap - 3), 4.0, Color(0.95, 0.65, 0.35))
+		draw_circle(Vector2(side * 22, -8 * flap - 3), 1.8, Color(0.2, 0.1, 0.2))
+		draw_circle(Vector2(side * 16, 9 * flap + 2), 2.6, Color(0.95, 0.65, 0.35, 0.8))
 		draw_line(Vector2(side * 2, -12), Vector2(side * 10, -24), edge, 1.5)
+		for i in 4:
+			var stalk := Vector2(side * 2, -12).lerp(Vector2(side * 10, -24), 0.4 + i * 0.2)
+			draw_line(stalk, stalk + Vector2(side * 5, 1), edge, 1.0)
 	draw_circle(Vector2(0, -8), 7.0, Color(0.35, 0.3, 0.45).lerp(Color.WHITE, flash))
 	draw_line(Vector2(0, -4), Vector2(0, 13), Color(0.35, 0.3, 0.45).lerp(Color.WHITE, flash), 9.0)
 	for x in [-3.0, 3.0]:
 		draw_circle(Vector2(x, -9), 2.2, Color(1.0, 0.85, 0.5))
+	# A fluffy collar and a striped tail
+	for i in 5:
+		draw_circle(Vector2((i - 2) * 3.4, -2.0 + absf(i - 2) * -0.8), 3.0, Color(0.88, 0.82, 0.92).lerp(Color.WHITE, flash))
+	for i in 3:
+		draw_line(Vector2(-4, 4 + i * 4), Vector2(4, 4 + i * 4), Color(0.62, 0.5, 0.6), 1.5)

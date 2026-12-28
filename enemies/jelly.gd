@@ -57,6 +57,12 @@ func _draw() -> void:
 		var a := PI + PI * i / 24.0
 		bell.append(Vector2(cos(a) * wide, 8.0 + sin(a) * tall))
 	draw_colored_polygon(bell, Color(0.85, 0.36, 0.66).lerp(Color.WHITE, flash))
+	# Things glowing inside, and lines down the bell
+	for i in 5:
+		var rib := (i - 2) * wide * 0.36
+		draw_line(Vector2(rib * 0.35, 8.0 - tall * 0.9), Vector2(rib, 6), Color(1.0, 0.6, 0.82, 0.55), 1.8)
+	for i in 4:
+		draw_circle(Vector2((i - 1.5) * 13.0, -12.0 - (i % 2) * 5.0), 3.2, Color(1.0, 0.82, 0.92, 0.55 + 0.3 * sin(time * 3.0 + i)))
 	for i in 7:
 		draw_circle(Vector2(lerpf(-wide + 5.0, wide - 5.0, i / 6.0), 8.0), 5.5, Color(0.98, 0.62, 0.8))
 	draw_polyline(bell, Color(1.0, 0.75, 0.88), 2.5)

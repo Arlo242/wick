@@ -450,7 +450,19 @@ func _rock(middle: Vector2, size: Vector2, looks: int, bright: float) -> void:
 	draw_colored_polygon(edge, stone.darkened(0.5).lerp(Color.WHITE, flash))
 	draw_colored_polygon(face, stone.lerp(Color.WHITE, flash))
 	draw_colored_polygon(top, stone.lightened(0.2).lerp(Color.WHITE, flash))
+	# Chips, a crack and a shiny edge on every stone
+	for i in 3:
+		var chip := middle + Vector2(dice.randf_range(-0.3, 0.3) * size.x, dice.randf_range(-0.05, 0.32) * size.y).rotated(turn)
+		draw_circle(chip, size.y * 0.045, stone.darkened(0.3).lerp(Color.WHITE, flash))
+	var crack := PackedVector2Array()
+	for i in 4:
+		crack.append(middle + Vector2((0.1 + i * 0.09) * size.x, (-0.22 + i * 0.14 + (i % 2) * 0.06) * size.y).rotated(turn))
+	draw_polyline(crack, stone.darkened(0.55), 1.8)
+	draw_polyline(PackedVector2Array([top[6], top[7], top[8]]), stone.lightened(0.5), 1.8)
 	if looks % 2 == 0:
 		var moss := middle + Vector2(-size.x * 0.22, -size.y * 0.36).rotated(turn)
 		for i in 3:
-			draw_circle(moss + Vector2(i * size.x * 0.12, (i % 2) * 3.0), size.y * 0.1, Color(0.3, 0.56, 0.42).lerp(Color.WHITE, flash))
+			var tuft := moss + Vector2(i * size.x * 0.12, (i % 2) * 3.0)
+			draw_circle(tuft, size.y * 0.1, Color(0.3, 0.56, 0.42).lerp(Color.WHITE, flash))
+			draw_line(tuft, tuft + Vector2(0, size.y * (0.16 + i * 0.05)), Color(0.24, 0.46, 0.36), 2.0)
+			draw_circle(tuft - Vector2(1, 2), size.y * 0.05, Color(0.5, 0.75, 0.52))

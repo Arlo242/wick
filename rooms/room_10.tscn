@@ -14,6 +14,7 @@
 script = ExtResource("1")
 title = "The Warm Winds"
 room_size = Vector2(2600, 1300)
+theme = "ember"
 
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.72, 0.58, 0.56, 1)

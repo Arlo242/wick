@@ -13,27 +13,79 @@ func _process(_delta: float) -> void:
 		position = (camera.get_screen_center_position() - room_size / 2.0) * distance
 
 
-func _draw() -> void:
+func _ready() -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = pattern
 	var x := -300.0
 	while x < room_size.x + 300.0:
 		var wide := dice.randf_range(60, 170)
 		var middle := dice.randf_range(0.3, 0.75) * room_size.y
-		if dice.randf() < 0.45:
-			# A column of melted wax, thick at both ends
-			var thin := wide * 0.32
-			var points := PackedVector2Array()
-			for i in 21:
-				var t := i / 20.0
-				points.append(Vector2(x - lerpf(thin, wide, pow(absf(t * 2.0 - 1.0), 3.0)), lerpf(-400, room_size.y + 400, t)))
-			for i in range(20, -1, -1):
-				var t := i / 20.0
-				points.append(Vector2(x + lerpf(thin, wide, pow(absf(t * 2.0 - 1.0), 3.0)), lerpf(-400, room_size.y + 400, t)))
-			draw_colored_polygon(points, color)
-		else:
-			# A hanging spike above and a mound below
-			draw_colored_polygon(PackedVector2Array([Vector2(x - wide, -400), Vector2(x + wide, -400),
-				Vector2(x + wide * 0.25, middle * 0.5), Vector2(x, middle * 0.75), Vector2(x - wide * 0.3, middle * 0.45)]), color)
-			draw_circle(Vector2(x, room_size.y + 60), wide * 1.5, color)
+		# Each shape gets its own node, so Godot can skip the ones off the screen
+		var on := Node2D.new()
+		on.draw.connect(_draw_shape.bind(on, x, wide, middle, dice.randf() < 0.45, dice.randi()))
+		add_child(on)
 		x += dice.randf_range(130, 300)
+
+
+func _draw_shape(on: Node2D, x: float, wide: float, middle: float, is_column: bool, shape_seed: int) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = shape_seed
+	var lit := color.lightened(0.09)
+	var dark := color.darkened(0.3)
+	if is_column:
+		_column(on, x, wide, lit, dark, dice)
+	else:
+		_spike_and_mound(on, x, wide, middle, lit, dark, dice)
+
+
+## A column of melted wax, thick at both ends, with runs of wax down it.
+func _column(on: Node2D, x: float, wide: float, lit: Color, dark: Color, dice: RandomNumberGenerator) -> void:
+	var thin := wide * 0.32
+	var points := PackedVector2Array()
+	for side in [-1.0, 1.0]:
+		for i in 21:
+			var t: float = i / 20.0 if side < 0.0 else 1.0 - i / 20.0
+			points.append(Vector2(x + side * lerpf(thin, wide, pow(absf(t * 2.0 - 1.0), 3.0)), lerpf(-400, room_size.y + 400, t)))
+	on.draw_colored_polygon(points, color)
+	for run in 5:
+		var across := (run - 2) * 0.36
+		var line := PackedVector2Array()
+		for i in 21:
+			var t := i / 20.0
+			line.append(Vector2(x + across * lerpf(thin, wide, pow(absf(t * 2.0 - 1.0), 3.0)), lerpf(-400, room_size.y + 400, t)))
+		on.draw_polyline(line, lit if run < 2 else dark, dice.randf_range(2, 5))
+	# Rings where the wax once dripped and set
+	for i in 4:
+		var y := dice.randf_range(0.2, 0.85) * room_size.y
+		var half := lerpf(thin, wide, pow(absf((y + 400.0) / (room_size.y + 800.0) * 2.0 - 1.0), 3.0))
+		var soft := color.lerp(lit, 0.5)
+		var ring := PackedVector2Array()
+		for step in 9:
+			var across := step / 4.0 - 1.0
+			ring.append(Vector2(x + across * half, y - 9.0 * across * across))
+		for step in range(8, -1, -1):
+			var across := step / 4.0 - 1.0
+			ring.append(Vector2(x + across * half, y - 9.0 * across * across + dice.randf_range(9, 30)))
+		on.draw_colored_polygon(ring, soft)
+
+
+## A hanging spike above and a mound below, with cracks and far-off plants.
+func _spike_and_mound(on: Node2D, x: float, wide: float, middle: float, lit: Color, dark: Color, dice: RandomNumberGenerator) -> void:
+	var tip := Vector2(x, middle * 0.75)
+	on.draw_colored_polygon(PackedVector2Array([Vector2(x - wide, -400), Vector2(x + wide, -400),
+		Vector2(x + wide * 0.25, middle * 0.5), tip, Vector2(x - wide * 0.3, middle * 0.45)]), color)
+	on.draw_polyline(PackedVector2Array([Vector2(x - wide * 0.45, -400), Vector2(x - wide * 0.12, middle * 0.45), tip]), lit, 4.0)
+	on.draw_polyline(PackedVector2Array([Vector2(x + wide * 0.5, -400), Vector2(x + wide * 0.12, middle * 0.48), tip]), dark, 6.0)
+	for i in 3:
+		var y := middle * dice.randf_range(0.05, 0.4)
+		on.draw_line(Vector2(x - wide * 0.25, y), Vector2(x + wide * 0.2, y + dice.randf_range(4, 16)), dark, 2.0)
+	var ground := Vector2(x, room_size.y + 60)
+	on.draw_circle(ground, wide * 1.5, color)
+	on.draw_arc(ground, wide * 1.5 - 2.0, -2.5, -0.9, 20, lit, 4.0)
+	for i in 6:
+		var angle := -PI / 2.0 + (i - 2.5) * 0.2
+		var root := ground + Vector2.from_angle(angle) * wide * 1.48
+		var tall := dice.randf_range(12, 46)
+		on.draw_line(root, root + Vector2((i - 2.5) * 3.0, -tall), color, 4.0)
+		if i % 2:
+			on.draw_circle(root + Vector2((i - 2.5) * 3.0, -tall), dice.randf_range(5, 10), lit)

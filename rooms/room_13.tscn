@@ -19,6 +19,7 @@
 script = ExtResource("1")
 title = "The Heart of the Cave"
 room_size = Vector2(3600, 1200)
+theme = "ember"
 
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.66, 0.50, 0.62, 1)

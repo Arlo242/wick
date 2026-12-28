@@ -93,7 +93,7 @@ func _choose() -> void:
 		if line < lines.size():
 			Sfx.play("talk")
 		elif shop_after != "":
-			_open_menu("shop", Gear.ITEMS.filter(func(item: Dictionary) -> bool: return item.seller == shop_after))
+			_open_menu("shop", _things_for_sale())
 		else:
 			close()
 			return
@@ -110,9 +110,6 @@ func _choose() -> void:
 func _buy(item: Dictionary) -> void:
 	if player.gear.has(item.id):
 		remark = "You already have that."
-	elif _is_locked(item):
-		remark = "You need %s first." % _name_of(item.needs)
-		Sfx.play("fizzle")
 	elif player.beads < item.price:
 		remark = "You need %d more beads." % (item.price - player.beads)
 		Sfx.play("fizzle")
@@ -120,18 +117,14 @@ func _buy(item: Dictionary) -> void:
 		player.add_beads(-item.price)
 		player.get_gear(item)
 		remark = item.get("thanks", "Sold! Put it on at a lit lantern.")
+		items = _things_for_sale()  # something hidden may show up now
 		Sfx.play("heal")
 
 
-func _is_locked(item: Dictionary) -> bool:
-	return item.has("needs") and not player.gear.has(item.needs)
-
-
-func _name_of(id: String) -> String:
-	for item in Gear.ITEMS:
-		if item.id == id:
-			return item.name
-	return id
+## Leaves out anything that needs something Wick does not have yet.
+func _things_for_sale() -> Array:
+	return Gear.ITEMS.filter(func(item: Dictionary) -> bool:
+		return item.seller == shop_after and (not item.has("needs") or player.gear.has(item.needs)))
 
 
 func _swap(item: Dictionary) -> void:
@@ -164,6 +157,4 @@ func _refresh() -> void:
 func _note(item: Dictionary) -> String:
 	if mode == "equip":
 		return "(wearing)" if player.worn.has(item.id) else ""
-	if _is_locked(item):
-		return "(needs %s)" % _name_of(item.needs)
 	return "(yours)" if player.gear.has(item.id) else "(%d beads)" % item.price
