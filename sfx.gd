@@ -18,6 +18,7 @@ func _ready() -> void:
 	sounds["splash"] = _make(500, 120, 0.4, 0.8, 0.4)
 	sounds["heal"] = _make(440, 880, 0.45, 0.04, 0.4)
 	sounds["clink"] = _make(1500, 1100, 0.12, 0.1, 0.3)
+	sounds["boing"] = _make(180, 620, 0.22, 0.02, 0.45)
 	sounds["dash"] = _make(300, 900, 0.16, 0.7, 0.3)
 	sounds["thud"] = _make(110, 35, 0.3, 0.45, 0.8)
 	sounds["lantern"] = _make(330, 990, 1.1, 0.03, 0.45)

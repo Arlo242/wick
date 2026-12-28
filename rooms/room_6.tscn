@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
+[ext_resource type="Script" path="res://world/block.gd" id="2"]
+[ext_resource type="Script" path="res://world/door.gd" id="4"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
+[ext_resource type="Script" path="res://world/gate.gd" id="9"]
+[ext_resource type="PackedScene" path="res://enemies/old_puddle.tscn" id="12"]
+
+[node name="room_6" type="Node2D"]
+script = ExtResource("1")
+title = "Old Puddle's Den"
+room_size = Vector2(1900, 800)
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.5, 0.58, 0.72, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("5")
+room_size = Vector2(1900, 800)
+distance = 0.6
+color = Color(0.060, 0.084, 0.162, 1)
+pattern = 85
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("5")
+room_size = Vector2(1900, 800)
+distance = 0.35
+color = Color(0.080, 0.112, 0.216, 1)
+pattern = 75
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("5")
+room_size = Vector2(1900, 800)
+distance = 0.15
+color = Color(0.100, 0.140, 0.270, 1)
+pattern = 65
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(1900, 70)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 410)
+waxy_top = false
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(0, 660)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(1900, 140)
+
+[node name="InnerWall" type="StaticBody2D" parent="."]
+position = Vector2(1360, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(70, 390)
+waxy_top = false
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1840, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 590)
+waxy_top = false
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(1375, 460)
+collision_mask = 0
+script = ExtResource("9")
+size = Vector2(40, 200)
+waits_for = "boss"
+
+[node name="GateBehind" type="StaticBody2D" parent="."]
+position = Vector2(20, 480)
+collision_mask = 0
+script = ExtResource("9")
+size = Vector2(40, 180)
+waits_for = "boss"
+starts_open = true
+
+[node name="DoorToDrift" type="Area2D" parent="."]
+position = Vector2(-10, 480)
+script = ExtResource("4")
+goes_to = "res://rooms/room_5.tscn"
+arrive_at = "FromDen"
+
+[node name="FromDrift" type="Marker2D" parent="."]
+position = Vector2(110, 660)
+
+[node name="Candle1" parent="." instance=ExtResource("6")]
+position = Vector2(90, 660)
+tall = 24.0
+
+[node name="Candle2" parent="." instance=ExtResource("6")]
+position = Vector2(420, 660)
+tall = 20.0
+
+[node name="Candle3" parent="." instance=ExtResource("6")]
+position = Vector2(780, 660)
+tall = 18.0
+
+[node name="Candle4" parent="." instance=ExtResource("6")]
+position = Vector2(1120, 660)
+tall = 20.0
+
+[node name="Candle5" parent="." instance=ExtResource("6")]
+position = Vector2(1330, 660)
+tall = 24.0
+
+[node name="Candle6" parent="." instance=ExtResource("6")]
+position = Vector2(1470, 660)
+tall = 36.0
+
+[node name="Candle7" parent="." instance=ExtResource("6")]
+position = Vector2(1800, 660)
+tall = 36.0
+
+[node name="OldPuddle" parent="." instance=ExtResource("12")]
+position = Vector2(1050, 660)
+
+[node name="Lantern" parent="." instance=ExtResource("8")]
+position = Vector2(1640, 660)
+message = "The last lantern is lit. The cave glows again.\nThanks for playing! Press R to play again"
+is_the_end = true

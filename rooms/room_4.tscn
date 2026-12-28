@@ -126,7 +126,7 @@ script = ExtResource("4")
 goes_to = "res://rooms/room_3.tscn"
 arrive_at = "FromDark"
 
-[node name="DoorToDen" type="Area2D" parent="."]
+[node name="DoorToDrift" type="Area2D" parent="."]
 position = Vector2(3370, 290)
 script = ExtResource("4")
 goes_to = "res://rooms/room_5.tscn"
@@ -135,7 +135,7 @@ arrive_at = "FromDark"
 [node name="FromGallery" type="Marker2D" parent="."]
 position = Vector2(110, 900)
 
-[node name="FromDen" type="Marker2D" parent="."]
+[node name="FromDrift" type="Marker2D" parent="."]
 position = Vector2(3270, 470)
 
 [node name="Candle1" parent="." instance=ExtResource("6")]

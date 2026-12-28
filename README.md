@@ -43,14 +43,14 @@ Open the project in Godot, then:
 
 - **How Wick moves:** open `player/player.tscn`, click **Player**, and change the numbers in the Inspector on the right. The healing numbers are there too.
 - **The levels:** open any scene in the `rooms/` folder. Drag platforms around, press Ctrl+D to copy one, and change its `size` in the Inspector.
-- **Enemies:** drag `drip`, `moth` or `water_bear` from the `enemies/` folder into a room.
+- **Enemies:** drag `drip`, `moth`, `water_bear` or `jelly` from the `enemies/` folder into a room.
 
 ## What is where
 
 - `main.gd` changes rooms and handles dying and restarting
 - `player/` Wick
-- `enemies/` Drips, moths, water bears and the boss, Old Puddle
+- `enemies/` Drips, moths, water bears, bouncy jellies and the boss, Old Puddle
 - `world/` ground, water, doors, candles, the lantern
-- `rooms/` the five levels
+- `rooms/` the six levels
 - `ui/` health flames and messages
 - `sfx.gd` sound effects
