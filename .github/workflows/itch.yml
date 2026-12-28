@@ -1,0 +1,102 @@
+name: Build and upload to itch.io
+
+# Every push to main only checks that the game still builds.
+# Uploading to itch.io happens only when someone presses "Run workflow".
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch-${{ github.ref }}
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Remember the Godot download
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-web-windows
+
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot "$RUNNER_TEMP/dl"
+          cd "$RUNNER_TEMP/dl"
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          editor="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          templates="Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          curl -sSfL --retry 3 -O "$base/$editor" -O "$base/$templates" -O "$base/SHA512-SUMS.txt"
+          grep -E "  ($editor|$templates)\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$editor"
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" ~/godot/godot
+          unzip -qj "$templates" templates/version.txt templates/web_nothreads_release.zip \
+            templates/windows_release_x86_64.exe -d ~/godot/templates
+
+      - name: Build the game
+        run: |
+          templates="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$(dirname "$templates")" "$RUNNER_TEMP/out/web" "$RUNNER_TEMP/out/windows"
+          ln -s ~/godot/templates "$templates"
+          ~/godot/godot --headless --path . --import
+          ~/godot/godot --headless --path . --export-release Web "$RUNNER_TEMP/out/web/index.html"
+          ~/godot/godot --headless --path . --export-release Windows "$RUNNER_TEMP/out/windows/Wick.exe"
+          test -s "$RUNNER_TEMP/out/web/index.html"
+          test -s "$RUNNER_TEMP/out/web/index.pck"
+          test -s "$RUNNER_TEMP/out/web/index.wasm"
+          test -s "$RUNNER_TEMP/out/windows/Wick.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wick
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+          if-no-files-found: error
+
+  upload:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wick
+          path: out
+
+      - name: Get butler, itch.io's upload tool
+        run: |
+          curl -sSfL --retry 3 -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          ./butler/butler version
+
+      - name: Upload to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_GAME: ${{ vars.ITCH_GAME }}
+          VERSION: ${{ github.run_number }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::error::Add a repository secret named BUTLER_API_KEY first."; exit 1
+          fi
+          if [ -z "$ITCH_GAME" ]; then
+            echo "::error::Add a repository variable named ITCH_GAME, like yourname/wick."; exit 1
+          fi
+          ./butler/butler push out/web "$ITCH_GAME:html5" --userversion "$VERSION" --if-changed
+          ./butler/butler push out/windows "$ITCH_GAME:windows" --userversion "$VERSION" --if-changed

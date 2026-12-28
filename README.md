@@ -24,6 +24,20 @@ Every hit on an enemy gives you an ember. Three embers can heal one flame.
 
 A game controller should work too.
 
+## Put a new version on itch.io
+
+On GitHub, open **Actions**, click **Build and upload to itch.io**, then **Run workflow**.
+It builds the browser and Windows versions and uploads only what changed.
+Nothing is uploaded unless someone presses that button.
+
+It needs two things in the repository's settings, under **Secrets and variables > Actions**:
+
+- a **secret** named `BUTLER_API_KEY`: an itch.io API key. Never put it in a file or a chat.
+- a **variable** named `ITCH_GAME`: the itch.io page, like `yourname/wick`.
+
+Browser games on itch.io can have at most 1,000 files, 500 MB in total and 200 MB in
+one file. Downloads can be much bigger.
+
 ## Easy things to change
 
 Open the project in Godot, then:
