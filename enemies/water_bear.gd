@@ -7,10 +7,6 @@ extends CharacterBody2D
 @export var embers_per_hit := 1
 @export var speed := 45.0
 @export var curl_seconds := 1.3
-## Turn this on and the bear drifts through the air instead of walking.
-@export var floats := false
-## How far a floating bear drifts from where it started.
-@export var drift_distance := 130.0
 
 var dead := false
 var curl_left := 0.0
@@ -18,12 +14,10 @@ var curl := 0.0   # how curled up it looks, from 0 to 1
 var facing := -1.0
 var flash := 0.0
 var time := 0.0
-var home := Vector2.ZERO
 var embers_when_open := 1
 
 
 func _ready() -> void:
-	home = position
 	time = position.x
 	embers_when_open = embers_per_hit
 
@@ -33,10 +27,7 @@ func _physics_process(delta: float) -> void:
 		return
 	curl_left = maxf(curl_left - delta, 0.0)
 	embers_per_hit = 0 if curl_left > 0.0 else embers_when_open
-	if floats:
-		_float(delta)
-	else:
-		_walk(delta)
+	_walk(delta)
 	move_and_slide()
 
 
@@ -53,23 +44,10 @@ func _walk(delta: float) -> void:
 	velocity.x = facing * speed
 
 
-func _float(delta: float) -> void:
-	var wish := Vector2(facing * speed, (home.y - position.y) * 2.0 + sin(time * 1.8) * 22.0)
-	if curl_left > 0.0:
-		wish.x = 0.0
-	elif is_on_wall() and get_wall_normal().x * facing < 0.0:
-		facing = -facing
-	elif (position.x - home.x) * facing > drift_distance:
-		facing = -facing
-	velocity = velocity.move_toward(wish, 500.0 * delta)
-
-
 func take_hit(damage: int, direction: Vector2) -> void:
 	if dead:
 		return
 	velocity.x = direction.x * 300.0
-	if floats:
-		velocity.y = direction.y * 220.0
 	if curl_left > 0.0:
 		Sfx.play("clink")
 		return
@@ -119,7 +97,7 @@ func _draw() -> void:
 	# Eight stubby legs: four in front, and four behind that are darker
 	for i in 8:
 		var behind := i < 4
-		var step := time * (3.0 if floats else 7.0) + i * 1.7
+		var step := time * 7.0 + i * 1.7
 		var foot := Vector2(-27 + (i % 4) * 16 + (5 if behind else 0) + sin(step) * 4.0, -4.0 - maxf(cos(step), 0.0) * 4.0)
 		foot.x *= facing
 		draw_line(Vector2(foot.x, -17), foot, fold if behind else skin.darkened(0.1), 11.0)

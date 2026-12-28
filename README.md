@@ -43,7 +43,7 @@ Open the project in Godot, then:
 
 - **How Wick moves:** open `player/player.tscn`, click **Player**, and change the numbers in the Inspector on the right. The healing numbers are there too.
 - **The levels:** open any scene in the `rooms/` folder. Drag platforms around, press Ctrl+D to copy one, and change its `size` in the Inspector.
-- **Enemies:** drag `drip`, `moth` or `water_bear` from the `enemies/` folder into a room. Tick **Floats** on a water bear to make it fly.
+- **Enemies:** drag `drip`, `moth` or `water_bear` from the `enemies/` folder into a room.
 
 ## What is where
 

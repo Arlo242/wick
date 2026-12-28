@@ -186,12 +186,7 @@ text = "It gets dark down here.\nFollow the candles."
 horizontal_alignment = 1
 
 [node name="WaterBear1" parent="." instance=ExtResource("13")]
-position = Vector2(1210, 830)
-floats = true
-
-[node name="WaterBear2" parent="." instance=ExtResource("13")]
 position = Vector2(2900, 470)
 
-[node name="WaterBear3" parent="." instance=ExtResource("13")]
-position = Vector2(3080, 330)
-floats = true
+[node name="Moth3" parent="." instance=ExtResource("10")]
+position = Vector2(1210, 700)
