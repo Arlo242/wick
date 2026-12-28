@@ -241,7 +241,7 @@ func _check_enemies() -> void:
 	if safe_left > 0.0:
 		return
 	for enemy in hurtbox.get_overlapping_bodies():
-		if enemy.has_method("take_hit") and not enemy.dead:
+		if enemy.has_method("take_hit") and not enemy.dead and not enemy.get("harmless"):
 			hurt_from(enemy.global_position.x)
 			return
 
