@@ -1,6 +1,7 @@
 extends RefCounted
 ## Everything the villagers sell. Change a price or add your own here.
 ## "adds" is a list of player numbers and how much each one goes up.
+## Something with "needs" can only be bought after the thing it names.
 ## Most gear has to be put on at a lit lantern. Anything "always_on" works by itself.
 
 ## How many pieces Wick can wear at once.
@@ -30,10 +31,17 @@ const ITEMS := [
 		"adds": {"heal_seconds": -0.35},
 	},
 	{
-		"id": "fox_fire", "seller": "fox", "name": "Fox Fire", "price": 80,
-		"about": "Flare burns twice as strong, grows much bigger, and even hurts curled-up water bears.",
+		"id": "blue_fire", "seller": "fox", "name": "Blue Fire", "price": 40,
+		"about": "Flare burns hotter and grows bigger. The first step to Fox Fire.",
+		"always_on": true,
+		"thanks": "Your Flare burns blue now! Get used to it, then come back for Fox Fire.",
+		"adds": {"flare_damage": 1, "flare_size": 0.3},
+	},
+	{
+		"id": "fox_fire", "seller": "fox", "name": "Fox Fire", "price": 80, "needs": "blue_fire",
+		"about": "Twice as strong as a plain Flare, much bigger, and it even hurts curled-up water bears.",
 		"always_on": true,
 		"thanks": "The fox breathes on your flame. Your Flare is Fox Fire now!",
-		"adds": {"flare_damage": 3, "flare_size": 0.7},
+		"adds": {"flare_damage": 2, "flare_size": 0.4},
 	},
 ]

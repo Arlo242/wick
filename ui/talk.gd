@@ -110,6 +110,9 @@ func _choose() -> void:
 func _buy(item: Dictionary) -> void:
 	if player.gear.has(item.id):
 		remark = "You already have that."
+	elif _is_locked(item):
+		remark = "You need %s first." % _name_of(item.needs)
+		Sfx.play("fizzle")
 	elif player.beads < item.price:
 		remark = "You need %d more beads." % (item.price - player.beads)
 		Sfx.play("fizzle")
@@ -118,6 +121,17 @@ func _buy(item: Dictionary) -> void:
 		player.get_gear(item)
 		remark = item.get("thanks", "Sold! Put it on at a lit lantern.")
 		Sfx.play("heal")
+
+
+func _is_locked(item: Dictionary) -> bool:
+	return item.has("needs") and not player.gear.has(item.needs)
+
+
+func _name_of(id: String) -> String:
+	for item in Gear.ITEMS:
+		if item.id == id:
+			return item.name
+	return id
 
 
 func _swap(item: Dictionary) -> void:
@@ -150,4 +164,6 @@ func _refresh() -> void:
 func _note(item: Dictionary) -> String:
 	if mode == "equip":
 		return "(wearing)" if player.worn.has(item.id) else ""
+	if _is_locked(item):
+		return "(needs %s)" % _name_of(item.needs)
 	return "(yours)" if player.gear.has(item.id) else "(%d beads)" % item.price

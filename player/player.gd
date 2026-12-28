@@ -247,7 +247,7 @@ func _cast_flare() -> void:
 	flare.direction = facing
 	flare.damage = flare_damage
 	flare.size = flare_size
-	flare.is_fox_fire = worn.has("fox_fire")
+	flare.kind = "fox" if worn.has("fox_fire") else "blue" if worn.has("blue_fire") else "plain"
 	flare.position = position + Vector2(facing * 6.0, -30)
 	get_tree().call_group("main", "add_to_room", flare)
 
@@ -363,6 +363,11 @@ func use_saved(things: Dictionary) -> void:
 	can_cast = things.can_cast
 	gear = things.gear
 	worn = things.worn
+	# Saves from before Blue Fire existed: whoever has Fox Fire knows it too
+	for item in Gear.ITEMS:
+		if gear.has(item.id) and item.has("needs"):
+			gear[item.needs] = true
+			worn[item.needs] = true
 	_use_gear()
 	add_beads(things.beads - beads)
 	refill()

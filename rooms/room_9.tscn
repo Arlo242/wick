@@ -107,6 +107,6 @@ z_index = 2
 position = Vector2(820, 580)
 script = ExtResource("20")
 villager_name = "Rowan the Shaman Fox"
-lines = PackedStringArray("Sniff, sniff. Little candle, you smell of golem dust and borrowed fire.", "That Flare of yours is only a spark. My people have kept a deeper fire since before this cave had a roof.", "I could breathe it into you. But old magic is never free.")
+lines = PackedStringArray("Sniff, sniff. Little candle, you smell of golem dust and borrowed fire.", "That Flare of yours is only a spark. My people have kept a deeper fire since before this cave had a roof.", "I can teach you, but not all at once. First Blue Fire. When you can carry that, Fox Fire. And old magic is never free.")
 later_lines = PackedStringArray("The spirit flames told me you would come back.")
 shop = "fox"
