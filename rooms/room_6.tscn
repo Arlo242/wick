@@ -5,9 +5,11 @@
 [ext_resource type="Script" path="res://world/door.gd" id="4"]
 [ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
 [ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
 [ext_resource type="Script" path="res://world/gate.gd" id="9"]
 [ext_resource type="PackedScene" path="res://enemies/old_puddle.tscn" id="12"]
+[ext_resource type="Script" path="res://world/ice.gd" id="15"]
+[ext_resource type="PackedScene" path="res://world/brazier.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://world/spell_gift.tscn" id="17"]
 
 [node name="room_6" type="Node2D"]
 script = ExtResource("1")
@@ -72,7 +74,7 @@ waxy_top = false
 position = Vector2(1840, 70)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(60, 590)
+size = Vector2(60, 410)
 waxy_top = false
 
 [node name="Gate" type="StaticBody2D" parent="."]
@@ -130,7 +132,34 @@ tall = 36.0
 [node name="OldPuddle" parent="." instance=ExtResource("12")]
 position = Vector2(1050, 660)
 
-[node name="Lantern" parent="." instance=ExtResource("8")]
-position = Vector2(1640, 660)
-message = "The last lantern is lit. The cave glows again.\nThanks for playing! Press R to play again"
-is_the_end = true
+[node name="SpellGift" parent="." instance=ExtResource("17")]
+position = Vector2(1220, 660)
+
+[node name="Brazier" parent="." instance=ExtResource("16")]
+position = Vector2(1580, 660)
+
+[node name="Ice" type="StaticBody2D" parent="."]
+position = Vector2(1800, 480)
+collision_mask = 0
+script = ExtResource("15")
+size = Vector2(40, 180)
+
+[node name="DoorToFrozen" type="Area2D" parent="."]
+position = Vector2(1875, 480)
+script = ExtResource("4")
+goes_to = "res://rooms/room_7.tscn"
+arrive_at = "FromDen"
+
+[node name="FromFrozen" type="Marker2D" parent="."]
+position = Vector2(1740, 660)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 1400.0
+offset_top = 500.0
+offset_right = 1780.0
+offset_bottom = 560.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "Hit the coals for embers.
+Fire melts ice!"
+horizontal_alignment = 1

@@ -16,6 +16,7 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Swing the match | X, J or left mouse button |
 | Swing up or down | Hold up or down while swinging (down works in the air) |
 | Dash (after you find it in room 3) | V, K or right mouse button |
+| Flare spell (after you beat Old Puddle, uses 3 embers) | E, L or B |
 | Heal (stand still, uses 3 embers) | Hold F or C |
 | Pause | Esc |
 | Start again | Esc, then R |
@@ -50,7 +51,7 @@ Open the project in Godot, then:
 - `main.gd` changes rooms and handles dying and restarting
 - `player/` Wick
 - `enemies/` Drips, moths, water bears, bouncy jellies and the boss, Old Puddle
-- `world/` ground, water, doors, candles, the lantern
-- `rooms/` the six levels
+- `world/` ground, water, doors, candles, ice, braziers, the lantern
+- `rooms/` the seven levels
 - `ui/` health flames and messages
 - `sfx.gd` sound effects

@@ -26,6 +26,12 @@ signal died
 @export var bounce_speed := 680.0
 @export var safe_seconds_after_hurt := 1.2
 
+@export_group("Flare spell")
+@export var can_cast := false  # Old Puddle leaves this behind
+@export var flare_cost := 3
+@export var flare_damage := 3
+@export var flare_wait := 0.5
+
 @export_group("Healing")
 @export var max_embers := 9
 @export var embers_to_heal := 3
@@ -44,6 +50,7 @@ var attack_cooldown := 0.0
 var dash_left := 0.0        # seconds left in this dash
 var dash_cooldown := 0.0
 var dash_ready := true      # one dash per jump, back when you land
+var flare_cooldown := 0.0
 var safe_left := 0.0        # can't be hurt while this is above 0
 var knocked_left := 0.0     # no steering while this is above 0
 var coyote_left := 0.0      # you can still jump just after leaving a ledge
@@ -66,6 +73,7 @@ func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(attack_cooldown - delta, 0.0)
 	dash_left = maxf(dash_left - delta, 0.0)
 	dash_cooldown = maxf(dash_cooldown - delta, 0.0)
+	flare_cooldown = maxf(flare_cooldown - delta, 0.0)
 	safe_left = maxf(safe_left - delta, 0.0)
 	knocked_left = maxf(knocked_left - delta, 0.0)
 	coyote_left = maxf(coyote_left - delta, 0.0)
@@ -87,6 +95,7 @@ func _physics_process(delta: float) -> void:
 			_run(delta)
 			_jump()
 			_attack()
+			_cast_flare()
 	move_and_slide()
 
 	if is_on_floor():
@@ -195,6 +204,27 @@ func _hit_things_in_front() -> void:
 			dash_ready = true
 		elif attack_direction.x != 0.0:
 			velocity.x = -attack_direction.x * 260.0
+
+
+func _cast_flare() -> void:
+	if not can_cast or flare_cooldown > 0.0 or knocked_left > 0.0:
+		return
+	if not Input.is_action_just_pressed("spell"):
+		return
+	if embers < flare_cost:
+		Sfx.play("fizzle")
+		return
+	set_embers(embers - flare_cost)
+	flare_cooldown = flare_wait
+	velocity.x = -facing * 220.0
+	Sfx.play("flare")
+	get_tree().call_group("main", "add_shake", 4.0)
+	var flare := Node2D.new()
+	flare.set_script(preload("res://player/flare.gd"))
+	flare.direction = facing
+	flare.damage = flare_damage
+	flare.position = position + Vector2(facing * 6.0, -30)
+	get_tree().call_group("main", "add_to_room", flare)
 
 
 func _collect_embers(enemy: Node2D) -> void:

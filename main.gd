@@ -42,6 +42,7 @@ func restart() -> void:
 		return
 	progress.clear()
 	player.can_dash = false
+	player.can_cast = false
 	player.set_embers(0)
 	player.refill()
 	change_room(first_room, first_entry)
@@ -71,6 +72,11 @@ func change_room(path: String, entry: String) -> void:
 	player.frozen = false
 	busy = false
 	hud.fade_from_black()
+
+
+## For things that should disappear when Wick leaves the room, like spells.
+func add_to_room(thing: Node) -> void:
+	room.add_child(thing)
 
 
 func add_shake(amount: float) -> void:
