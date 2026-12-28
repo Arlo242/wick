@@ -21,6 +21,7 @@ func _ready() -> void:
 	add_to_group("main")
 	player.health_changed.connect(hud.show_health)
 	player.embers_changed.connect(hud.show_embers)
+	player.beads_changed.connect(hud.show_beads)
 	player.died.connect(_on_player_died)
 	hud.show_health(player.health, player.max_health)
 	hud.show_embers(player.embers, player.max_embers)
@@ -41,10 +42,7 @@ func restart() -> void:
 	if busy:
 		return
 	progress.clear()
-	player.can_dash = false
-	player.can_cast = false
-	player.set_embers(0)
-	player.refill()
+	player.new_game()
 	change_room(first_room, first_entry)
 
 

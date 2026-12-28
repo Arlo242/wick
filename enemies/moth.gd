@@ -4,6 +4,8 @@ extends CharacterBody2D
 
 @export var health := 2
 @export var embers_per_hit := 1
+## Wax beads dropped when beaten. The smith takes these as money.
+@export var beads := 2
 @export var speed := 150.0
 ## How close Wick must be before the moth notices.
 @export var sees_from := 400.0
@@ -49,6 +51,7 @@ func take_hit(damage: int, direction: Vector2) -> void:
 	Sfx.play("hit")
 	if health <= 0:
 		dead = true
+		get_tree().call_group("player", "add_beads", beads)
 		collision_layer = 0
 		Sfx.play("splat")
 		var tween := create_tween().set_parallel()

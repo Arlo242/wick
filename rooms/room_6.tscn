@@ -13,7 +13,7 @@
 
 [node name="room_6" type="Node2D"]
 script = ExtResource("1")
-title = "Old Puddle's Den"
+title = "The Golem's Den"
 room_size = Vector2(1900, 800)
 
 [node name="Darkness" type="CanvasModulate" parent="."]
@@ -144,13 +144,13 @@ collision_mask = 0
 script = ExtResource("15")
 size = Vector2(40, 180)
 
-[node name="DoorToFrozen" type="Area2D" parent="."]
+[node name="DoorToVillage" type="Area2D" parent="."]
 position = Vector2(1875, 480)
 script = ExtResource("4")
 goes_to = "res://rooms/room_7.tscn"
 arrive_at = "FromDen"
 
-[node name="FromFrozen" type="Marker2D" parent="."]
+[node name="FromVillage" type="Marker2D" parent="."]
 position = Vector2(1740, 660)
 
 [node name="Hint1" type="Label" parent="."]

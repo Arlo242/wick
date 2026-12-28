@@ -1,5 +1,5 @@
 extends CharacterBody2D
-## Old Puddle, the boss: a stone golem held together by cave water.
+## Golem of Stone, the boss, held together by cave water.
 ##
 ## It stomps closer, then picks an attack that suits how far away Wick is:
 ##   punch  - pulls one fist back, then steps in and swings (close)
@@ -10,6 +10,8 @@ extends CharacterBody2D
 
 @export var max_health := 24
 @export var embers_per_hit := 1
+## Wax beads dropped when beaten. The smith takes these as money.
+@export var beads := 25
 @export var walk_speed := 120.0
 ## The fight starts when Wick comes this close.
 @export var wakes_from := 620.0
@@ -60,7 +62,7 @@ func _physics_process(delta: float) -> void:
 		"asleep":
 			velocity.x = 0.0
 			if absf(to_player) < wakes_from and not player.frozen:
-				get_tree().call_group("hud", "show_boss", "Old Puddle", 1.0)
+				get_tree().call_group("hud", "show_boss", "Golem of Stone", 1.0)
 				get_tree().call_group("gates", "close_up")
 				_start("walk", 1.0)
 		"walk":
@@ -226,15 +228,16 @@ func take_hit(damage: int, direction: Vector2) -> void:
 
 
 func _show_health() -> void:
-	var words := "Old Puddle is stunned!" if state == "stunned" else "Old Puddle"
+	var words := "Golem of Stone is stunned!" if state == "stunned" else "Golem of Stone"
 	get_tree().call_group("hud", "show_boss", words, maxf(float(health) / max_health, 0.0))
 
 
 func _fall_apart() -> void:
 	dead = true
+	get_tree().call_group("player", "add_beads", beads)
 	collision_layer = 0
 	Sfx.play("splat")
-	get_tree().call_group("hud", "show_boss", "Old Puddle", 0.0)
+	get_tree().call_group("hud", "show_boss", "Golem of Stone", 0.0)
 	get_tree().call_group("main", "add_shake", 14.0)
 	get_tree().call_group("main", "finish", "boss")
 	var tween := create_tween()

@@ -1,5 +1,5 @@
 extends Area2D
-## The spell Old Puddle leaves behind. It appears when the boss is beaten.
+## The spell the Golem of Stone leaves behind. It appears when the boss is beaten.
 
 var time := 0.0
 
@@ -31,7 +31,7 @@ func _on_body_entered(player: Node2D) -> void:
 	player.can_cast = true
 	Sfx.play("lantern")
 	get_tree().call_group("main", "add_shake", 6.0)
-	get_tree().call_group("hud", "show_message", "Old Puddle left a spell behind: Flare!\nPress E, L or B to throw fire (uses 3 embers)")
+	get_tree().call_group("hud", "show_message", "The Golem of Stone left a spell behind: Flare!\nPress E, L or B to throw fire (uses 3 embers)")
 	queue_free()
 
 

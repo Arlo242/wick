@@ -1,0 +1,26 @@
+extends RefCounted
+## Everything the smith sells. Change a price or add your own here.
+## "adds" is a list of player numbers and how much each one goes up.
+
+const ITEMS := [
+	{
+		"id": "blue_match", "name": "Blue-Hot Match", "price": 25,
+		"about": "Every swing hurts twice as much.",
+		"adds": {"attack_damage": 1},
+	},
+	{
+		"id": "thick_wax", "name": "Thick Wax Coat", "price": 20,
+		"about": "Two more flames of health.",
+		"adds": {"max_health": 2},
+	},
+	{
+		"id": "ember_pouch", "name": "Ember Pouch", "price": 15,
+		"about": "Carry three more embers.",
+		"adds": {"max_embers": 3},
+	},
+	{
+		"id": "quick_wick", "name": "Quick Wick", "price": 10,
+		"about": "Heal almost twice as fast.",
+		"adds": {"heal_seconds": -0.35},
+	},
+]

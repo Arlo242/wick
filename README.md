@@ -16,8 +16,9 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Swing the match | X, J or left mouse button |
 | Swing up or down | Hold up or down while swinging (down works in the air) |
 | Dash (after you find it in room 3) | V, K or right mouse button |
-| Flare spell (after you beat Old Puddle, uses 3 embers) | E, L or B |
+| Flare spell (after you beat the Golem of Stone, uses 3 embers) | E, L or B |
 | Heal (stand still, uses 3 embers) | Hold F or C |
+| Talk to a villager | Up or W |
 | Pause | Esc |
 | Start again | Esc, then R |
 
@@ -44,14 +45,15 @@ Open the project in Godot, then:
 
 - **How Wick moves:** open `player/player.tscn`, click **Player**, and change the numbers in the Inspector on the right. The healing numbers are there too.
 - **The levels:** open any scene in the `rooms/` folder. Drag platforms around, press Ctrl+D to copy one, and change its `size` in the Inspector.
+- **Villagers:** open `rooms/room_7.tscn`, click a villager, and change their name, words and colors in the Inspector.
 - **Enemies:** drag `drip`, `moth`, `water_bear` or `jelly` from the `enemies/` folder into a room.
 
 ## What is where
 
 - `main.gd` changes rooms and handles dying and restarting
-- `player/` Wick
-- `enemies/` Drips, moths, water bears, bouncy jellies and the boss, Old Puddle
+- `player/` Wick, and `gear.gd` with everything the smith sells
+- `enemies/` Drips, moths, water bears, bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`)
 - `world/` ground, water, doors, candles, ice, braziers, the lantern
-- `rooms/` the seven levels
+- `rooms/` the eight levels
 - `ui/` health flames and messages
 - `sfx.gd` sound effects

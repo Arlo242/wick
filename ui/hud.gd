@@ -15,6 +15,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if $Talk.use_input(event):
+		return
 	if event.is_action_pressed("pause"):
 		get_tree().paused = not get_tree().paused
 		paused.visible = get_tree().paused
@@ -36,6 +38,15 @@ func show_embers(embers: int, max_embers: int) -> void:
 	$Embers.max_embers = max_embers
 	$Embers.per_heal = $"../Player".embers_to_heal
 	$Embers.queue_redraw()
+
+
+func show_beads(beads: int) -> void:
+	$Beads.show_beads(beads)
+
+
+## Villagers call this.
+func start_talk(who: String, words: PackedStringArray, has_shop: bool) -> void:
+	$Talk.start(who, words, has_shop)
 
 
 func show_title(text: String) -> void:

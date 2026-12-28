@@ -2,195 +2,203 @@
 
 [ext_resource type="Script" path="res://rooms/room.gd" id="1"]
 [ext_resource type="Script" path="res://world/block.gd" id="2"]
-[ext_resource type="Script" path="res://world/water.gd" id="3"]
 [ext_resource type="Script" path="res://world/door.gd" id="4"]
 [ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
 [ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://enemies/drip.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://enemies/moth.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://enemies/water_bear.tscn" id="13"]
-[ext_resource type="PackedScene" path="res://enemies/jelly.tscn" id="14"]
-[ext_resource type="Script" path="res://world/ice.gd" id="15"]
 [ext_resource type="PackedScene" path="res://world/brazier.tscn" id="16"]
+[ext_resource type="Script" path="res://world/villager.gd" id="18"]
+[ext_resource type="Script" path="res://world/house.gd" id="19"]
 
 [node name="room_7" type="Node2D"]
 script = ExtResource("1")
-title = "The Frozen Hall"
-room_size = Vector2(3300, 960)
+title = "Tallow Village"
+room_size = Vector2(2700, 900)
 
 [node name="Darkness" type="CanvasModulate" parent="."]
-color = Color(0.5, 0.62, 0.8, 1)
+color = Color(0.74, 0.66, 0.74, 1)
 
 [node name="BackdropFar" type="Node2D" parent="."]
 z_index = -30
 script = ExtResource("5")
-room_size = Vector2(3300, 960)
+room_size = Vector2(2700, 900)
 distance = 0.6
-color = Color(0.060, 0.120, 0.180, 1)
-pattern = 121
+color = Color(0.144, 0.090, 0.120, 1)
+pattern = 153
 
 [node name="BackdropMiddle" type="Node2D" parent="."]
 z_index = -20
 script = ExtResource("5")
-room_size = Vector2(3300, 960)
+room_size = Vector2(2700, 900)
 distance = 0.35
-color = Color(0.080, 0.160, 0.240, 1)
-pattern = 111
+color = Color(0.192, 0.120, 0.160, 1)
+pattern = 143
 
 [node name="BackdropNear" type="Node2D" parent="."]
 z_index = -10
 script = ExtResource("5")
-room_size = Vector2(3300, 960)
+room_size = Vector2(2700, 900)
 distance = 0.15
-color = Color(0.100, 0.200, 0.300, 1)
-pattern = 101
-
-[node name="Water1" type="Area2D" parent="."]
-position = Vector2(1000, 840)
-script = ExtResource("3")
-size = Vector2(500, 120)
+color = Color(0.240, 0.150, 0.200, 1)
+pattern = 133
 
 [node name="Ceiling" type="StaticBody2D" parent="."]
 position = Vector2(0, 0)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(3300, 70)
+size = Vector2(2700, 70)
 waxy_top = false
 
 [node name="LeftWallTop" type="StaticBody2D" parent="."]
 position = Vector2(0, 70)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(60, 510)
+size = Vector2(60, 450)
 waxy_top = false
 
-[node name="FloorA" type="StaticBody2D" parent="."]
-position = Vector2(0, 760)
+[node name="GroundLeft" type="StaticBody2D" parent="."]
+position = Vector2(0, 700)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(1000, 200)
+size = Vector2(1350, 200)
 
-[node name="WallA" type="StaticBody2D" parent="."]
-position = Vector2(820, 70)
+[node name="GroundRight" type="StaticBody2D" parent="."]
+position = Vector2(1350, 700)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(80, 490)
-waxy_top = false
+size = Vector2(1350, 200)
 
-[node name="FloorB" type="StaticBody2D" parent="."]
-position = Vector2(1500, 760)
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(2640, 70)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(1800, 200)
-
-[node name="WallB" type="StaticBody2D" parent="."]
-position = Vector2(2360, 70)
-collision_mask = 0
-script = ExtResource("2")
-size = Vector2(80, 490)
-waxy_top = false
-
-[node name="RightWall" type="StaticBody2D" parent="."]
-position = Vector2(3240, 70)
-collision_mask = 0
-script = ExtResource("2")
-size = Vector2(60, 690)
+size = Vector2(60, 450)
 waxy_top = false
 
 [node name="DoorToDen" type="Area2D" parent="."]
-position = Vector2(-10, 580)
+position = Vector2(-10, 520)
 script = ExtResource("4")
 goes_to = "res://rooms/room_6.tscn"
-arrive_at = "FromFrozen"
+arrive_at = "FromVillage"
+
+[node name="DoorToFrozen" type="Area2D" parent="."]
+position = Vector2(2675, 520)
+script = ExtResource("4")
+goes_to = "res://rooms/room_8.tscn"
+arrive_at = "FromVillage"
 
 [node name="FromDen" type="Marker2D" parent="."]
-position = Vector2(110, 760)
+position = Vector2(110, 700)
+
+[node name="FromFrozen" type="Marker2D" parent="."]
+position = Vector2(2570, 700)
 
 [node name="Candle1" parent="." instance=ExtResource("6")]
-position = Vector2(200, 760)
-tall = 24.0
+position = Vector2(200, 700)
+tall = 54.0
 
 [node name="Candle2" parent="." instance=ExtResource("6")]
-position = Vector2(960, 760)
+position = Vector2(620, 700)
 tall = 30.0
 
 [node name="Candle3" parent="." instance=ExtResource("6")]
-position = Vector2(1550, 760)
-tall = 34.0
+position = Vector2(1110, 700)
+tall = 60.0
 
 [node name="Candle4" parent="." instance=ExtResource("6")]
-position = Vector2(2240, 760)
-tall = 20.0
+position = Vector2(1560, 700)
+tall = 30.0
 
 [node name="Candle5" parent="." instance=ExtResource("6")]
-position = Vector2(2560, 760)
-tall = 26.0
+position = Vector2(1960, 700)
+tall = 54.0
 
 [node name="Candle6" parent="." instance=ExtResource("6")]
-position = Vector2(2820, 760)
-tall = 40.0
-
-[node name="Candle7" parent="." instance=ExtResource("6")]
-position = Vector2(3180, 760)
-tall = 40.0
-
-[node name="Drip1" parent="." instance=ExtResource("7")]
-position = Vector2(520, 760)
-
-[node name="Drip2" parent="." instance=ExtResource("7")]
-position = Vector2(600, 760)
-
-[node name="Drip3" parent="." instance=ExtResource("7")]
-position = Vector2(680, 760)
-
-[node name="Drip4" parent="." instance=ExtResource("7")]
-position = Vector2(1800, 760)
-
-[node name="Moth1" parent="." instance=ExtResource("10")]
-position = Vector2(1240, 420)
-
-[node name="Moth2" parent="." instance=ExtResource("10")]
-position = Vector2(2620, 480)
-
-[node name="Lantern" parent="." instance=ExtResource("8")]
-position = Vector2(3000, 760)
-message = "The last lantern is lit. The cave glows again.\nThanks for playing! Press R to play again"
-is_the_end = true
+position = Vector2(2450, 700)
+tall = 34.0
 
 [node name="Hint1" type="Label" parent="."]
-offset_left = 300.0
-offset_top = 560.0
-offset_right = 700.0
-offset_bottom = 620.0
+offset_left = 130.0
+offset_top = 470.0
+offset_right = 530.0
+offset_bottom = 530.0
 theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
 theme_override_font_sizes/font_size = 20
-text = "One Flare can hit them all."
+text = "You made it to Tallow Village!\nYou are safe here."
 horizontal_alignment = 1
 
-[node name="WaterBear1" parent="." instance=ExtResource("13")]
-position = Vector2(2050, 760)
+[node name="HouseElder" type="Node2D" parent="."]
+z_index = -3
+position = Vector2(500, 700)
+script = ExtResource("19")
+size = Vector2(250, 190)
+walls = Color(0.4, 0.34, 0.46, 1)
+roof = Color(0.62, 0.54, 0.68, 1)
+sign_text = ""
 
-[node name="Jelly1" parent="." instance=ExtResource("14")]
-position = Vector2(1160, 765)
+[node name="HouseSmith" type="Node2D" parent="."]
+z_index = -3
+position = Vector2(1300, 700)
+script = ExtResource("19")
+size = Vector2(280, 200)
+walls = Color(0.46, 0.32, 0.32, 1)
+roof = Color(0.78, 0.5, 0.42, 1)
+sign_text = "SMITH"
 
-[node name="Jelly2" parent="." instance=ExtResource("14")]
-position = Vector2(1340, 765)
+[node name="HouseDot" type="Node2D" parent="."]
+z_index = -3
+position = Vector2(2130, 700)
+script = ExtResource("19")
+size = Vector2(210, 160)
+walls = Color(0.36, 0.4, 0.46, 1)
+roof = Color(0.64, 0.68, 0.7, 1)
+sign_text = ""
 
-[node name="Brazier1" parent="." instance=ExtResource("16")]
-position = Vector2(320, 760)
+[node name="Fire" parent="." instance=ExtResource("16")]
+position = Vector2(840, 700)
 
-[node name="Brazier2" parent="." instance=ExtResource("16")]
-position = Vector2(2180, 760)
+[node name="Taper" type="Node2D" parent="."]
+z_index = 2
+position = Vector2(710, 700)
+script = ExtResource("18")
+villager_name = "Old Taper"
+lines = PackedStringArray("Oh! A living flame, walking out of the golem's den? Then the pounding has really stopped.", "The Golem of Stone put out our lanterns, one by one, and wore our candles as a crown.", "One lantern is still dark, in the Frozen Hall to the east. The ice there is thick, but you carry a Flare now.", "Rest by our fire first, little one. There, your flames are full again.")
+later_lines = PackedStringArray("Your flames are full again. Come back whenever you need to rest.", "The last lantern is east of here, in the Frozen Hall.")
+wax = Color(0.82, 0.78, 0.86, 1)
+flame = Color(1, 0.66, 0.3, 1)
+tall = 58.0
+wide = 28.0
+wears = "hood"
+heals = true
 
-[node name="IceA" type="StaticBody2D" parent="."]
-position = Vector2(840, 560)
-collision_mask = 0
-script = ExtResource("15")
-size = Vector2(40, 200)
+[node name="Cinder" type="Node2D" parent="."]
+z_index = 2
+position = Vector2(1440, 700)
+script = ExtResource("18")
+villager_name = "Cinder the Smith"
+lines = PackedStringArray("You beat the golem with THAT little match? Ha! Let me make you something better.", "I trade for wax beads. You get them by beating enemies, and the golem was full of them.")
+later_lines = PackedStringArray("Back for more? Take a look.")
+wax = Color(0.78, 0.36, 0.3, 1)
+flame = Color(0.5, 0.75, 1, 1)
+tall = 46.0
+wide = 42.0
+wears = "apron"
+has_shop = true
 
-[node name="IceB" type="StaticBody2D" parent="."]
-position = Vector2(2380, 560)
-collision_mask = 0
-script = ExtResource("15")
-size = Vector2(40, 200)
+[node name="Dot" type="Node2D" parent="."]
+z_index = 2
+position = Vector2(2290, 700)
+script = ExtResource("18")
+villager_name = "Dot"
+lines = PackedStringArray("Hi hi hi! I'm Dot! I'm small because I'm a tealight. I'm not a baby.", "That's Biscuit, my water bear. He's a nice one. He curls up when he's sleepy.", "When I'm big, I'm going to bounce on jellies all day, like you!")
+later_lines = PackedStringArray("Biscuit says hello. Well, he said 'snrf'. That means hello.", "Did you know jellies can't be beaten? They just like being bounced on.")
+wax = Color(0.95, 0.72, 0.78, 1)
+flame = Color(1, 0.8, 0.4, 1)
+tall = 26.0
+wide = 30.0
+wears = "bow"
+
+[node name="Biscuit" parent="." instance=ExtResource("13")]
+position = Vector2(2400, 700)
+speed = 30.0
+friendly = true

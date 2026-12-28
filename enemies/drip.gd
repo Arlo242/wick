@@ -5,6 +5,8 @@ extends CharacterBody2D
 @export var speed := 70.0
 ## How many embers Wick gets for each hit.
 @export var embers_per_hit := 1
+## Wax beads dropped when beaten. The smith takes these as money.
+@export var beads := 2
 @export var starts_facing := -1.0
 
 var dead := false
@@ -52,6 +54,7 @@ func take_hit(damage: int, direction: Vector2) -> void:
 	$Splash.restart()
 	if health <= 0:
 		dead = true
+		get_tree().call_group("player", "add_beads", beads)
 		collision_layer = 0
 		Sfx.play("splat")
 		var tween := create_tween()

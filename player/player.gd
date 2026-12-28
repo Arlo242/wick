@@ -2,8 +2,11 @@ extends CharacterBody2D
 ## Wick, the hero. Click the Player node in player.tscn to change these
 ## numbers in the Inspector on the right, no coding needed.
 
+const Gear := preload("res://player/gear.gd")
+
 signal health_changed(health: int, max_health: int)
 signal embers_changed(embers: int, max_embers: int)
+signal beads_changed(beads: int)
 signal died
 
 @export_group("Moving")
@@ -27,7 +30,7 @@ signal died
 @export var safe_seconds_after_hurt := 1.2
 
 @export_group("Flare spell")
-@export var can_cast := false  # Old Puddle leaves this behind
+@export var can_cast := false  # The Golem of Stone leaves this behind
 @export var flare_cost := 3
 @export var flare_damage := 3
 @export var flare_wait := 0.5
@@ -39,6 +42,9 @@ signal died
 
 var health := 5
 var embers := 0             # earned by hitting enemies, spent on healing
+var beads := 0              # money, dropped by beaten enemies
+var gear := {}              # what Wick has bought from the smith
+var numbers_at_start := {}  # so a new game can undo the gear
 var heal_time := 0.0        # how long the heal button has been held
 var facing := 1.0
 var frozen := false
@@ -66,6 +72,9 @@ var was_on_floor := true
 func _ready() -> void:
 	add_to_group("player")
 	health = max_health
+	for item in Gear.ITEMS:
+		for number in item.adds:
+			numbers_at_start[number] = get(number)
 
 
 func _physics_process(delta: float) -> void:
@@ -280,6 +289,32 @@ func fell_in_water() -> void:
 	take_damage(Vector2.ZERO)
 	if not dead:
 		global_position = last_safe_spot
+
+
+func add_beads(amount: int) -> void:
+	beads += amount
+	beads_changed.emit(beads)
+
+
+## Puts on something from gear.gd.
+func wear(item: Dictionary) -> void:
+	gear[item.id] = true
+	for number in item.adds:
+		set(number, get(number) + item.adds[number])
+	set_embers(embers)
+	refill()
+
+
+## Forgets everything Wick has found, for starting again.
+func new_game() -> void:
+	can_dash = false
+	can_cast = false
+	gear.clear()
+	for number in numbers_at_start:
+		set(number, numbers_at_start[number])
+	add_beads(-beads)
+	set_embers(0)
+	refill()
 
 
 func refill() -> void:

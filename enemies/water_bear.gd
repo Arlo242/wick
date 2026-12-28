@@ -5,8 +5,12 @@ extends CharacterBody2D
 
 @export var health := 3
 @export var embers_per_hit := 1
+## Wax beads dropped when beaten. The smith takes these as money.
+@export var beads := 4
 @export var speed := 45.0
 @export var curl_seconds := 1.3
+## A friendly bear just wanders about, and nothing can hurt it.
+@export var friendly := false
 
 var dead := false
 var curl_left := 0.0
@@ -20,6 +24,8 @@ var embers_when_open := 1
 func _ready() -> void:
 	time = position.x
 	embers_when_open = embers_per_hit
+	if friendly:
+		collision_layer = 0
 
 
 func _physics_process(delta: float) -> void:
@@ -57,6 +63,7 @@ func take_hit(damage: int, direction: Vector2) -> void:
 	Sfx.play("hit")
 	if health <= 0:
 		dead = true
+		get_tree().call_group("player", "add_beads", beads)
 		collision_layer = 0
 		Sfx.play("splat")
 		var tween := create_tween()
