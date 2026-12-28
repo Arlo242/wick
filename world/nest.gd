@@ -39,6 +39,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	if not awake:
 		awake = absf(player.global_position.x - global_position.x) < wakes_within
+		if awake:
+			Music.play("boss")
 		return
 	for enemy in fighting:
 		if is_instance_valid(enemy) and not enemy.dead:
@@ -67,6 +69,7 @@ func _let_out(wave: Node) -> void:
 func _finish(player: Node2D) -> void:
 	set_physics_process(false)
 	Sfx.play("lantern")
+	Music.play(get_parent().theme)
 	player.add_beads(beads)
 	get_tree().call_group("main", "finish", "nest")
 	get_tree().call_group("hud", "show_message", "The nest is quiet now, and left something behind.")

@@ -8,6 +8,7 @@ var voices: Array[AudioStreamPlayer] = []
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # so the map and menus can make sounds
 	# name = start pitch, end pitch, seconds, how much hiss (0 to 1), volume
 	sounds["jump"] = _make(260, 480, 0.13, 0.05, 0.25)
 	sounds["land"] = _make(130, 70, 0.08, 0.5, 0.25)
@@ -33,6 +34,7 @@ func _ready() -> void:
 	for i in 8:
 		var voice := AudioStreamPlayer.new()
 		voice.volume_db = -8.0
+		voice.bus = "Sound"  # music.gd makes this, and sets how loud it is
 		add_child(voice)
 		voices.append(voice)
 

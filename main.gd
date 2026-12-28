@@ -118,6 +118,8 @@ func lantern_lit(message: String, is_the_end: bool) -> void:
 	var saved := save_at_lantern()
 	if not is_the_end:
 		message += "\nGame saved." if saved else "\nThe game could not be saved."
+	else:
+		Music.play("ending")
 	hud.show_message(message, is_the_end)
 
 
@@ -169,6 +171,7 @@ func _put_player_in_room(path: String, entry: String) -> void:
 	camera.reset_smoothing()
 	hud.clear_room_messages()
 	hud.show_title(room.title)
+	Music.play(room.theme)
 
 
 func _on_player_died() -> void:

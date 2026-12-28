@@ -63,6 +63,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = 0.0
 			if absf(to_player) < wakes_from and not player.frozen:
 				get_tree().call_group("hud", "show_boss", "Golem of Stone", 1.0)
+				Music.play("boss")
 				get_tree().call_group("gates", "close_up")
 				_start("walk", 1.0)
 		"walk":
@@ -238,6 +239,7 @@ func _fall_apart() -> void:
 	collision_layer = 0
 	Sfx.play("splat")
 	get_tree().call_group("hud", "show_boss", "Golem of Stone", 0.0)
+	Music.play(get_parent().theme)
 	get_tree().call_group("main", "add_shake", 14.0)
 	get_tree().call_group("main", "finish", "boss")
 	var tween := create_tween()

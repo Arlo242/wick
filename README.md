@@ -22,7 +22,7 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Double jump (won from the moths) | Jump again in the air |
 | Map (fills in as you explore) | M or Tab |
 | Put a torch pin on the map, or take it out | X or click, while the map is open |
-| Pause | Esc |
+| Pause, and change the volume | Esc, then the arrow keys |
 | Start again (erases your save) | Esc, then R twice |
 
 Lit lanterns are the only places that save the game. Resting at one also fills
@@ -48,6 +48,7 @@ Open the project in Godot, then:
 - **How Wick moves:** open `player/player.tscn`, click **Player**, and change the numbers in the Inspector on the right. The healing numbers are there too.
 - **The levels:** open any scene in the `rooms/` folder. Drag platforms around, press Ctrl+D to copy one, and change its `size` in the Inspector.
 - **Villagers:** open `rooms/room_7.tscn` (or `room_9.tscn` for the fox), click a villager, and change their name, words and colors in the Inspector.
+- **The music:** open `music.gd`. The top explains how to write a tune, and every note is there to change.
 - **Enemies:** drag `drip`, `moth`, `water_bear`, `crystal_crab`, `thorn_flower` or `jelly` from the `enemies/` folder into a room.
 
 ## What is where
@@ -60,3 +61,4 @@ Open the project in Godot, then:
 - `rooms/` all the levels. After room 3 come `crystal_1` and `crystal_2`. After the village (`room_7`) comes `crossroads`, where one way goes to `room_8` and the other to `garden_1` and `garden_2`. `mountain_1` and `mountain_2` come between `room_8` and `room_10`. The moth fight (`room_12`) is an extra room off `garden_2`
 - `ui/` health flames, messages and the map (`map.gd` has a list saying where each room goes)
 - `sfx.gd` sound effects
+- `music.gd` the music. Each area has its own tune, written as notes you can change
