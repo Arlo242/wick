@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://enemies/drip.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
+[ext_resource type="Script" path="res://world/gate.gd" id="9"]
 
 [node name="room_2" type="Node2D"]
 script = ExtResource("1")
@@ -65,12 +66,34 @@ script = ExtResource("2")
 size = Vector2(60, 1150)
 waxy_top = false
 
-[node name="RightWall" type="StaticBody2D" parent="."]
+[node name="RightWallTop" type="StaticBody2D" parent="."]
 position = Vector2(1640, 70)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(60, 1330)
+size = Vector2(60, 230)
 waxy_top = false
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1640, 480)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 920)
+waxy_top = false
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(1644, 300)
+collision_mask = 0
+script = ExtResource("9")
+size = Vector2(40, 180)
+
+[node name="DoorToGallery" type="Area2D" parent="."]
+position = Vector2(1685, 300)
+script = ExtResource("4")
+goes_to = "res://rooms/room_3.tscn"
+arrive_at = "FromWell"
+
+[node name="FromGallery" type="Marker2D" parent="."]
+position = Vector2(1590, 480)
 
 [node name="FloorA" type="StaticBody2D" parent="."]
 position = Vector2(0, 1400)
@@ -190,6 +213,8 @@ position = Vector2(850, 595)
 
 [node name="Lantern" parent="." instance=ExtResource("8")]
 position = Vector2(1440, 480)
+message = "The first lantern is lit.
+Something has melted open..."
 
 [node name="Hint1" type="Label" parent="."]
 offset_left = 130.0

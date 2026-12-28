@@ -5,5 +5,8 @@ extends Node2D
 @export var room_size := Vector2(1280, 720)
 
 
-func brighten() -> void:
+func brighten(at_once := false) -> void:
+	if at_once:
+		$Darkness.color = Color(0.95, 0.88, 0.85)
+		return
 	create_tween().tween_property($Darkness, "color", Color(0.95, 0.88, 0.85), 2.0)

@@ -12,6 +12,12 @@ signal died
 @export var gravity := 2200.0
 @export var max_fall_speed := 900.0
 
+@export_group("Dashing")
+@export var can_dash := false  # Wick finds this in the Moth Gallery
+@export var dash_speed := 900.0
+@export var dash_seconds := 0.18
+@export var dash_wait := 0.45
+
 @export_group("Fighting")
 @export var max_health := 5
 @export var attack_damage := 1
@@ -35,6 +41,9 @@ var dead := false
 var attack_direction := Vector2.RIGHT
 var attack_left := 0.0      # seconds left in this swing
 var attack_cooldown := 0.0
+var dash_left := 0.0        # seconds left in this dash
+var dash_cooldown := 0.0
+var dash_ready := true      # one dash per jump, back when you land
 var safe_left := 0.0        # can't be hurt while this is above 0
 var knocked_left := 0.0     # no steering while this is above 0
 var coyote_left := 0.0      # you can still jump just after leaving a ledge
@@ -48,12 +57,15 @@ var was_on_floor := true
 
 
 func _ready() -> void:
+	add_to_group("player")
 	health = max_health
 
 
 func _physics_process(delta: float) -> void:
 	attack_left = maxf(attack_left - delta, 0.0)
 	attack_cooldown = maxf(attack_cooldown - delta, 0.0)
+	dash_left = maxf(dash_left - delta, 0.0)
+	dash_cooldown = maxf(dash_cooldown - delta, 0.0)
 	safe_left = maxf(safe_left - delta, 0.0)
 	knocked_left = maxf(knocked_left - delta, 0.0)
 	coyote_left = maxf(coyote_left - delta, 0.0)
@@ -68,13 +80,18 @@ func _physics_process(delta: float) -> void:
 	if heal_time > 0.0:
 		velocity.x = 0.0  # Wick stands still while healing
 	else:
-		_run(delta)
-		_jump()
-		_attack()
+		_dash()
+		if dash_left > 0.0:
+			velocity = Vector2(facing * dash_speed, 0.0)
+		else:
+			_run(delta)
+			_jump()
+			_attack()
 	move_and_slide()
 
 	if is_on_floor():
 		coyote_left = 0.1
+		dash_ready = true
 		if not was_on_floor:
 			Sfx.play("land")
 		_remember_safe_spot()
@@ -89,6 +106,20 @@ func _run(delta: float) -> void:
 	if absf(direction) > 0.1 and attack_left <= 0.0:
 		facing = signf(direction)
 	velocity.x = move_toward(velocity.x, direction * run_speed, 3600.0 * delta)
+
+
+func _dash() -> void:
+	if not can_dash or not dash_ready or dash_cooldown > 0.0 or knocked_left > 0.0:
+		return
+	if Input.is_action_just_pressed("dash"):
+		var direction := Input.get_axis("move_left", "move_right")
+		if absf(direction) > 0.1:
+			facing = signf(direction)
+		dash_left = dash_seconds
+		dash_cooldown = dash_wait
+		dash_ready = false
+		attack_left = 0.0
+		Sfx.play("dash")
 
 
 ## Hold the heal button on the ground to turn embers into one flame.
@@ -154,13 +185,14 @@ func _hit_things_in_front() -> void:
 		if target in already_hit or not target.has_method("take_hit"):
 			continue
 		already_hit.append(target)
-		target.take_hit(attack_damage, attack_direction)
 		if "embers_per_hit" in target:
 			_collect_embers(target)
+		target.take_hit(attack_damage, attack_direction)
 		get_tree().call_group("main", "add_shake", 3.0)
 		get_tree().call_group("main", "hit_pause", 0.05)
 		if attack_direction == Vector2.DOWN:
 			velocity.y = -bounce_speed
+			dash_ready = true
 		elif attack_direction.x != 0.0:
 			velocity.x = -attack_direction.x * 260.0
 
@@ -180,9 +212,16 @@ func _check_enemies() -> void:
 		return
 	for enemy in hurtbox.get_overlapping_bodies():
 		if enemy.has_method("take_hit") and not enemy.dead:
-			var away := signf(global_position.x - enemy.global_position.x)
-			take_damage(Vector2((away if away != 0.0 else 1.0) * 380.0, -380.0))
+			hurt_from(enemy.global_position.x)
 			return
+
+
+## Anything dangerous can call this. It knocks Wick away from that side.
+func hurt_from(danger_x: float) -> void:
+	if safe_left > 0.0 or frozen or dead:
+		return
+	var away := signf(global_position.x - danger_x)
+	take_damage(Vector2((away if away != 0.0 else 1.0) * 380.0, -380.0))
 
 
 func take_damage(knockback: Vector2) -> void:
@@ -193,6 +232,7 @@ func take_damage(knockback: Vector2) -> void:
 	safe_left = safe_seconds_after_hurt
 	knocked_left = 0.22
 	heal_time = 0.0
+	dash_left = 0.0
 	velocity = knockback
 	Sfx.play("hurt")
 	get_tree().call_group("main", "add_shake", 7.0)
@@ -223,6 +263,7 @@ func place_at(spot: Vector2) -> void:
 	last_safe_spot = spot
 	velocity = Vector2.ZERO
 	attack_left = 0.0
+	dash_left = 0.0
 	safe_left = 0.6
 	knocked_left = 0.0
 	was_on_floor = true

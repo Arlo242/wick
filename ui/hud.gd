@@ -6,12 +6,23 @@ extends CanvasLayer
 @onready var ending: Label = $Ending
 @onready var paused: ColorRect = $Paused
 var title_tween: Tween
+var message_tween: Tween
+var game_finished := false
+
+
+func _ready() -> void:
+	add_to_group("hud")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		get_tree().paused = not get_tree().paused
 		paused.visible = get_tree().paused
+	# R only works while paused or at the end, so it can't be pressed by accident.
+	elif event.is_action_pressed("restart") and (get_tree().paused or game_finished):
+		get_tree().paused = false
+		paused.hide()
+		get_parent().restart()
 
 
 func show_health(health: int, max_health: int) -> void:
@@ -37,14 +48,35 @@ func show_title(text: String) -> void:
 	title_tween.tween_property(title_label, "modulate:a", 0.0, 1.0).set_delay(1.6)
 
 
-func show_ending() -> void:
+func show_message(text: String, stay := false) -> void:
+	game_finished = stay
+	ending.text = text
 	ending.modulate.a = 0.0
 	ending.show()
-	create_tween().tween_property(ending, "modulate:a", 1.0, 1.5).set_delay(0.8)
+	if title_tween:
+		title_tween.kill()
+		title_label.modulate.a = 0.0
+	if message_tween:
+		message_tween.kill()
+	message_tween = create_tween()
+	message_tween.tween_property(ending, "modulate:a", 1.0, 0.8).set_delay(0.3)
+	if not stay:
+		message_tween.tween_property(ending, "modulate:a", 0.0, 1.0).set_delay(4.0)
 
 
-func hide_ending() -> void:
+## how_much goes from 1 (full health) to 0. At 0 the bar goes away.
+func show_boss(boss_name: String, how_much: float) -> void:
+	$Boss.visible = how_much > 0.0
+	$Boss/Name.text = boss_name
+	$Boss/Left.size.x = $Boss/Back.size.x * how_much
+
+
+func clear_room_messages() -> void:
+	if message_tween:
+		message_tween.kill()
+	game_finished = false
 	ending.hide()
+	$Boss.hide()
 
 
 func fade_to_black() -> void:

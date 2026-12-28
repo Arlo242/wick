@@ -9,6 +9,7 @@ const INK := Color(0.13, 0.09, 0.12)
 var time := 0.0
 var lean := 0.0
 var steps := 0.0
+var trail: Array[Vector2] = []  # where Wick has just been, for the dash streak
 
 @onready var player: CharacterBody2D = get_parent()
 
@@ -21,10 +22,19 @@ func _process(delta: float) -> void:
 	# Blink while Wick can't be hurt.
 	visible = player.safe_left <= 0.0 or player.frozen or fmod(time, 0.16) < 0.1
 	$"../Glow".energy = 0.0 if player.dead else 1.15 + sin(time * 9.0) * 0.05
+	if player.dash_left > 0.0:
+		trail.append(player.global_position)
+	elif not trail.is_empty():
+		trail.pop_front()
 	queue_redraw()
 
 
 func _draw() -> void:
+	for i in trail.size():
+		var spot := (trail[i] - player.global_position) * Vector2(player.facing, 1.0) + Vector2(0, -28)
+		var fade := (i + 1.0) / trail.size()
+		draw_circle(spot, 6.0 + 14.0 * fade, Color(1.0, 0.55, 0.18, 0.28 * fade))
+
 	var on_floor: bool = player.was_on_floor
 	var moving := on_floor and absf(player.velocity.x) > 40.0
 	var bob := absf(sin(steps)) * 3.0 if moving else sin(time * 2.5) * 1.0

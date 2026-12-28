@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
+[ext_resource type="Script" path="res://world/block.gd" id="2"]
+[ext_resource type="Script" path="res://world/water.gd" id="3"]
+[ext_resource type="Script" path="res://world/door.gd" id="4"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://enemies/drip.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://enemies/moth.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://world/dash_gift.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://enemies/water_bear.tscn" id="13"]
+
+[node name="room_3" type="Node2D"]
+script = ExtResource("1")
+title = "The Moth Gallery"
+room_size = Vector2(3200, 1000)
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.62, 0.56, 0.76, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("5")
+room_size = Vector2(3200, 1000)
+distance = 0.6
+color = Color(0.102, 0.066, 0.138, 1)
+pattern = 51
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("5")
+room_size = Vector2(3200, 1000)
+distance = 0.35
+color = Color(0.136, 0.088, 0.184, 1)
+pattern = 41
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("5")
+room_size = Vector2(3200, 1000)
+distance = 0.15
+color = Color(0.170, 0.110, 0.230, 1)
+pattern = 31
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(820, 870)
+script = ExtResource("3")
+size = Vector2(180, 130)
+
+[node name="Water2" type="Area2D" parent="."]
+position = Vector2(2400, 770)
+script = ExtResource("3")
+size = Vector2(340, 230)
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(3200, 70)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 550)
+waxy_top = false
+
+[node name="FloorA" type="StaticBody2D" parent="."]
+position = Vector2(0, 800)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(820, 200)
+
+[node name="FloorB" type="StaticBody2D" parent="."]
+position = Vector2(1000, 800)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(620, 200)
+
+[node name="LedgeA" type="StaticBody2D" parent="."]
+position = Vector2(420, 680)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(200, 30)
+
+[node name="LedgeB" type="StaticBody2D" parent="."]
+position = Vector2(1240, 680)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(200, 30)
+
+[node name="FloorC" type="StaticBody2D" parent="."]
+position = Vector2(1620, 690)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(780, 310)
+
+[node name="FloorD" type="StaticBody2D" parent="."]
+position = Vector2(2740, 690)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(460, 310)
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(3140, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 440)
+waxy_top = false
+
+[node name="DoorToWell" type="Area2D" parent="."]
+position = Vector2(-10, 620)
+script = ExtResource("4")
+goes_to = "res://rooms/room_2.tscn"
+arrive_at = "FromGallery"
+
+[node name="DoorToDark" type="Area2D" parent="."]
+position = Vector2(3170, 510)
+script = ExtResource("4")
+goes_to = "res://rooms/room_4.tscn"
+arrive_at = "FromGallery"
+
+[node name="FromWell" type="Marker2D" parent="."]
+position = Vector2(110, 800)
+
+[node name="FromDark" type="Marker2D" parent="."]
+position = Vector2(3070, 690)
+
+[node name="Candle1" parent="." instance=ExtResource("6")]
+position = Vector2(250, 800)
+tall = 30.0
+
+[node name="Candle2" parent="." instance=ExtResource("6")]
+position = Vector2(780, 800)
+tall = 24.0
+
+[node name="Candle3" parent="." instance=ExtResource("6")]
+position = Vector2(1050, 800)
+tall = 36.0
+
+[node name="Candle4" parent="." instance=ExtResource("6")]
+position = Vector2(1580, 800)
+tall = 22.0
+
+[node name="Candle5" parent="." instance=ExtResource("6")]
+position = Vector2(1700, 690)
+tall = 30.0
+
+[node name="Candle6" parent="." instance=ExtResource("6")]
+position = Vector2(2360, 690)
+tall = 38.0
+
+[node name="Candle7" parent="." instance=ExtResource("6")]
+position = Vector2(2790, 690)
+tall = 26.0
+
+[node name="Candle8" parent="." instance=ExtResource("6")]
+position = Vector2(3090, 690)
+tall = 34.0
+
+[node name="Drip1" parent="." instance=ExtResource("7")]
+position = Vector2(1480, 800)
+
+[node name="Moth1" parent="." instance=ExtResource("10")]
+position = Vector2(760, 560)
+
+[node name="Moth2" parent="." instance=ExtResource("10")]
+position = Vector2(1500, 560)
+
+[node name="Moth3" parent="." instance=ExtResource("10")]
+position = Vector2(1950, 470)
+
+[node name="DashGift" parent="." instance=ExtResource("11")]
+position = Vector2(2200, 690)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 220.0
+offset_top = 540.0
+offset_right = 620.0
+offset_bottom = 600.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "Moths love flames.\nYours is the brightest one here."
+horizontal_alignment = 1
+
+[node name="Hint2" type="Label" parent="."]
+offset_left = 2370.0
+offset_top = 540.0
+offset_right = 2770.0
+offset_bottom = 600.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "Too far to jump.\nJump, then dash!"
+horizontal_alignment = 1
+
+[node name="WaterBear1" parent="." instance=ExtResource("13")]
+position = Vector2(2950, 690)

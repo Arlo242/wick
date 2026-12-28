@@ -1,8 +1,20 @@
 extends Area2D
 ## The goal. Strike it with the match to light it.
 
+@export_multiline var message := "A lantern is lit."
+## Turn this on for the last lantern in the game.
+@export var is_the_end := false
+
 var lit := false
 var time := 0.0
+
+
+func _ready() -> void:
+	var main := get_tree().get_first_node_in_group("main")
+	if main and main.is_finished("lantern"):
+		lit = true
+		$Glow.energy = 0.9
+		get_parent().brighten.call_deferred(true)
 
 
 func take_hit(_damage: int, _direction: Vector2) -> void:
@@ -12,7 +24,7 @@ func take_hit(_damage: int, _direction: Vector2) -> void:
 	Sfx.play("lantern")
 	create_tween().tween_property($Glow, "energy", 0.9, 1.2)
 	get_parent().brighten()
-	get_tree().call_group("main", "lantern_lit")
+	get_tree().call_group("main", "lantern_lit", message, is_the_end)
 
 
 func _process(delta: float) -> void:

@@ -41,9 +41,36 @@ theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
 theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.1, 1)
 theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 36
-text = "The first lantern is lit.
-Press R to play again"
 horizontal_alignment = 1
+
+[node name="Boss" type="Control" parent="."]
+visible = false
+offset_left = 340.0
+offset_top = 630.0
+offset_right = 940.0
+offset_bottom = 690.0
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Boss"]
+offset_right = 600.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.1, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="Back" type="ColorRect" parent="Boss"]
+offset_top = 42.0
+offset_right = 600.0
+offset_bottom = 52.0
+color = Color(0.1, 0.1, 0.17, 1)
+
+[node name="Left" type="ColorRect" parent="Boss"]
+offset_top = 42.0
+offset_right = 600.0
+offset_bottom = 52.0
+color = Color(0.35, 0.8, 1, 1)
 
 [node name="Paused" type="ColorRect" parent="."]
 visible = false
@@ -53,15 +80,16 @@ anchor_bottom = 1.0
 color = Color(0.02, 0.02, 0.05, 0.8)
 
 [node name="Text" type="Label" parent="Paused"]
-offset_top = 200.0
+offset_top = 180.0
 offset_right = 1280.0
-offset_bottom = 560.0
+offset_bottom = 580.0
 theme_override_font_sizes/font_size = 28
 text = "PAUSED
 
 Move: arrow keys or A / D
 Jump: Space or Z
 Swing: X, J or left mouse button
+Dash: V, K or right mouse button (once you find it)
 Heal: hold F or C (uses 3 embers)
 Hold up or down while swinging to aim
 Esc: keep playing      R: start again"

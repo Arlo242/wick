@@ -5,6 +5,7 @@ extends Node2D
 @export_file("*.tscn") var first_room := "res://rooms/room_1.tscn"
 @export var first_entry := "Start"
 
+var progress := {}  # what has been done so far, such as lanterns lit
 var room: Node2D
 var room_path := ""
 var entry_name := ""
@@ -35,11 +36,25 @@ func _process(delta: float) -> void:
 	camera.offset = Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("restart") and not busy:
-		player.set_embers(0)
-		player.refill()
-		change_room(first_room, first_entry)
+## Starts the whole game again. The pause screen and the ending call this.
+func restart() -> void:
+	if busy:
+		return
+	progress.clear()
+	player.can_dash = false
+	player.set_embers(0)
+	player.refill()
+	change_room(first_room, first_entry)
+
+
+## Remembers that something in this room is done, and opens gates waiting for it.
+func finish(what: String) -> void:
+	progress[room_path + ":" + what] = true
+	get_tree().call_group("gates", "open_for", what)
+
+
+func is_finished(what: String) -> bool:
+	return progress.has(room_path + ":" + what)
 
 
 ## Doors call this. "entry" is the name of a Marker2D inside the new room.
@@ -69,10 +84,11 @@ func hit_pause(seconds: float) -> void:
 	Engine.time_scale = 1.0
 
 
-func lantern_lit() -> void:
+func lantern_lit(message: String, is_the_end: bool) -> void:
 	add_shake(8.0)
 	player.refill()
-	hud.show_ending()
+	finish("lantern")
+	hud.show_message(message, is_the_end)
 
 
 func _put_player_in_room(path: String, entry: String) -> void:
@@ -91,7 +107,7 @@ func _put_player_in_room(path: String, entry: String) -> void:
 	camera.limit_bottom = int(room.room_size.y)
 	camera.position = player.position
 	camera.reset_smoothing()
-	hud.hide_ending()
+	hud.clear_room_messages()
 	hud.show_title(room.title)
 
 

@@ -1,0 +1,78 @@
+extends CharacterBody2D
+## Moths love flames. This one flutters in place until Wick comes close,
+## then drifts after him. It flies through walls.
+
+@export var health := 2
+@export var embers_per_hit := 1
+@export var speed := 150.0
+## How close Wick must be before the moth notices.
+@export var sees_from := 400.0
+
+var dead := false
+var flash := 0.0
+var time := 0.0
+var home := Vector2.ZERO
+
+
+func _ready() -> void:
+	home = position
+	time = position.x
+
+
+func _physics_process(delta: float) -> void:
+	if dead:
+		return
+	var player := get_tree().get_first_node_in_group("player")
+	var target := home
+	if player and not player.dead and global_position.distance_to(player.global_position) < sees_from:
+		target = player.global_position + Vector2(0, -34)
+	var wish := Vector2.ZERO
+	if global_position.distance_to(target) > 12.0:
+		wish = global_position.direction_to(target) * speed
+	wish.y += sin(time * 5.0) * 60.0
+	velocity = velocity.move_toward(wish, 420.0 * delta)
+	move_and_slide()
+
+
+func _process(delta: float) -> void:
+	time += delta
+	flash = maxf(flash - delta * 6.0, 0.0)
+	queue_redraw()
+
+
+func take_hit(damage: int, direction: Vector2) -> void:
+	if dead:
+		return
+	health -= damage
+	flash = 1.0
+	velocity = direction * 420.0
+	Sfx.play("hit")
+	if health <= 0:
+		dead = true
+		collision_layer = 0
+		Sfx.play("splat")
+		var tween := create_tween().set_parallel()
+		tween.tween_property(self, "position:y", position.y + 90.0, 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tween.tween_property(self, "rotation", 3.0, 0.5)
+		tween.tween_property(self, "modulate:a", 0.0, 0.5)
+		tween.chain().tween_callback(queue_free)
+
+
+func _draw() -> void:
+	var flap := sin(time * 20.0) * 0.45 + 0.65
+	var wing := Color(0.62, 0.56, 0.74).lerp(Color.WHITE, flash)
+	var edge := Color(0.86, 0.8, 0.95)
+	for side in [-1.0, 1.0]:
+		var top := PackedVector2Array([Vector2(side * 4, -4), Vector2(side * 22, -22 * flap - 8),
+			Vector2(side * 36, -14 * flap - 2), Vector2(side * 26, 4), Vector2(side * 4, 4)])
+		var low := PackedVector2Array([Vector2(side * 4, 2), Vector2(side * 24, 6),
+			Vector2(side * 20, 20 * flap + 4), Vector2(side * 4, 10)])
+		draw_colored_polygon(low, wing.darkened(0.2))
+		draw_colored_polygon(top, wing)
+		draw_polyline(top, edge, 1.5)
+		draw_circle(Vector2(side * 22, -8 * flap - 3), 4.0, Color(0.95, 0.65, 0.35))
+		draw_line(Vector2(side * 2, -12), Vector2(side * 10, -24), edge, 1.5)
+	draw_circle(Vector2(0, -8), 7.0, Color(0.35, 0.3, 0.45).lerp(Color.WHITE, flash))
+	draw_line(Vector2(0, -4), Vector2(0, 13), Color(0.35, 0.3, 0.45).lerp(Color.WHITE, flash), 9.0)
+	for x in [-3.0, 3.0]:
+		draw_circle(Vector2(x, -9), 2.2, Color(1.0, 0.85, 0.5))
