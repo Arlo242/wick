@@ -30,10 +30,9 @@ On GitHub, open **Actions**, click **Build and upload to itch.io**, then **Run w
 It builds the browser and Windows versions and uploads only what changed.
 Nothing is uploaded unless someone presses that button.
 
-It needs two things in the repository's settings, under **Secrets and variables > Actions**:
-
-- a **secret** named `BUTLER_API_KEY`: an itch.io API key. Never put it in a file or a chat.
-- a **variable** named `ITCH_GAME`: the itch.io page, like `yourname/wick`.
+It needs a repository **secret** named `BUTLER_API_KEY`, which is an itch.io API key.
+Save it on GitHub under **Settings > Secrets and variables > Actions**, never in a file
+or a chat. The itch.io page it uploads to is `ITCH_GAME` in `.github/workflows/itch.yml`.
 
 Browser games on itch.io can have at most 1,000 files, 500 MB in total and 200 MB in
 one file. Downloads can be much bigger.
