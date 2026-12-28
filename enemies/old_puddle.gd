@@ -1,5 +1,6 @@
 extends CharacterBody2D
-## Old Puddle, the boss. It crawls, squashes down as a warning, then either
+## Old Puddle, the boss: a stone golem held together by cave water.
+## It stomps closer, crouches down as a warning, then either
 ## leaps at Wick and makes waves, or spits drops. It speeds up at half health.
 
 @export var max_health := 16
@@ -16,7 +17,8 @@ var next_move := "leap"
 var facing := -1.0
 var flash := 0.0
 var time := 0.0
-var squash := 0.0   # 1 = flat as a pancake, -1 = stretched tall
+var squash := 0.0   # 1 = crouched with fists on the ground, -1 = arms up high
+var crumble := 0.0  # 0 = in one piece, 1 = a pile of rocks
 
 
 func _ready() -> void:
@@ -119,8 +121,8 @@ func take_hit(damage: int, _direction: Vector2) -> void:
 		get_tree().call_group("main", "add_shake", 14.0)
 		get_tree().call_group("main", "finish", "boss")
 		var tween := create_tween()
-		tween.tween_property(self, "scale", Vector2(1.9, 0.05), 0.9).set_trans(Tween.TRANS_BACK)
-		tween.tween_property(self, "modulate:a", 0.0, 0.8)
+		tween.tween_property(self, "crumble", 1.0, 0.9).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tween.tween_property(self, "modulate:a", 0.0, 0.9).set_delay(0.5)
 		tween.tween_callback(queue_free)
 
 
@@ -131,32 +133,100 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var wobble := sin(time * 4.0) * 3.0
-	var wide := 78.0 + squash * 20.0 + wobble
-	var tall := 108.0 - squash * 34.0 - wobble
 	var angry := health <= max_health / 2.0
-	var body := PackedVector2Array()
-	for i in 33:
-		var a := PI + PI * i / 32.0
-		body.append(Vector2(cos(a) * wide, sin(a) * tall + sin(a * 9.0 + time * 5.0) * 2.0))
-	draw_colored_polygon(body, (Color(0.3, 0.28, 0.62) if angry else Color(0.13, 0.38, 0.58)).lerp(Color.WHITE, flash))
-	draw_polyline(body, Color(0.55, 0.92, 1.0), 4.0)
-	# A crown of dead candle stubs, from the lights it has put out
-	for i in 5:
-		var x := (i - 2) * 19.0
-		var y := -tall * sqrt(maxf(1.0 - pow(x / wide, 2.0), 0.0)) + 5.0
-		var stub := 15.0 + fmod(i * 7.0, 11.0)
-		draw_rect(Rect2(x - 6, y - stub, 12, stub), Color(0.72, 0.65, 0.6))
-		draw_line(Vector2(x, y - stub), Vector2(x + 2, y - stub - 7), Color(0.1, 0.08, 0.1), 2.0)
-	# Bubbles, eyes and mouth
-	for i in 4:
-		var rise := fmod(time * 0.35 + i * 0.27, 1.0)
-		draw_arc(Vector2(-42 + i * 27, -tall * 0.55 * rise - 8), 4.0 + i, 0, TAU, 14, Color(0.6, 0.9, 1.0, 0.45 * (1.0 - rise)), 2.0)
-	for x in [-6.0, 32.0]:
-		var eye := Vector2(facing * x, -tall * 0.58)
-		if state == "asleep":
-			draw_arc(eye, 9.0, 0.2, PI - 0.2, 10, Color(0.85, 1.0, 1.0), 3.0)
-			continue
-		draw_circle(eye, 12.0, Color(1.0, 0.85, 0.75) if angry else Color(0.9, 1.0, 1.0))
-		draw_circle(eye + Vector2(facing * 4, 2), 5.5, Color(0.05, 0.08, 0.18))
-	draw_arc(Vector2(facing * 14, -tall * 0.24), 15.0, PI + 0.3, TAU - 0.3, 12, Color(0.04, 0.1, 0.2), 5.0)
+	var water := Color(1.0, 0.45, 0.35) if angry else Color(0.4, 0.88, 1.0)
+	if state == "asleep":
+		water = water.darkened(0.6)
+	var crouch := maxf(squash, 0.0)
+	var reach := maxf(-squash, 0.0)
+	var breath := sin(time * 2.5) * 1.5
+	var walking := state == "crawl" and absf(velocity.x) > 5.0
+	var stomp := time * 8.0
+	var chest := Vector2(0, -64.0 + crouch * 20.0 - reach * 6.0 + breath)
+
+	# Legs, stepping one at a time
+	for side in [-1.0, 1.0]:
+		var lift := maxf(sin(stomp + side * PI / 2.0), 0.0) * 10.0 if walking else 0.0
+		_rock(Vector2(side * (27.0 + crouch * 9.0), -15.0 - lift), Vector2(38, 32), 3 + int(side), 0.82)
+
+	# Water running through the joints, seen between the rocks
+	if crumble < 0.1:
+		draw_circle(chest + Vector2(0, 26), 20.0, water.darkened(0.25))
+		for side in [-1.0, 1.0]:
+			draw_circle(chest + Vector2(side * 43, -8), 13.0, water.darkened(0.25))
+
+	_rock(chest, Vector2(92, 64), 10, 1.0)
+
+	# Glowing cracks around a bright heart
+	if crumble < 0.1:
+		var heart := chest + Vector2(facing * 6.0, 2)
+		for crack in [[Vector2(-30, -16), Vector2(-15, -8)], [Vector2(28, -20), Vector2(14, -7)],
+				[Vector2(-26, 20), Vector2(-12, 9)], [Vector2(24, 22), Vector2(10, 12)]]:
+			draw_polyline(PackedVector2Array([heart, heart + crack[1], heart + crack[0]]), water, 3.0)
+		var beat := 9.0 + sin(time * (9.0 if angry else 5.0)) * 1.5
+		draw_circle(heart, beat + 4.0, Color(water, 0.35))
+		draw_circle(heart, beat, water)
+		draw_circle(heart, beat * 0.45, Color.WHITE)
+
+	# Head, sunk between the shoulders, with a crown of dead candle stubs
+	var head := chest + Vector2(facing * 9.0, -43.0 + crouch * 7.0)
+	if crumble < 0.1:
+		for i in 4:
+			var x := (i - 1.5) * 11.0
+			var stub := 11.0 + fmod(i * 7.0, 9.0)
+			draw_rect(Rect2(head.x + x - 4, head.y - 14 - stub, 8, stub + 4), Color(0.75, 0.68, 0.62))
+			draw_line(Vector2(head.x + x, head.y - 14 - stub), Vector2(head.x + x + 2, head.y - 20 - stub), Color(0.1, 0.08, 0.1), 2.0)
+	_rock(head, Vector2(52, 36), 20, 1.12)
+	if crumble < 0.1:
+		var brow := head + Vector2(facing * 6.0, -3)
+		draw_rect(Rect2(brow.x - 19, brow.y - 5, 38, 11), Color(0.07, 0.07, 0.13))
+		for x in [-10.0, 10.0]:
+			if state == "asleep":
+				draw_line(brow + Vector2(x - 4, 2), brow + Vector2(x + 4, 2), water, 2.0)
+			else:
+				draw_circle(brow + Vector2(x, 0.5), 4.5, water)
+				draw_circle(brow + Vector2(x + facing, 0.5), 2.0, Color.WHITE)
+
+	# Arms: hanging, then fists on the ground to warn, then up high in a leap
+	for side in [-1.0, 1.0]:
+		var swing := sin(stomp + side * PI / 2.0) * 7.0 if walking else 0.0
+		var shoulder := chest + Vector2(side * 50, -18)
+		var fist := chest + Vector2(side * (62.0 + swing * 0.3), 30.0 + swing)
+		fist = fist.lerp(Vector2(side * 66.0, -17), crouch)
+		fist = fist.lerp(chest + Vector2(side * 56.0, -66), reach)
+		if crumble < 0.1:
+			draw_line(shoulder, fist, water.darkened(0.25), 11.0)
+		_rock(shoulder.lerp(fist, 0.5), Vector2(24, 24), 30 + int(side), 0.88)
+		_rock(shoulder, Vector2(40, 34), 40 + int(side), 1.06)
+		_rock(fist, Vector2(38, 34), 50 + int(side), 1.0)
+
+
+## One lumpy boulder: a dark edge, a face, a sunlit top and a patch of moss.
+## When the golem is beaten, each one tumbles to the ground.
+func _rock(middle: Vector2, size: Vector2, looks: int, bright: float) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = looks * 977
+	var turn := 0.0
+	if crumble > 0.0:
+		middle.x *= 1.0 + crumble * 0.55
+		middle.y = lerpf(middle.y, -size.y * 0.42, crumble)
+		turn = dice.randf_range(-1.2, 1.2) * crumble
+	var edge := PackedVector2Array()
+	var face := PackedVector2Array()
+	var top := PackedVector2Array()
+	for i in 10:
+		var a := i * TAU / 10.0 + 0.3
+		# Between a circle and a box, with uneven corners
+		var corner := Vector2(signf(cos(a)) * pow(absf(cos(a)), 0.65), signf(sin(a)) * pow(absf(sin(a)), 0.65))
+		corner *= size * 0.5 * dice.randf_range(0.9, 1.08)
+		edge.append(middle + (corner * 1.0).rotated(turn))
+		face.append(middle + (corner * 0.88).rotated(turn))
+		top.append(middle + (Vector2(corner.x * 0.7, corner.y * 0.32 - size.y * 0.2)).rotated(turn))
+	var stone := Color(0.42 * bright, 0.45 * bright, 0.56 * bright)
+	draw_colored_polygon(edge, stone.darkened(0.5).lerp(Color.WHITE, flash))
+	draw_colored_polygon(face, stone.lerp(Color.WHITE, flash))
+	draw_colored_polygon(top, stone.lightened(0.2).lerp(Color.WHITE, flash))
+	if looks % 2 == 0:
+		var moss := middle + Vector2(-size.x * 0.22, -size.y * 0.36).rotated(turn)
+		for i in 3:
+			draw_circle(moss + Vector2(i * size.x * 0.12, (i % 2) * 3.0), size.y * 0.1, Color(0.3, 0.56, 0.42).lerp(Color.WHITE, flash))
