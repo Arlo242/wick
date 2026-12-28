@@ -44,9 +44,15 @@ const ITEMS := [
 		"thanks": "The fox breathes on your flame. Your Flare is Fox Fire now!",
 		"adds": {"flare_damage": 2, "flare_size": 0.4},
 	},
+	# Nobody sells these two. Wick gets them by beating candle keepers.
 	{
-		# Nobody sells this one. It is hidden in the Heart Tree.
-		"id": "wax_heart", "seller": "nobody", "name": "Wax Heart", "price": 0,
+		"id": "keeper_flame_1", "seller": "nobody", "name": "Keeper's Flame", "price": 0,
+		"about": "One more flame.",
+		"always_on": true,
+		"adds": {"max_health": 1},
+	},
+	{
+		"id": "keeper_flame_2", "seller": "nobody", "name": "Keeper's Flame", "price": 0,
 		"about": "One more flame.",
 		"always_on": true,
 		"adds": {"max_health": 1},

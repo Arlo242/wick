@@ -103,16 +103,16 @@ script = ExtResource("4")
 goes_to = "res://rooms/crystal_1.tscn"
 arrive_at = "FromCavern"
 
-[node name="DoorToCrossroads" type="Area2D" parent="."]
+[node name="DoorToDark" type="Area2D" parent="."]
 position = Vector2(2970, 380)
 script = ExtResource("4")
-goes_to = "res://rooms/crossroads.tscn"
+goes_to = "res://rooms/room_4.tscn"
 arrive_at = "FromCavern"
 
 [node name="FromHollow" type="Marker2D" parent="."]
 position = Vector2(110, 900)
 
-[node name="FromCrossroads" type="Marker2D" parent="."]
+[node name="FromDark" type="Marker2D" parent="."]
 position = Vector2(2870, 560)
 
 [node name="Bridge1" type="StaticBody2D" parent="."]

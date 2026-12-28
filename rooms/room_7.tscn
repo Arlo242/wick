@@ -83,16 +83,16 @@ script = ExtResource("4")
 goes_to = "res://rooms/room_6.tscn"
 arrive_at = "FromVillage"
 
-[node name="DoorToFrozen" type="Area2D" parent="."]
+[node name="DoorToCrossroads" type="Area2D" parent="."]
 position = Vector2(2675, 520)
 script = ExtResource("4")
-goes_to = "res://rooms/room_8.tscn"
+goes_to = "res://rooms/crossroads.tscn"
 arrive_at = "FromVillage"
 
 [node name="FromDen" type="Marker2D" parent="."]
 position = Vector2(110, 700)
 
-[node name="FromFrozen" type="Marker2D" parent="."]
+[node name="FromCrossroads" type="Marker2D" parent="."]
 position = Vector2(2570, 700)
 
 [node name="Candle1" parent="." instance=ExtResource("6")]
@@ -164,8 +164,8 @@ z_index = 2
 position = Vector2(710, 700)
 script = ExtResource("18")
 villager_name = "Old Taper"
-lines = PackedStringArray("Oh! A living flame, walking out of the golem's den? Then the pounding has really stopped.", "The Golem of Stone put out our lanterns, one by one, and wore our candles as a crown.", "One lantern is still dark, in the Frozen Hall to the east. The ice there is thick, but you carry a Flare now.", "Rest by our fire first, little one. There, your flames are full again.")
-later_lines = PackedStringArray("Your flames are full again. Come back whenever you need to rest.", "The last lantern is east of here, in the Frozen Hall.")
+lines = PackedStringArray("Oh! A living flame, walking out of the golem's den? Then the pounding has really stopped.", "The Golem of Stone put out our lanterns, one by one, and wore our candles as a crown.", "One lantern is still dark, in the Frozen Hall, up past the crossroads. The ice there is thick, but you carry a Flare now.", "Rest by our fire first, little one. There, your flames are full again.")
+later_lines = PackedStringArray("Your flames are full again. Come back whenever you need to rest.", "At the crossroads, go up for the Frozen Hall. The way down leads to an old garden.")
 wax = Color(0.82, 0.78, 0.86, 1)
 flame = Color(1, 0.66, 0.3, 1)
 tall = 58.0

@@ -377,6 +377,10 @@ func use_saved(things: Dictionary) -> void:
 	can_cast = things.can_cast
 	gear = things.gear
 	worn = things.worn
+	if gear.has("wax_heart"):  # what a keeper's flame was called in older saves
+		for list in [gear, worn]:
+			list.erase("wax_heart")
+			list["keeper_flame_2"] = true
 	# Saves from before Blue Fire existed: whoever has Fox Fire knows it too
 	for item in Gear.ITEMS:
 		if gear.has(item.id) and item.has("needs"):

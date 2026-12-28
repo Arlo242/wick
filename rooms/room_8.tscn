@@ -133,13 +133,13 @@ script = ExtResource("2")
 size = Vector2(60, 510)
 waxy_top = false
 
-[node name="DoorToVillage" type="Area2D" parent="."]
+[node name="DoorToCrossroads" type="Area2D" parent="."]
 position = Vector2(-10, 580)
 script = ExtResource("4")
-goes_to = "res://rooms/room_7.tscn"
+goes_to = "res://rooms/crossroads.tscn"
 arrive_at = "FromFrozen"
 
-[node name="FromVillage" type="Marker2D" parent="."]
+[node name="FromCrossroads" type="Marker2D" parent="."]
 position = Vector2(110, 760)
 
 [node name="Candle1" parent="." instance=ExtResource("6")]

@@ -140,6 +140,10 @@ func _load_game() -> void:
 		return  # a broken save: start from the beginning
 	saved_room = saved.room
 	saved_entry = "Lantern"
+	# The crossroads used to be before the golem. Without the Flare, Wick would
+	# be stuck there now, so he wakes up at the lantern before it.
+	if saved_room == "res://rooms/crossroads.tscn" and not saved.player.can_cast:
+		saved_room = "res://rooms/crystal_1.tscn"
 	progress = saved.progress
 	player.use_saved(saved.player)
 

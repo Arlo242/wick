@@ -2,7 +2,7 @@
 extends Node2D
 ## A signpost with two boards that both point to the right: one up, one down.
 
-@export var upper_way := "The Long Dark":
+@export var upper_way := "The Frozen Hall":
 	set(value):
 		upper_way = value
 		queue_redraw()

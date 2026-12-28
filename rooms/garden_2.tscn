@@ -6,10 +6,9 @@
 [ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
 [ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
 [ext_resource type="Script" path="res://world/bounce_cap.gd" id="30"]
-[ext_resource type="Script" path="res://world/heart_gift.gd" id="32"]
+[ext_resource type="PackedScene" path="res://enemies/candle_keeper.tscn" id="32"]
 [ext_resource type="PackedScene" path="res://enemies/thorn_flower.tscn" id="33"]
 [ext_resource type="Script" path="res://world/gate.gd" id="9"]
-[ext_resource type="Script" path="res://world/glow.gd" id="34"]
 
 [node name="garden_2" type="Node2D"]
 script = ExtResource("1")
@@ -99,7 +98,7 @@ waxy_top = false
 [node name="Gate" type="StaticBody2D" parent="."]
 position = Vector2(1645, 920)
 script = ExtResource("9")
-waits_for = "heart"
+waits_for = "keeper"
 
 [node name="DoorToGarden" type="Area2D" parent="."]
 position = Vector2(-10, 920)
@@ -134,15 +133,9 @@ position = Vector2(1000, 1100)
 [node name="ThornFlower2" parent="." instance=ExtResource("33")]
 position = Vector2(990, 520)
 
-[node name="HeartGift" type="Area2D" parent="."]
-position = Vector2(1480, 230)
-script = ExtResource("32")
-
-[node name="Glow" type="PointLight2D" parent="HeartGift"]
-position = Vector2(0, -52)
-color = Color(1, 0.6, 0.45, 1)
-script = ExtResource("34")
-radius = 300.0
+[node name="CandleKeeper" parent="." instance=ExtResource("32")]
+position = Vector2(1560, 230)
+gives = "keeper_flame_2"
 
 [node name="Candle1" parent="." instance=ExtResource("6")]
 position = Vector2(240, 1100)

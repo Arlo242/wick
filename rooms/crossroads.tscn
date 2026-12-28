@@ -99,16 +99,16 @@ position = Vector2(1330, 1080)
 script = ExtResource("30")
 bounce_speed = 1400.0
 
-[node name="DoorToCavern" type="Area2D" parent="."]
+[node name="DoorToVillage" type="Area2D" parent="."]
 position = Vector2(-10, 500)
 script = ExtResource("4")
-goes_to = "res://rooms/crystal_2.tscn"
+goes_to = "res://rooms/room_7.tscn"
 arrive_at = "FromCrossroads"
 
-[node name="DoorToDark" type="Area2D" parent="."]
+[node name="DoorToFrozen" type="Area2D" parent="."]
 position = Vector2(1870, 300)
 script = ExtResource("4")
-goes_to = "res://rooms/room_4.tscn"
+goes_to = "res://rooms/room_8.tscn"
 arrive_at = "FromCrossroads"
 
 [node name="DoorToGarden" type="Area2D" parent="."]
@@ -117,10 +117,10 @@ script = ExtResource("4")
 goes_to = "res://rooms/garden_1.tscn"
 arrive_at = "FromCrossroads"
 
-[node name="FromCavern" type="Marker2D" parent="."]
+[node name="FromVillage" type="Marker2D" parent="."]
 position = Vector2(110, 680)
 
-[node name="FromDark" type="Marker2D" parent="."]
+[node name="FromFrozen" type="Marker2D" parent="."]
 position = Vector2(1770, 480)
 
 [node name="FromGarden" type="Marker2D" parent="."]
@@ -132,7 +132,7 @@ position = Vector2(220, 1080)
 [node name="Signpost" type="Node2D" parent="."]
 position = Vector2(800, 680)
 script = ExtResource("31")
-upper_way = "The Long Dark"
+upper_way = "The Frozen Hall"
 lower_way = "The Sunken Garden"
 
 [node name="Candle1" parent="." instance=ExtResource("6")]
