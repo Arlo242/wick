@@ -44,4 +44,11 @@ const ITEMS := [
 		"thanks": "The fox breathes on your flame. Your Flare is Fox Fire now!",
 		"adds": {"flare_damage": 2, "flare_size": 0.4},
 	},
+	{
+		# Nobody sells this one. It is hidden in the Heart Tree.
+		"id": "wax_heart", "seller": "nobody", "name": "Wax Heart", "price": 0,
+		"about": "One more flame.",
+		"always_on": true,
+		"adds": {"max_health": 1},
+	},
 ]

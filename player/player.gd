@@ -67,6 +67,7 @@ var jump_wish_left := 0.0   # remembers a jump pressed just before landing
 var already_hit: Array = []
 var last_safe_spot := Vector2.ZERO
 var was_on_floor := true
+var can_cut_jump := false    # letting go of jump only shortens a real jump
 
 @onready var art: Node2D = $Art
 @onready var hurtbox: Area2D = $Hurtbox
@@ -181,12 +182,25 @@ func _jump() -> void:
 		jump_wish_left = 0.12
 	if jump_wish_left > 0.0 and coyote_left > 0.0 and knocked_left <= 0.0:
 		velocity.y = -jump_speed
+		can_cut_jump = true
 		jump_wish_left = 0.0
 		coyote_left = 0.0
 		Sfx.play("jump")
 	# Letting go early makes a shorter jump.
-	if Input.is_action_just_released("jump") and velocity.y < -250.0:
+	if can_cut_jump and Input.is_action_just_released("jump") and velocity.y < -250.0:
 		velocity.y = -250.0
+
+
+## Springy mushrooms call this. It always goes to full height.
+func bounce(speed: float) -> void:
+	if frozen or dead:
+		return
+	velocity.y = -speed
+	can_cut_jump = false
+	coyote_left = 0.0
+	jump_wish_left = 0.0
+	dash_left = 0.0
+	dash_ready = true
 
 
 func _attack() -> void:

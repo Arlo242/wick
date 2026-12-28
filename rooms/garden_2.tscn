@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
+[ext_resource type="Script" path="res://world/block.gd" id="2"]
+[ext_resource type="Script" path="res://world/door.gd" id="4"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
+[ext_resource type="Script" path="res://world/bounce_cap.gd" id="30"]
+[ext_resource type="Script" path="res://world/heart_gift.gd" id="32"]
+[ext_resource type="PackedScene" path="res://enemies/thorn_flower.tscn" id="33"]
+[ext_resource type="Script" path="res://world/gate.gd" id="9"]
+[ext_resource type="Script" path="res://world/glow.gd" id="34"]
+
+[node name="garden_2" type="Node2D"]
+script = ExtResource("1")
+title = "The Heart Tree"
+room_size = Vector2(1900, 1300)
+theme = "garden"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.74, 0.76, 0.66, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("5")
+room_size = Vector2(1900, 1300)
+distance = 0.6
+color = Color(0.050, 0.105, 0.085, 1)
+pattern = 510
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("5")
+room_size = Vector2(1900, 1300)
+distance = 0.35
+color = Color(0.070, 0.145, 0.110, 1)
+pattern = 500
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("5")
+room_size = Vector2(1900, 1300)
+distance = 0.15
+color = Color(0.095, 0.190, 0.135, 1)
+pattern = 490
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(1900, 70)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 850)
+waxy_top = false
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(0, 1100)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(1900, 200)
+
+[node name="Branch1" type="StaticBody2D" parent="."]
+position = Vector2(560, 830)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(250, 34)
+
+[node name="Branch2" type="StaticBody2D" parent="."]
+position = Vector2(870, 520)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(300, 34)
+
+[node name="HeartBranch" type="StaticBody2D" parent="."]
+position = Vector2(1220, 230)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(470, 36)
+
+[node name="HollowWall" type="StaticBody2D" parent="."]
+position = Vector2(1640, 266)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(50, 654)
+waxy_top = false
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1840, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 850)
+waxy_top = false
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(1645, 920)
+script = ExtResource("9")
+waits_for = "heart"
+
+[node name="DoorToGarden" type="Area2D" parent="."]
+position = Vector2(-10, 920)
+script = ExtResource("4")
+goes_to = "res://rooms/garden_1.tscn"
+arrive_at = "FromHeartTree"
+
+[node name="DoorToCrossroads" type="Area2D" parent="."]
+position = Vector2(1870, 920)
+script = ExtResource("4")
+goes_to = "res://rooms/crossroads.tscn"
+arrive_at = "FromHeartTree"
+
+[node name="FromGarden" type="Marker2D" parent="."]
+position = Vector2(110, 1100)
+
+[node name="BounceCap1" type="Node2D" parent="."]
+position = Vector2(450, 1100)
+script = ExtResource("30")
+
+[node name="BounceCap2" type="Node2D" parent="."]
+position = Vector2(765, 830)
+script = ExtResource("30")
+
+[node name="BounceCap3" type="Node2D" parent="."]
+position = Vector2(1115, 520)
+script = ExtResource("30")
+
+[node name="ThornFlower1" parent="." instance=ExtResource("33")]
+position = Vector2(1000, 1100)
+
+[node name="ThornFlower2" parent="." instance=ExtResource("33")]
+position = Vector2(990, 520)
+
+[node name="HeartGift" type="Area2D" parent="."]
+position = Vector2(1480, 230)
+script = ExtResource("32")
+
+[node name="Glow" type="PointLight2D" parent="HeartGift"]
+position = Vector2(0, -52)
+color = Color(1, 0.6, 0.45, 1)
+script = ExtResource("34")
+radius = 300.0
+
+[node name="Candle1" parent="." instance=ExtResource("6")]
+position = Vector2(240, 1100)
+tall = 30.0
+
+[node name="Candle2" parent="." instance=ExtResource("6")]
+position = Vector2(1300, 1100)
+tall = 34.0
+
+[node name="Candle3" parent="." instance=ExtResource("6")]
+position = Vector2(610, 830)
+tall = 24.0
+
+[node name="Candle4" parent="." instance=ExtResource("6")]
+position = Vector2(1270, 230)
+tall = 28.0
+
+[node name="Candle5" parent="." instance=ExtResource("6")]
+position = Vector2(1770, 1100)
+tall = 32.0
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 1220.0
+offset_top = 960.0
+offset_right = 1660.0
+offset_bottom = 1020.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "The hollow trunk leads\nback to the crossroads."
+horizontal_alignment = 1

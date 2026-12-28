@@ -14,6 +14,7 @@ const THEMES := {
 	"spirit": [["fern", "fern", "flower", "grass", "mushroom"], ["vine", "vine", "roots"], Color(0.42, 0.4, 0.62), Color(0.78, 0.5, 1.0)],
 	"ember": [["coals", "stones", "crystal", "stub"], ["spike", "roots", "chain"], Color(0.5, 0.3, 0.26), Color(1.0, 0.52, 0.2)],
 	"crystal": [["geode", "geode", "crystal", "stones", "crystal"], ["shards", "shards", "shards", "spike"], Color(0.45, 0.4, 0.7), Color(0.6, 0.8, 1.0)],
+	"garden": [["flower", "flower", "fern", "grass", "grass", "mushroom"], ["vine", "vine", "vine", "roots"], Color(0.42, 0.66, 0.38), Color(1.0, 0.6, 0.72)],
 	"silk": [["web", "cocoon", "stones", "stub", "flower"], ["web", "silk", "silk", "spike"], Color(0.66, 0.6, 0.76), Color(0.9, 0.72, 1.0)],
 }
 

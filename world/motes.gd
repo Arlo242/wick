@@ -13,6 +13,7 @@ const KINDS := {
 	"spirit": [Color(0.8, 0.55, 1.0, 0.6), Vector2(6, -11), 2.1],
 	"ember": [Color(1.0, 0.6, 0.25, 0.7), Vector2(10, -38), 1.8],
 	"crystal": [Color(0.8, 0.85, 1.0, 0.6), Vector2(4, -6), 1.9],
+	"garden": [Color(1.0, 0.95, 0.55, 0.65), Vector2(9, -7), 2.0],
 	"silk": [Color(0.92, 0.85, 1.0, 0.4), Vector2(9, 7), 1.7],
 }
 const HOW_MANY := 42

@@ -7,7 +7,7 @@ extends StaticBody2D
 	set(value):
 		size = value
 		queue_redraw()
-## What it waits for: "lantern" or "boss".
+## What it waits for: "lantern", "boss" or "heart".
 @export var waits_for := "lantern"
 ## Turn on for a gate that only appears when a boss fight begins.
 @export var starts_open := false
