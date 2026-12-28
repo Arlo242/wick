@@ -17,7 +17,7 @@ extends Node2D
 @export var flame := Color(1.0, 0.6, 0.2)
 @export var tall := 44.0
 @export var wide := 30.0
-@export_enum("none", "hood", "apron", "bow") var wears := "none"
+@export_enum("none", "apron", "bow") var wears := "none"
 
 var time := 0.0
 var near := false
@@ -71,11 +71,7 @@ func _draw() -> void:
 		Vector2(-half - 2, -14), Vector2(-half, top + 5)]), wax)
 	draw_rect(Rect2(-half, top + 5, wide * 0.22, -top - 12), wax.darkened(0.2))
 	draw_circle(Vector2(half - 5, top + 7), 4.0, wax.lightened(0.15))
-	if wears == "hood":
-		draw_colored_polygon(PackedVector2Array([Vector2(-half - 5, top + 34), Vector2(-half - 4, top + 2),
-			Vector2(0, top - 8), Vector2(half + 4, top + 2), Vector2(half + 5, top + 34),
-			Vector2(half - 1, top + 34), Vector2(half - 2, top + 8), Vector2(-half + 2, top + 8), Vector2(-half + 1, top + 34)]), Color(0.36, 0.3, 0.5))
-	elif wears == "apron":
+	if wears == "apron":
 		draw_rect(Rect2(-half + 3, top + tall * 0.55, wide - 6, tall * 0.34), Color(0.36, 0.24, 0.2))
 		draw_line(Vector2(-half, top + tall * 0.55), Vector2(half, top + tall * 0.55), Color(0.26, 0.17, 0.15), 3.0)
 	elif wears == "bow":

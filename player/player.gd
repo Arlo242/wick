@@ -44,6 +44,7 @@ var health := 5
 var embers := 0             # earned by hitting enemies, spent on healing
 var beads := 0              # money, dropped by beaten enemies
 var gear := {}              # what Wick has bought from the smith
+var worn := {}              # the gear Wick has on right now
 var numbers_at_start := {}  # so a new game can undo the gear
 var heal_time := 0.0        # how long the heal button has been held
 var facing := 1.0
@@ -296,13 +297,45 @@ func add_beads(amount: int) -> void:
 	beads_changed.emit(beads)
 
 
-## Puts on something from gear.gd.
-func wear(item: Dictionary) -> void:
+## Wick now owns something from gear.gd. Weapons are used straight away.
+func get_gear(item: Dictionary) -> void:
 	gear[item.id] = true
-	for number in item.adds:
-		set(number, get(number) + item.adds[number])
+	if item.has("weapon"):
+		worn[item.id] = true
+	_use_gear()
+
+
+func slots_used() -> int:
+	var used := 0
+	for item in Gear.ITEMS:
+		if worn.has(item.id) and not item.has("weapon"):
+			used += 1
+	return used
+
+
+## Puts a piece on, or takes it off. Returns false if there is no room for it.
+func swap_gear(item: Dictionary) -> bool:
+	if worn.has(item.id):
+		worn.erase(item.id)
+	elif slots_used() < Gear.SLOTS:
+		worn[item.id] = true
+	else:
+		return false
+	_use_gear()
+	return true
+
+
+## Works out every number again from what Wick is wearing.
+func _use_gear() -> void:
+	for number in numbers_at_start:
+		set(number, numbers_at_start[number])
+	for item in Gear.ITEMS:
+		if worn.has(item.id):
+			for number in item.adds:
+				set(number, get(number) + item.adds[number])
+	health = mini(health, max_health)
+	health_changed.emit(health, max_health)
 	set_embers(embers)
-	refill()
 
 
 ## Forgets everything Wick has found, for starting again.
@@ -310,8 +343,8 @@ func new_game() -> void:
 	can_dash = false
 	can_cast = false
 	gear.clear()
-	for number in numbers_at_start:
-		set(number, numbers_at_start[number])
+	worn.clear()
+	_use_gear()
 	add_beads(-beads)
 	set_embers(0)
 	refill()

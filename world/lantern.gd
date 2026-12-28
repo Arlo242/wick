@@ -1,5 +1,6 @@
 extends Area2D
-## The goal. Strike it with the match to light it.
+## Strike it with the match to light it. Once it is lit, Wick can stand by it
+## and press up to change gear.
 
 @export_multiline var message := "A lantern is lit."
 ## Turn this on for the last lantern in the game.
@@ -7,6 +8,7 @@ extends Area2D
 
 var lit := false
 var time := 0.0
+var near := false
 
 
 func _ready() -> void:
@@ -25,6 +27,17 @@ func take_hit(_damage: int, _direction: Vector2) -> void:
 	create_tween().tween_property($Glow, "energy", 0.9, 1.2)
 	get_parent().brighten()
 	get_tree().call_group("main", "lantern_lit", message, is_the_end)
+
+
+func _physics_process(_delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null:
+		return
+	var gap: Vector2 = player.global_position - global_position
+	near = lit and absf(gap.x) < 80.0 and absf(gap.y) < 40.0 and not player.frozen
+	if near and player.is_on_floor() and Input.is_action_just_pressed("aim_up"):
+		Sfx.play("talk")
+		get_tree().call_group("hud", "start_equip")
 
 
 func _process(delta: float) -> void:
@@ -48,3 +61,7 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(-46, -124), Vector2(46, -124),
 		Vector2(18, -152), Vector2(-18, -152)]), iron)
 	draw_arc(Vector2(0, -162), 12.0, 0, TAU, 20, iron, 4.0)
+	if near:
+		var font := ThemeDB.fallback_font
+		draw_string_outline(font, Vector2(-120, -188), "Up / W to change gear", HORIZONTAL_ALIGNMENT_CENTER, 240, 18, 6, Color(0.1, 0.06, 0.1))
+		draw_string(font, Vector2(-120, -188), "Up / W to change gear", HORIZONTAL_ALIGNMENT_CENTER, 240, 18, Color(1, 0.95, 0.82))

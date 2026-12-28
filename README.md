@@ -18,7 +18,7 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Dash (after you find it in room 3) | V, K or right mouse button |
 | Flare spell (after you beat the Golem of Stone, uses 3 embers) | E, L or B |
 | Heal (stand still, uses 3 embers) | Hold F or C |
-| Talk to a villager | Up or W |
+| Talk to a villager, or change gear at a lit lantern | Up or W |
 | Pause | Esc |
 | Start again | Esc, then R |
 

@@ -1,26 +1,39 @@
 extends ColorRect
-## The box at the top of the screen for talking and shopping.
+## The box at the top of the screen for talking, shopping and changing gear.
 
 const Gear := preload("res://player/gear.gd")
 
+var mode := "talk"          # "talk", "shop" or "equip"
 var lines: PackedStringArray = []
 var line := 0
 var shop_after := false
-var shopping := false
+var items: Array = []       # what the menu is showing
 var choice := 0
 var remark := ""
 var player: Node2D
 
 
 func start(who: String, words: PackedStringArray, has_shop: bool) -> void:
-	player = get_tree().get_first_node_in_group("player")
-	player.frozen = true
-	$Name.text = who
+	_open(who)
+	mode = "talk"
 	lines = words
 	line = 0
 	shop_after = has_shop
-	shopping = false
-	show()
+	_refresh()
+
+
+## The menu for putting gear on and taking it off.
+func start_equip() -> void:
+	_open("Your gear")
+	var owned := Gear.ITEMS.filter(func(item: Dictionary) -> bool:
+		return player.gear.has(item.id) and not item.has("weapon"))
+	if owned.is_empty():
+		mode = "talk"
+		lines = ["You have nothing to put on yet. Cinder the Smith in Tallow Village sells gear."]
+		line = 0
+		shop_after = false
+	else:
+		_open_menu("equip", owned)
 	_refresh()
 
 
@@ -41,45 +54,58 @@ func use_input(event: InputEvent) -> bool:
 		return visible
 	if event.is_action_pressed("pause"):
 		close()
-	elif shopping and event.is_action_pressed("aim_up"):
+	elif mode != "talk" and event.is_action_pressed("aim_up"):
 		_move(-1)
-	elif shopping and event.is_action_pressed("aim_down"):
+	elif mode != "talk" and event.is_action_pressed("aim_down"):
 		_move(1)
 	elif event.is_action_pressed("jump") or event.is_action_pressed("attack") or event.is_action_pressed("ui_accept") \
-			or (not shopping and event.is_action_pressed("aim_up")):
-		_next()
+			or (mode == "talk" and event.is_action_pressed("aim_up")):
+		_choose()
 	return true
 
 
+func _open(who: String) -> void:
+	player = get_tree().get_first_node_in_group("player")
+	player.frozen = true
+	$Name.text = who
+	show()
+
+
+func _open_menu(new_mode: String, new_items: Array) -> void:
+	mode = new_mode
+	items = new_items
+	choice = 0
+	remark = ""
+
+
 func _move(step: int) -> void:
-	choice = posmod(choice + step, Gear.ITEMS.size() + 1)
+	choice = posmod(choice + step, items.size() + 1)
 	remark = ""
 	Sfx.play("talk")
 	_refresh()
 
 
-func _next() -> void:
-	if shopping:
-		_buy()
+func _choose() -> void:
+	if mode == "talk":
+		line += 1
+		if line < lines.size():
+			Sfx.play("talk")
+		elif shop_after:
+			_open_menu("shop", Gear.ITEMS)
+		else:
+			close()
+			return
+	elif choice >= items.size():
+		close()
 		return
-	line += 1
-	if line < lines.size():
-		Sfx.play("talk")
-		_refresh()
-	elif shop_after:
-		shopping = true
-		choice = 0
-		remark = ""
-		_refresh()
+	elif mode == "shop":
+		_buy(items[choice])
 	else:
-		close()
+		_swap(items[choice])
+	_refresh()
 
 
-func _buy() -> void:
-	if choice >= Gear.ITEMS.size():
-		close()
-		return
-	var item: Dictionary = Gear.ITEMS[choice]
+func _buy(item: Dictionary) -> void:
 	if player.gear.has(item.id):
 		remark = "You already have that."
 	elif player.beads < item.price:
@@ -87,25 +113,38 @@ func _buy() -> void:
 		Sfx.play("fizzle")
 	else:
 		player.add_beads(-item.price)
-		player.wear(item)
-		remark = "Sold! It suits you."
+		player.get_gear(item)
+		remark = "Sold! It's in your hand already." if item.has("weapon") else "Sold! Put it on at a lit lantern."
 		Sfx.play("heal")
-	_refresh()
+
+
+func _swap(item: Dictionary) -> void:
+	if player.swap_gear(item):
+		remark = "You put it on." if player.worn.has(item.id) else "You took it off."
+		Sfx.play("heal")
+	else:
+		remark = "You can only wear %d at once. Take something off first." % Gear.SLOTS
+		Sfx.play("fizzle")
 
 
 func _refresh() -> void:
-	if not shopping:
+	if mode == "talk":
 		$Words.text = lines[line]
 		$Help.text = "Space or X: next      Esc: leave"
 		return
 	var text := ""
-	for i in Gear.ITEMS.size() + 1:
-		text += ">  " if i == choice else "    "
-		if i == Gear.ITEMS.size():
-			text += "Leave"
-		else:
-			var item: Dictionary = Gear.ITEMS[i]
-			text += "%s   (%s)\n" % [item.name, "yours" if player.gear.has(item.id) else "%d beads" % item.price]
+	for i in items.size():
+		text += (">  " if i == choice else "    ") + items[i].name + "   " + _note(items[i]) + "\n"
+	text += (">  " if choice == items.size() else "    ") + "Leave"
 	$Words.text = text
-	var about: String = "" if choice >= Gear.ITEMS.size() else Gear.ITEMS[choice].about
-	$Help.text = (remark if remark != "" else about) + "\nUp / Down: choose      Space or X: buy      Esc: leave"
+	if mode == "equip":
+		$Name.text = "Your gear   (wearing %d of %d)" % [player.slots_used(), Gear.SLOTS]
+	var about: String = "" if choice >= items.size() else items[choice].about
+	var verb := "buy" if mode == "shop" else "put on or take off"
+	$Help.text = (remark if remark != "" else about) + "\nUp / Down: choose      Space or X: %s      Esc: leave" % verb
+
+
+func _note(item: Dictionary) -> String:
+	if mode == "equip":
+		return "(wearing)" if player.worn.has(item.id) else ""
+	return "(yours)" if player.gear.has(item.id) else "(%d beads)" % item.price

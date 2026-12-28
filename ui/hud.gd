@@ -46,7 +46,14 @@ func show_beads(beads: int) -> void:
 
 ## Villagers call this.
 func start_talk(who: String, words: PackedStringArray, has_shop: bool) -> void:
+	_hide_message()
 	$Talk.start(who, words, has_shop)
+
+
+## Lit lanterns call this.
+func start_equip() -> void:
+	_hide_message()
+	$Talk.start_equip()
 
 
 func show_title(text: String) -> void:
@@ -80,6 +87,12 @@ func show_boss(boss_name: String, how_much: float) -> void:
 	$Boss.visible = how_much > 0.0
 	$Boss/Name.text = boss_name
 	$Boss/Left.size.x = $Boss/Back.size.x * how_much
+
+
+## So a fading message doesn't show behind the talk box.
+func _hide_message() -> void:
+	if not game_finished:
+		ending.hide()
 
 
 func clear_room_messages() -> void:

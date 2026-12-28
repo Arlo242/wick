@@ -57,7 +57,7 @@ func _draw() -> void:
 	draw_circle(Vector2(8, top + 8), 4.0, WAX)
 	draw_circle(Vector2(12, top + 11), 3.0, WAX)
 
-	if player.gear.has("thick_wax"):
+	if player.worn.has("thick_wax"):
 		# A thick collar of extra wax
 		draw_line(Vector2(-13, top + 27), Vector2(13, top + 27), Color(0.86, 0.46, 0.36), 8.0)
 		for x in [-11.0, -3.0, 6.0]:
@@ -136,13 +136,13 @@ func _draw_match(top: float) -> void:
 			inner.append(center + Vector2.from_angle(a) * lerpf(92.0, 58.0, k))
 		inner.reverse()
 		var fade := 1.0 - t * 0.6
-		var slash := Color(0.35, 0.68, 1.0) if player.gear.has("blue_match") else Color(1.0, 0.62, 0.2)
+		var slash := Color(0.35, 0.68, 1.0) if player.worn.has("blue_match") else Color(1.0, 0.62, 0.2)
 		draw_colored_polygon(outer + inner, Color(slash, fade * 0.85))
 		draw_polyline(outer, Color(1.0, 0.95, 0.75, fade), 3.0)
 		hand = center + Vector2.from_angle(angle) * 26.0
 	var tip := hand + Vector2.from_angle(angle) * 40.0
 	draw_line(hand - Vector2.from_angle(angle) * 7.0, tip, Color(0.62, 0.42, 0.24), 4.0)
-	if player.gear.has("blue_match"):
+	if player.worn.has("blue_match"):
 		draw_circle(tip, 9.0 + sin(time * 15.0) * 1.5, Color(0.25, 0.6, 1.0, 0.45))
 		draw_circle(tip, 5.5, Color(0.6, 0.88, 1.0))
 	else:

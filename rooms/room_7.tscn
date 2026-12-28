@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://world/brazier.tscn" id="16"]
 [ext_resource type="Script" path="res://world/villager.gd" id="18"]
 [ext_resource type="Script" path="res://world/house.gd" id="19"]
+[ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
 
 [node name="room_7" type="Node2D"]
 script = ExtResource("1")
@@ -168,7 +169,7 @@ wax = Color(0.82, 0.78, 0.86, 1)
 flame = Color(1, 0.66, 0.3, 1)
 tall = 58.0
 wide = 28.0
-wears = "hood"
+wears = "none"
 heals = true
 
 [node name="Cinder" type="Node2D" parent="."]
@@ -176,7 +177,7 @@ z_index = 2
 position = Vector2(1440, 700)
 script = ExtResource("18")
 villager_name = "Cinder the Smith"
-lines = PackedStringArray("You beat the golem with THAT little match? Ha! Let me make you something better.", "I trade for wax beads. You get them by beating enemies, and the golem was full of them.")
+lines = PackedStringArray("You beat the golem with THAT little match? Ha! Let me make you something better.", "I trade for wax beads. You get them by beating enemies, and the golem was full of them.", "Put on what you buy at a lit lantern. There's one just past my shop, but someone has to light it.")
 later_lines = PackedStringArray("Back for more? Take a look.")
 wax = Color(0.78, 0.36, 0.3, 1)
 flame = Color(0.5, 0.75, 1, 1)
@@ -202,3 +203,8 @@ wears = "bow"
 position = Vector2(2400, 700)
 speed = 30.0
 friendly = true
+
+[node name="Lantern" parent="." instance=ExtResource("8")]
+position = Vector2(1750, 700)
+message = "The village lantern is lit.
+Press Up or W beside a lit lantern to change your gear."
