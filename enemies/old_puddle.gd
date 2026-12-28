@@ -234,7 +234,7 @@ func _show_health() -> void:
 
 func _fall_apart() -> void:
 	dead = true
-	get_tree().call_group("player", "add_beads", beads)
+	get_tree().call_group("main", "enemy_beaten", self)
 	collision_layer = 0
 	Sfx.play("splat")
 	get_tree().call_group("hud", "show_boss", "Golem of Stone", 0.0)

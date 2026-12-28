@@ -4,12 +4,12 @@ extends RefCounted
 
 const ITEMS := [
 	{
-		"id": "blue_match", "name": "Blue-Hot Match", "price": 60,
+		"id": "blue_match", "name": "Blue-Hot Match", "price": 90,
 		"about": "Every swing hurts twice as much.",
 		"adds": {"attack_damage": 1},
 	},
 	{
-		"id": "thick_wax", "name": "Thick Wax Coat", "price": 50,
+		"id": "thick_wax", "name": "Thick Wax Coat", "price": 70,
 		"about": "Two more flames of health.",
 		"adds": {"max_health": 2},
 	},

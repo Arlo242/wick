@@ -54,7 +54,7 @@ func take_hit(damage: int, direction: Vector2) -> void:
 	$Splash.restart()
 	if health <= 0:
 		dead = true
-		get_tree().call_group("player", "add_beads", beads)
+		get_tree().call_group("main", "enemy_beaten", self)
 		collision_layer = 0
 		Sfx.play("splat")
 		var tween := create_tween()

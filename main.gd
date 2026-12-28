@@ -56,6 +56,16 @@ func is_finished(what: String) -> bool:
 	return progress.has(room_path + ":" + what)
 
 
+## Enemies call this when they are beaten. The first time pays in full. If the
+## same enemy comes back, it only drops half as many beads.
+func enemy_beaten(enemy: Node) -> void:
+	var beads: int = enemy.beads
+	if is_finished("beat " + enemy.name):
+		beads = maxi(int(beads / 2.0), 1)
+	finish("beat " + enemy.name)
+	player.add_beads(beads)
+
+
 ## Doors call this. "entry" is the name of a Marker2D inside the new room.
 func change_room(path: String, entry: String) -> void:
 	if busy:
