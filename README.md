@@ -45,15 +45,15 @@ Open the project in Godot, then:
 - **How Wick moves:** open `player/player.tscn`, click **Player**, and change the numbers in the Inspector on the right. The healing numbers are there too.
 - **The levels:** open any scene in the `rooms/` folder. Drag platforms around, press Ctrl+D to copy one, and change its `size` in the Inspector.
 - **Villagers:** open `rooms/room_7.tscn` (or `room_9.tscn` for the fox), click a villager, and change their name, words and colors in the Inspector.
-- **Enemies:** drag `drip`, `moth`, `water_bear` or `jelly` from the `enemies/` folder into a room.
+- **Enemies:** drag `drip`, `moth`, `water_bear`, `crystal_crab` or `jelly` from the `enemies/` folder into a room.
 
 ## What is where
 
 - `main.gd` changes rooms and handles saving, dying and restarting
 - `player/` Wick, and `gear.gd` with everything the smith and the fox sell
-- `enemies/` Drips, moths, water bears, bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`)
-- `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, the lantern
+- `enemies/` Drips, moths, water bears, crystal crabs, bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`)
+- `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, singing crystals and their bridges, the lantern
 - `world/decor.gd` and `world/motes.gd` plants, crystals and dust; pick a room's **Theme** in the Inspector
-- `rooms/` the twelve levels, and one hidden room
+- `rooms/` the fourteen levels, and one hidden room. `crystal_1` and `crystal_2` come between rooms 3 and 4
 - `ui/` health flames and messages
 - `sfx.gd` sound effects

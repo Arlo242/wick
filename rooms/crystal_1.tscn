@@ -1,0 +1,210 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
+[ext_resource type="Script" path="res://world/block.gd" id="2"]
+[ext_resource type="Script" path="res://world/water.gd" id="3"]
+[ext_resource type="Script" path="res://world/door.gd" id="4"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://enemies/moth.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://enemies/crystal_crab.tscn" id="24"]
+[ext_resource type="Script" path="res://world/singing_crystal.gd" id="25"]
+[ext_resource type="Script" path="res://world/crystal_bridge.gd" id="26"]
+
+[node name="crystal_1" type="Node2D"]
+script = ExtResource("1")
+title = "The Crystal Hollow"
+room_size = Vector2(3200, 1000)
+theme = "crystal"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.66, 0.64, 0.86, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("5")
+room_size = Vector2(3200, 1000)
+distance = 0.6
+color = Color(0.085, 0.080, 0.170, 1)
+pattern = 330
+crystals = true
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("5")
+room_size = Vector2(3200, 1000)
+distance = 0.35
+color = Color(0.115, 0.100, 0.230, 1)
+pattern = 320
+crystals = true
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("5")
+room_size = Vector2(3200, 1000)
+distance = 0.15
+color = Color(0.150, 0.125, 0.290, 1)
+pattern = 310
+crystals = true
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(700, 880)
+script = ExtResource("3")
+size = Vector2(480, 120)
+
+[node name="Water2" type="Area2D" parent="."]
+position = Vector2(1900, 880)
+script = ExtResource("3")
+size = Vector2(660, 120)
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(3200, 70)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 550)
+waxy_top = false
+
+[node name="FloorA" type="StaticBody2D" parent="."]
+position = Vector2(0, 800)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(700, 200)
+
+[node name="FloorB" type="StaticBody2D" parent="."]
+position = Vector2(1180, 800)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(720, 200)
+
+[node name="LedgeA" type="StaticBody2D" parent="."]
+position = Vector2(1440, 680)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(200, 30)
+
+[node name="FloorC" type="StaticBody2D" parent="."]
+position = Vector2(2560, 700)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(640, 300)
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(3140, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 450)
+waxy_top = false
+
+[node name="DoorToGallery" type="Area2D" parent="."]
+position = Vector2(-10, 620)
+script = ExtResource("4")
+goes_to = "res://rooms/room_3.tscn"
+arrive_at = "FromCrystals"
+
+[node name="DoorToCavern" type="Area2D" parent="."]
+position = Vector2(3170, 520)
+script = ExtResource("4")
+goes_to = "res://rooms/crystal_2.tscn"
+arrive_at = "FromHollow"
+
+[node name="FromGallery" type="Marker2D" parent="."]
+position = Vector2(110, 800)
+
+[node name="FromCavern" type="Marker2D" parent="."]
+position = Vector2(3070, 700)
+
+[node name="Bridge1" type="StaticBody2D" parent="."]
+position = Vector2(720, 800)
+script = ExtResource("26")
+size = Vector2(440, 24)
+tune = 0
+
+[node name="Bridge2" type="StaticBody2D" parent="."]
+position = Vector2(1940, 740)
+script = ExtResource("26")
+size = Vector2(200, 24)
+tune = 1
+
+[node name="Bridge3" type="StaticBody2D" parent="."]
+position = Vector2(2270, 680)
+script = ExtResource("26")
+size = Vector2(210, 24)
+tune = 1
+
+[node name="Crystal1" type="StaticBody2D" parent="."]
+position = Vector2(600, 800)
+script = ExtResource("25")
+tunes = Array[int]([0])
+
+[node name="Crystal2" type="StaticBody2D" parent="."]
+position = Vector2(1260, 800)
+script = ExtResource("25")
+tunes = Array[int]([0])
+
+[node name="Crystal3" type="StaticBody2D" parent="."]
+position = Vector2(1830, 800)
+script = ExtResource("25")
+tunes = Array[int]([1])
+
+[node name="Crystal4" type="StaticBody2D" parent="."]
+position = Vector2(2620, 700)
+script = ExtResource("25")
+tunes = Array[int]([1])
+
+[node name="Candle1" parent="." instance=ExtResource("6")]
+position = Vector2(260, 800)
+tall = 30.0
+
+[node name="Candle2" parent="." instance=ExtResource("6")]
+position = Vector2(1360, 800)
+tall = 34.0
+
+[node name="Candle3" parent="." instance=ExtResource("6")]
+position = Vector2(1700, 800)
+tall = 24.0
+
+[node name="Candle4" parent="." instance=ExtResource("6")]
+position = Vector2(2720, 700)
+tall = 28.0
+
+[node name="Candle5" parent="." instance=ExtResource("6")]
+position = Vector2(3090, 700)
+tall = 34.0
+
+[node name="CrystalCrab1" parent="." instance=ExtResource("24")]
+position = Vector2(1560, 800)
+
+[node name="Moth1" parent="." instance=ExtResource("10")]
+position = Vector2(2200, 470)
+
+[node name="Lantern" parent="." instance=ExtResource("8")]
+position = Vector2(2900, 700)
+message = "The crystals hum along with your flame."
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 340.0
+offset_top = 600.0
+offset_right = 780.0
+offset_bottom = 660.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "Hit the crystal.\nIt sings a bridge awake!"
+horizontal_alignment = 1
+
+[node name="Hint2" type="Label" parent="."]
+offset_left = 1320.0
+offset_top = 560.0
+offset_right = 1760.0
+offset_bottom = 620.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "The claw blocks your match.\nHit the crab from behind or above."
+horizontal_alignment = 1

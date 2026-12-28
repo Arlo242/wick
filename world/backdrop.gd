@@ -5,6 +5,8 @@ extends Node2D
 @export_range(0.0, 1.0) var distance := 0.5   # 0 = close, 1 = very far
 @export var color := Color(0.1, 0.11, 0.2)
 @export var pattern := 1
+## Giant crystals instead of wax columns.
+@export var crystals := false
 
 
 func _process(_delta: float) -> void:
@@ -32,10 +34,27 @@ func _draw_shape(on: Node2D, x: float, wide: float, middle: float, is_column: bo
 	dice.seed = shape_seed
 	var lit := color.lightened(0.09)
 	var dark := color.darkened(0.3)
-	if is_column:
+	if crystals:
+		_giant_crystals(on, x, wide, middle, is_column, lit, dark, dice)
+	elif is_column:
 		_column(on, x, wide, lit, dark, dice)
 	else:
 		_spike_and_mound(on, x, wide, middle, lit, dark, dice)
+
+
+## A bunch of huge crystals, growing up from the ground or down from above.
+func _giant_crystals(on: Node2D, x: float, wide: float, middle: float, hanging: bool, lit: Color, dark: Color, dice: RandomNumberGenerator) -> void:
+	var foot_y := -60.0 if hanging else room_size.y + 60.0
+	var way := 1.0 if hanging else -1.0
+	for i in 5:
+		var lean := (i - 2) * 0.2 + dice.randf_range(-0.07, 0.07)
+		var foot := Vector2(x + (i - 2) * wide * 0.35, foot_y)
+		var up := Vector2(sin(lean), cos(lean) * way) * middle * dice.randf_range(0.55, 1.25)
+		var side := up.orthogonal().normalized() * wide * dice.randf_range(0.14, 0.3)
+		on.draw_colored_polygon(PackedVector2Array([foot - side, foot - side + up * 0.8, foot + up, foot + side + up * 0.72, foot + side]), color)
+		on.draw_colored_polygon(PackedVector2Array([foot, foot + side * 0.2 + up * 0.7, foot + up, foot + side + up * 0.72, foot + side]), dark)
+		on.draw_polyline(PackedVector2Array([foot - side + up * 0.8, foot + side * 0.2 + up * 0.7, foot + side + up * 0.72]), lit, 3.0)
+		on.draw_polyline(PackedVector2Array([foot - side, foot - side + up * 0.8, foot + up]), lit, 4.0)
 
 
 ## A column of melted wax, thick at both ends, with runs of wax down it.

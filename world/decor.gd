@@ -13,6 +13,7 @@ const THEMES := {
 	"frost": [["crystal", "crystal", "snow", "snow", "stones"], ["icicle", "icicle", "icicle", "spike"], Color(0.74, 0.86, 0.97), Color(0.55, 0.88, 1.0)],
 	"spirit": [["fern", "fern", "flower", "grass", "mushroom"], ["vine", "vine", "roots"], Color(0.42, 0.4, 0.62), Color(0.78, 0.5, 1.0)],
 	"ember": [["coals", "stones", "crystal", "stub"], ["spike", "roots", "chain"], Color(0.5, 0.3, 0.26), Color(1.0, 0.52, 0.2)],
+	"crystal": [["geode", "geode", "crystal", "stones", "crystal"], ["shards", "shards", "shards", "spike"], Color(0.45, 0.4, 0.7), Color(0.6, 0.8, 1.0)],
 	"silk": [["web", "cocoon", "stones", "stub", "flower"], ["web", "silk", "silk", "spike"], Color(0.66, 0.6, 0.76), Color(0.9, 0.72, 1.0)],
 }
 
@@ -168,6 +169,30 @@ func _crystal(on: CanvasItem, glowing: bool, _main: Color, accent: Color) -> voi
 			continue
 		on.draw_colored_polygon(PackedVector2Array([foot - side, foot - side + up * 0.75, foot + up, foot + side + up * 0.7, foot + side]), accent.darkened(0.25))
 		on.draw_colored_polygon(PackedVector2Array([foot, foot + up, foot + side + up * 0.7, foot + side]), accent.darkened(0.5))
+
+
+## A cluster of big crystals in mixed colors.
+func _geode(on: CanvasItem, glowing: bool, _main: Color, _accent: Color) -> void:
+	_grow_crystals(on, glowing, -1.0, 5, 26.0, 62.0)
+
+
+## The same crystals, growing down from the ceiling.
+func _shards(on: CanvasItem, glowing: bool, _main: Color, _accent: Color) -> void:
+	_grow_crystals(on, glowing, 1.0, 4, 24.0, 84.0)
+
+
+func _grow_crystals(on: CanvasItem, glowing: bool, down: float, count: int, short: float, tall: float) -> void:
+	var color := Color.from_hsv(dice.randf_range(0.5, 0.92), 0.55, 0.9)
+	for i in count:
+		var lean := (i - (count - 1) / 2.0) * 0.3 + dice.randf_range(-0.1, 0.1)
+		var up := Vector2(sin(lean), cos(lean) * down) * dice.randf_range(short, tall)
+		var side := Vector2(dice.randf_range(4, 8), 0)
+		var foot := Vector2((i - (count - 1) / 2.0) * 9.0, -down * 3.0)
+		if glowing:
+			on.draw_line(foot + up * 0.2 - side * 0.4, foot + up * 0.8 - side * 0.3, Color(color.lightened(0.6), 0.7), 1.5)
+			continue
+		on.draw_colored_polygon(PackedVector2Array([foot - side, foot - side + up * 0.75, foot + up, foot]), color.darkened(0.15))
+		on.draw_colored_polygon(PackedVector2Array([foot, foot + up, foot + side + up * 0.7, foot + side]), color.darkened(0.45))
 
 
 func _stub(on: CanvasItem, glowing: bool, _main: Color, _accent: Color) -> void:
