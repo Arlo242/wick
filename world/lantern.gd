@@ -1,6 +1,6 @@
 extends Area2D
 ## Strike it with the match to light it. Once it is lit, Wick can stand by it
-## and press up to change gear.
+## and press E to change gear.
 
 @export_multiline var message := "A lantern is lit."
 ## Turn this on for the last lantern in the game.
@@ -34,8 +34,8 @@ func _physics_process(_delta: float) -> void:
 	if player == null:
 		return
 	var gap: Vector2 = player.global_position - global_position
-	near = lit and absf(gap.x) < 80.0 and absf(gap.y) < 40.0 and not player.frozen
-	if near and player.is_on_floor() and Input.is_action_just_pressed("aim_up"):
+	near = lit and absf(gap.x) < 100.0 and absf(gap.y) < 160.0 and not player.frozen
+	if near and player.wants_to_talk():
 		Sfx.play("talk")
 		get_tree().call_group("hud", "start_equip")
 
@@ -63,5 +63,5 @@ func _draw() -> void:
 	draw_arc(Vector2(0, -162), 12.0, 0, TAU, 20, iron, 4.0)
 	if near:
 		var font := ThemeDB.fallback_font
-		draw_string_outline(font, Vector2(-120, -188), "Up / W to change gear", HORIZONTAL_ALIGNMENT_CENTER, 240, 18, 6, Color(0.1, 0.06, 0.1))
-		draw_string(font, Vector2(-120, -188), "Up / W to change gear", HORIZONTAL_ALIGNMENT_CENTER, 240, 18, Color(1, 0.95, 0.82))
+		draw_string_outline(font, Vector2(-120, -188), "Press E to change gear", HORIZONTAL_ALIGNMENT_CENTER, 240, 18, 6, Color(0.1, 0.06, 0.1))
+		draw_string(font, Vector2(-120, -188), "Press E to change gear", HORIZONTAL_ALIGNMENT_CENTER, 240, 18, Color(1, 0.95, 0.82))

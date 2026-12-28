@@ -59,7 +59,7 @@ func use_input(event: InputEvent) -> bool:
 	elif mode != "talk" and event.is_action_pressed("aim_down"):
 		_move(1)
 	elif event.is_action_pressed("jump") or event.is_action_pressed("attack") or event.is_action_pressed("ui_accept") \
-			or (mode == "talk" and event.is_action_pressed("aim_up")):
+			or event.is_action_pressed("talk"):
 		_choose()
 	return true
 
@@ -130,7 +130,7 @@ func _swap(item: Dictionary) -> void:
 func _refresh() -> void:
 	if mode == "talk":
 		$Words.text = lines[line]
-		$Help.text = "Space or X: next      Esc: leave"
+		$Help.text = "E or Space: next      Esc: leave"
 		return
 	var text := ""
 	for i in items.size():
@@ -141,7 +141,7 @@ func _refresh() -> void:
 		$Name.text = "Your gear   (wearing %d of %d)" % [player.slots_used(), Gear.SLOTS]
 	var about: String = "" if choice >= items.size() else items[choice].about
 	var verb := "buy" if mode == "shop" else "put on or take off"
-	$Help.text = (remark if remark != "" else about) + "\nUp / Down: choose      Space or X: %s      Esc: leave" % verb
+	$Help.text = (remark if remark != "" else about) + "\nUp / Down: choose      E or Space: %s      Esc: leave" % verb
 
 
 func _note(item: Dictionary) -> String:

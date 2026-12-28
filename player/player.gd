@@ -62,6 +62,7 @@ var flare_cooldown := 0.0
 var safe_left := 0.0        # can't be hurt while this is above 0
 var knocked_left := 0.0     # no steering while this is above 0
 var coyote_left := 0.0      # you can still jump just after leaving a ledge
+var talk_wish_left := 0.0   # remembers a talk button pressed just before landing
 var jump_wish_left := 0.0   # remembers a jump pressed just before landing
 var already_hit: Array = []
 var last_safe_spot := Vector2.ZERO
@@ -89,6 +90,7 @@ func _physics_process(delta: float) -> void:
 	knocked_left = maxf(knocked_left - delta, 0.0)
 	coyote_left = maxf(coyote_left - delta, 0.0)
 	jump_wish_left = maxf(jump_wish_left - delta, 0.0)
+	talk_wish_left = maxf(talk_wish_left - delta, 0.0)
 	if frozen or dead:
 		velocity = Vector2.ZERO
 		heal_time = 0.0
@@ -117,6 +119,16 @@ func _physics_process(delta: float) -> void:
 		_remember_safe_spot()
 	was_on_floor = is_on_floor()
 	_check_enemies()
+
+
+## Villagers and lanterns ask this when Wick is close to them.
+func wants_to_talk() -> bool:
+	if Input.is_action_just_pressed("talk"):
+		talk_wish_left = 0.25
+	if talk_wish_left <= 0.0 or not is_on_floor():
+		return false
+	talk_wish_left = 0.0
+	return true
 
 
 func _run(delta: float) -> void:

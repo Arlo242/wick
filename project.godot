@@ -33,6 +33,10 @@ move_right={
 "deadzone": 0.35,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":4194321), Object(InputEventKey,"device":-1,"physical_keycode":68), Object(InputEventJoypadButton,"device":-1,"button_index":14,"pressed":true), Object(InputEventJoypadMotion,"device":-1,"axis":0,"axis_value":1.0)]
 }
+talk={
+"deadzone": 0.35,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":69), Object(InputEventKey,"device":-1,"physical_keycode":4194320), Object(InputEventKey,"device":-1,"physical_keycode":87), Object(InputEventKey,"device":-1,"physical_keycode":4194309), Object(InputEventKey,"device":-1,"physical_keycode":4194310), Object(InputEventJoypadButton,"device":-1,"button_index":3,"pressed":true), Object(InputEventJoypadButton,"device":-1,"button_index":11,"pressed":true), Object(InputEventJoypadMotion,"device":-1,"axis":1,"axis_value":-1.0)]
+}
 aim_up={
 "deadzone": 0.35,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":4194320), Object(InputEventKey,"device":-1,"physical_keycode":87), Object(InputEventJoypadButton,"device":-1,"button_index":11,"pressed":true), Object(InputEventJoypadMotion,"device":-1,"axis":1,"axis_value":-1.0)]

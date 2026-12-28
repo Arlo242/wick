@@ -16,9 +16,9 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Swing the match | X, J or left mouse button |
 | Swing up or down | Hold up or down while swinging (down works in the air) |
 | Dash (after you find it in room 3) | V, K or right mouse button |
-| Flare spell (after you beat the Golem of Stone, uses 3 embers) | E, L or B |
+| Flare spell (after you beat the Golem of Stone, uses 3 embers) | E, L or B (E talks instead when you stand by someone) |
 | Heal (stand still, uses 3 embers) | Hold F or C |
-| Talk to a villager, or change gear at a lit lantern | Up or W |
+| Talk to someone, or change gear at a lit lantern | E, Enter, Up or W |
 | Pause | Esc |
 | Start again | Esc, then R |
 
