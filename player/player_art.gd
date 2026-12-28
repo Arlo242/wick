@@ -1,0 +1,115 @@
+extends Node2D
+## Draws Wick with simple shapes. To use your own picture later, add a
+## Sprite2D to the Player scene and delete this node's script.
+
+const WAX := Color(0.96, 0.89, 0.74)
+const WAX_SHADE := Color(0.78, 0.66, 0.52)
+const INK := Color(0.13, 0.09, 0.12)
+
+var time := 0.0
+var lean := 0.0
+var steps := 0.0
+
+@onready var player: CharacterBody2D = get_parent()
+
+
+func _process(delta: float) -> void:
+	time += delta
+	steps += absf(player.velocity.x) * delta * 0.05
+	lean = lerpf(lean, player.velocity.x / 330.0, 1.0 - exp(-10.0 * delta))
+	scale = Vector2(player.facing, 1.0)
+	# Blink while Wick can't be hurt.
+	visible = player.safe_left <= 0.0 or player.frozen or fmod(time, 0.16) < 0.1
+	$"../Glow".energy = 0.0 if player.dead else 1.15 + sin(time * 9.0) * 0.05
+	queue_redraw()
+
+
+func _draw() -> void:
+	var on_floor: bool = player.was_on_floor
+	var moving := on_floor and absf(player.velocity.x) > 40.0
+	var bob := absf(sin(steps)) * 3.0 if moving else sin(time * 2.5) * 1.0
+	var stretch := clampf(-player.velocity.y / 900.0, -0.5, 1.0) * 5.0 if not on_floor else 0.0
+	var top := -46.0 - bob - stretch
+
+	# Feet
+	for side in [-1.0, 1.0]:
+		var swing := sin(steps + side * PI / 2.0) * 7.0 if moving else 0.0
+		var lift := maxf(cos(steps + side * PI / 2.0), 0.0) * 4.0 if moving else 0.0
+		draw_circle(Vector2(side * 7.0 + swing, -4.0 - lift), 5.0, INK)
+
+	# Body, with melted wax at the base and down one side
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-12, top + 4), Vector2(-9, top), Vector2(9, top), Vector2(12, top + 4),
+		Vector2(14, -16), Vector2(17, -7), Vector2(-17, -7), Vector2(-14, -16)]), WAX)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-12, top + 4), Vector2(-9, top), Vector2(-4, top), Vector2(-7, top + 16),
+		Vector2(-8, -7), Vector2(-17, -7), Vector2(-14, -16)]), WAX_SHADE)
+	draw_circle(Vector2(8, top + 8), 4.0, WAX)
+	draw_circle(Vector2(12, top + 11), 3.0, WAX)
+
+	# Eyes
+	var blink := fmod(time, 3.4) > 3.28
+	for x in [1.5, 9.0]:
+		if blink:
+			draw_line(Vector2(x - 2, top + 18), Vector2(x + 2, top + 18), INK, 2.0)
+		else:
+			draw_circle(Vector2(x, top + 16), 2.6, INK)
+			draw_circle(Vector2(x, top + 20), 2.6, INK)
+
+	# Flame. Wick's flame trails behind when running.
+	draw_line(Vector2(0, top), Vector2(0, top - 6), INK, 2.0)
+	if not player.dead:
+		var back := -absf(lean) * 13.0 + sin(time * 11.0) * 1.5
+		var tall := 25.0 + sin(time * 17.0) * 2.0
+		_flame(top - 3, 9.5, tall, back, Color(1.0, 0.45, 0.12))
+		_flame(top - 3, 6.5, tall * 0.68, back * 0.6, Color(1.0, 0.76, 0.25))
+		_flame(top - 3, 3.5, tall * 0.4, back * 0.3, Color(1.0, 0.97, 0.8))
+
+	_draw_match(top)
+
+
+func _flame(y: float, wide: float, tall: float, back: float, color: Color) -> void:
+	var points := PackedVector2Array()
+	for i in 17:
+		var a := PI * i / 16.0
+		var up := sin(a)
+		points.append(Vector2(cos(a) * wide, y + up * wide * 0.7))
+	for i in range(1, 8):
+		var t := i / 8.0
+		points.append(Vector2(-wide * (1.0 - t * t) + back * t, y - tall * t))
+	points.append(Vector2(back, y - tall))
+	for i in range(7, 0, -1):
+		var t := i / 8.0
+		points.append(Vector2(wide * (1.0 - t * t) + back * t, y - tall * t))
+	draw_colored_polygon(points, color)
+
+
+## The matchstick weapon and the fiery slash behind it.
+func _draw_match(top: float) -> void:
+	var hand := Vector2(13, top + 28)
+	var angle := -0.95
+	if player.attack_left > 0.0:
+		var t: float = 1.0 - player.attack_left / player.attack_seconds
+		var aim := 0.0
+		if player.attack_direction == Vector2.UP:
+			aim = -PI / 2.0
+		elif player.attack_direction == Vector2.DOWN:
+			aim = PI / 2.0
+		angle = aim + lerpf(-1.3, 1.3, t)
+		var center := Vector2(0, -28)
+		var outer := PackedVector2Array()
+		var inner := PackedVector2Array()
+		for i in 15:
+			var k := i / 14.0
+			var a := lerpf(aim - 1.35, angle + 0.1, k)
+			outer.append(center + Vector2.from_angle(a) * 94.0)
+			inner.append(center + Vector2.from_angle(a) * lerpf(92.0, 58.0, k))
+		inner.reverse()
+		var fade := 1.0 - t * 0.6
+		draw_colored_polygon(outer + inner, Color(1.0, 0.62, 0.2, fade * 0.85))
+		draw_polyline(outer, Color(1.0, 0.95, 0.75, fade), 3.0)
+		hand = center + Vector2.from_angle(angle) * 26.0
+	var tip := hand + Vector2.from_angle(angle) * 40.0
+	draw_line(hand - Vector2.from_angle(angle) * 7.0, tip, Color(0.62, 0.42, 0.24), 4.0)
+	draw_circle(tip, 5.0, Color(0.83, 0.2, 0.16))
+	draw_circle(hand, 4.0, WAX)

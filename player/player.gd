@@ -1,0 +1,191 @@
+extends CharacterBody2D
+## Wick, the hero. Click the Player node in player.tscn to change these
+## numbers in the Inspector on the right, no coding needed.
+
+signal health_changed(health: int, max_health: int)
+signal died
+
+@export_group("Moving")
+@export var run_speed := 330.0
+@export var jump_speed := 820.0
+@export var gravity := 2200.0
+@export var max_fall_speed := 900.0
+
+@export_group("Fighting")
+@export var max_health := 5
+@export var attack_damage := 1
+@export var attack_seconds := 0.14
+@export var attack_wait := 0.32
+@export var bounce_speed := 680.0
+@export var safe_seconds_after_hurt := 1.2
+
+var health := 5
+var facing := 1.0
+var frozen := false
+var dead := false
+
+var attack_direction := Vector2.RIGHT
+var attack_left := 0.0      # seconds left in this swing
+var attack_cooldown := 0.0
+var safe_left := 0.0        # can't be hurt while this is above 0
+var knocked_left := 0.0     # no steering while this is above 0
+var coyote_left := 0.0      # you can still jump just after leaving a ledge
+var jump_wish_left := 0.0   # remembers a jump pressed just before landing
+var already_hit: Array = []
+var last_safe_spot := Vector2.ZERO
+var was_on_floor := true
+
+@onready var art: Node2D = $Art
+@onready var hurtbox: Area2D = $Hurtbox
+
+
+func _ready() -> void:
+	health = max_health
+
+
+func _physics_process(delta: float) -> void:
+	attack_left = maxf(attack_left - delta, 0.0)
+	attack_cooldown = maxf(attack_cooldown - delta, 0.0)
+	safe_left = maxf(safe_left - delta, 0.0)
+	knocked_left = maxf(knocked_left - delta, 0.0)
+	coyote_left = maxf(coyote_left - delta, 0.0)
+	jump_wish_left = maxf(jump_wish_left - delta, 0.0)
+	if frozen or dead:
+		velocity = Vector2.ZERO
+		return
+
+	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
+	_run(delta)
+	_jump()
+	_attack()
+	move_and_slide()
+
+	if is_on_floor():
+		coyote_left = 0.1
+		if not was_on_floor:
+			Sfx.play("land")
+		_remember_safe_spot()
+	was_on_floor = is_on_floor()
+	_check_enemies()
+
+
+func _run(delta: float) -> void:
+	if knocked_left > 0.0:
+		return
+	var direction := Input.get_axis("move_left", "move_right")
+	if absf(direction) > 0.1 and attack_left <= 0.0:
+		facing = signf(direction)
+	velocity.x = move_toward(velocity.x, direction * run_speed, 3600.0 * delta)
+
+
+func _jump() -> void:
+	if Input.is_action_just_pressed("jump"):
+		jump_wish_left = 0.12
+	if jump_wish_left > 0.0 and coyote_left > 0.0 and knocked_left <= 0.0:
+		velocity.y = -jump_speed
+		jump_wish_left = 0.0
+		coyote_left = 0.0
+		Sfx.play("jump")
+	# Letting go early makes a shorter jump.
+	if Input.is_action_just_released("jump") and velocity.y < -250.0:
+		velocity.y = -250.0
+
+
+func _attack() -> void:
+	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
+		attack_direction = Vector2(facing, 0)
+		if Input.is_action_pressed("aim_up"):
+			attack_direction = Vector2.UP
+		elif Input.is_action_pressed("aim_down") and not is_on_floor():
+			attack_direction = Vector2.DOWN
+		attack_left = attack_seconds
+		attack_cooldown = attack_wait
+		already_hit.clear()
+		Sfx.play("swing")
+	if attack_left > 0.0:
+		_hit_things_in_front()
+
+
+func _hit_things_in_front() -> void:
+	var box := RectangleShape2D.new()
+	box.size = Vector2(84, 62) if attack_direction.x != 0.0 else Vector2(66, 80)
+	var search := PhysicsShapeQueryParameters2D.new()
+	search.shape = box
+	search.transform = Transform2D(0.0, global_position + Vector2(0, -28) + attack_direction * 54.0)
+	search.collision_mask = 4  # the "enemies" layer
+	search.collide_with_areas = true
+	for found in get_world_2d().direct_space_state.intersect_shape(search):
+		var target: Node = found.collider
+		if target in already_hit or not target.has_method("take_hit"):
+			continue
+		already_hit.append(target)
+		target.take_hit(attack_damage, attack_direction)
+		get_tree().call_group("main", "add_shake", 3.0)
+		get_tree().call_group("main", "hit_pause", 0.05)
+		if attack_direction == Vector2.DOWN:
+			velocity.y = -bounce_speed
+		elif attack_direction.x != 0.0:
+			velocity.x = -attack_direction.x * 260.0
+
+
+func _check_enemies() -> void:
+	if safe_left > 0.0:
+		return
+	for enemy in hurtbox.get_overlapping_bodies():
+		if enemy.has_method("take_hit") and not enemy.dead:
+			var away := signf(global_position.x - enemy.global_position.x)
+			take_damage(Vector2((away if away != 0.0 else 1.0) * 380.0, -380.0))
+			return
+
+
+func take_damage(knockback: Vector2) -> void:
+	if dead:
+		return
+	health -= 1
+	health_changed.emit(health, max_health)
+	safe_left = safe_seconds_after_hurt
+	knocked_left = 0.22
+	velocity = knockback
+	Sfx.play("hurt")
+	get_tree().call_group("main", "add_shake", 7.0)
+	if health <= 0:
+		dead = true
+		died.emit()
+
+
+## Water calls this: lose a flame, then go back to solid ground.
+func fell_in_water() -> void:
+	if dead or frozen:
+		return
+	Sfx.play("splash")
+	take_damage(Vector2.ZERO)
+	if not dead:
+		global_position = last_safe_spot
+
+
+func refill() -> void:
+	dead = false
+	health = max_health
+	health_changed.emit(health, max_health)
+
+
+func place_at(spot: Vector2) -> void:
+	position = spot
+	last_safe_spot = spot
+	velocity = Vector2.ZERO
+	attack_left = 0.0
+	safe_left = 0.6
+	knocked_left = 0.0
+	was_on_floor = true
+
+
+## Only remembers a spot if there is floor on both sides, so water never
+## puts you back right on the edge.
+func _remember_safe_spot() -> void:
+	var space := get_world_2d().direct_space_state
+	for side in [-34.0, 34.0]:
+		var from := global_position + Vector2(side, -10)
+		var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 24), 1)
+		if space.intersect_ray(ray).is_empty():
+			return
+	last_safe_spot = global_position

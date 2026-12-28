@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hud.gd" id="1"]
+[ext_resource type="Script" path="res://ui/flames.gd" id="2"]
+
+[node name="HUD" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1")
+
+[node name="Flames" type="Node2D" parent="."]
+position = Vector2(44, 54)
+script = ExtResource("2")
+
+[node name="Black" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.04, 1)
+
+[node name="Title" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
+offset_top = 150.0
+offset_right = 1280.0
+offset_bottom = 220.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 1)
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+
+[node name="Ending" type="Label" parent="."]
+visible = false
+offset_top = 90.0
+offset_right = 1280.0
+offset_bottom = 230.0
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.1, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 36
+text = "The first lantern is lit.
+Press R to play again"
+horizontal_alignment = 1
+
+[node name="Paused" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.02, 0.05, 0.8)
+
+[node name="Text" type="Label" parent="Paused"]
+offset_top = 200.0
+offset_right = 1280.0
+offset_bottom = 560.0
+theme_override_font_sizes/font_size = 28
+text = "PAUSED
+
+Move: arrow keys or A / D
+Jump: Space or Z
+Swing: X, J or left mouse button
+Hold up or down while swinging to aim
+Esc: keep playing      R: start again"
+horizontal_alignment = 1

@@ -1,0 +1,202 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
+[ext_resource type="Script" path="res://world/block.gd" id="2"]
+[ext_resource type="Script" path="res://world/water.gd" id="3"]
+[ext_resource type="Script" path="res://world/door.gd" id="4"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://enemies/drip.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
+
+[node name="room_2" type="Node2D"]
+script = ExtResource("1")
+title = "The Drip Well"
+room_size = Vector2(1700, 1560)
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.6, 0.62, 0.78, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("5")
+room_size = Vector2(1700, 1560)
+distance = 0.6
+color = Color(0.065, 0.075, 0.15, 1)
+pattern = 41
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("5")
+room_size = Vector2(1700, 1560)
+distance = 0.35
+color = Color(0.09, 0.1, 0.19, 1)
+pattern = 31
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("5")
+room_size = Vector2(1700, 1560)
+distance = 0.15
+color = Color(0.115, 0.125, 0.225, 1)
+pattern = 21
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(620, 1450)
+script = ExtResource("3")
+size = Vector2(95, 110)
+
+[node name="Water2" type="Area2D" parent="."]
+position = Vector2(805, 1450)
+script = ExtResource("3")
+size = Vector2(95, 110)
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(1700, 70)
+waxy_top = false
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 1150)
+waxy_top = false
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1640, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 1330)
+waxy_top = false
+
+[node name="FloorA" type="StaticBody2D" parent="."]
+position = Vector2(0, 1400)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(620, 160)
+
+[node name="Stone" type="StaticBody2D" parent="."]
+position = Vector2(715, 1385)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(90, 175)
+
+[node name="FloorB" type="StaticBody2D" parent="."]
+position = Vector2(900, 1400)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(800, 160)
+
+[node name="Ledge1" type="StaticBody2D" parent="."]
+position = Vector2(1390, 1285)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(250, 30)
+
+[node name="Ledge2" type="StaticBody2D" parent="."]
+position = Vector2(1080, 1170)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(210, 30)
+
+[node name="Ledge3" type="StaticBody2D" parent="."]
+position = Vector2(700, 1055)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(290, 30)
+
+[node name="Ledge4" type="StaticBody2D" parent="."]
+position = Vector2(400, 940)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(220, 30)
+
+[node name="Ledge5" type="StaticBody2D" parent="."]
+position = Vector2(60, 825)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(230, 30)
+
+[node name="Ledge6" type="StaticBody2D" parent="."]
+position = Vector2(380, 710)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(190, 30)
+
+[node name="Ledge7" type="StaticBody2D" parent="."]
+position = Vector2(670, 595)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(330, 30)
+
+[node name="LanternLedge" type="StaticBody2D" parent="."]
+position = Vector2(1100, 480)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(540, 60)
+
+[node name="DoorToHall" type="Area2D" parent="."]
+position = Vector2(-10, 1220)
+script = ExtResource("4")
+goes_to = "res://rooms/room_1.tscn"
+arrive_at = "FromWell"
+
+[node name="FromHall" type="Marker2D" parent="."]
+position = Vector2(110, 1400)
+
+[node name="Candle1" parent="." instance=ExtResource("6")]
+position = Vector2(300, 1400)
+tall = 34.0
+
+[node name="Candle2" parent="." instance=ExtResource("6")]
+position = Vector2(590, 1400)
+tall = 22.0
+
+[node name="Candle3" parent="." instance=ExtResource("6")]
+position = Vector2(1600, 1285)
+tall = 30.0
+
+[node name="Candle4" parent="." instance=ExtResource("6")]
+position = Vector2(1110, 1170)
+tall = 22.0
+
+[node name="Candle5" parent="." instance=ExtResource("6")]
+position = Vector2(430, 940)
+tall = 36.0
+
+[node name="Candle6" parent="." instance=ExtResource("6")]
+position = Vector2(90, 825)
+tall = 26.0
+
+[node name="Candle7" parent="." instance=ExtResource("6")]
+position = Vector2(960, 595)
+tall = 22.0
+
+[node name="Candle8" parent="." instance=ExtResource("6")]
+position = Vector2(1150, 480)
+tall = 40.0
+
+[node name="Drip1" parent="." instance=ExtResource("7")]
+position = Vector2(1200, 1400)
+
+[node name="Drip2" parent="." instance=ExtResource("7")]
+position = Vector2(860, 1055)
+
+[node name="Drip3" parent="." instance=ExtResource("7")]
+position = Vector2(850, 595)
+
+[node name="Lantern" parent="." instance=ExtResource("8")]
+position = Vector2(1440, 480)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 130.0
+offset_top = 1260.0
+offset_right = 530.0
+offset_bottom = 1320.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "Climb up.\nSomething at the top needs a light."
+horizontal_alignment = 1

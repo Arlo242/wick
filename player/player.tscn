@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://player/player.gd" id="1"]
+[ext_resource type="Script" path="res://player/player_art.gd" id="2"]
+[ext_resource type="Script" path="res://world/glow.gd" id="3"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(26, 50)
+
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(20, 42)
+
+[sub_resource type="CanvasItemMaterial" id="self_lit"]
+light_mode = 1
+
+[node name="Player" type="CharacterBody2D"]
+z_index = 5
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -25)
+shape = SubResource("body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -25)
+shape = SubResource("hurt")
+
+[node name="Glow" type="PointLight2D" parent="."]
+position = Vector2(0, -60)
+color = Color(1, 0.72, 0.42, 1)
+script = ExtResource("3")
+radius = 380.0
+
+[node name="Art" type="Node2D" parent="."]
+material = SubResource("self_lit")
+script = ExtResource("2")

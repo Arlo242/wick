@@ -1,0 +1,4 @@
+# Godot makes these itself
+.godot/
+# Godot itself is too big to store here
+Godot/
