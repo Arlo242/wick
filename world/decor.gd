@@ -15,6 +15,7 @@ const THEMES := {
 	"ember": [["coals", "stones", "crystal", "stub"], ["spike", "roots", "chain"], Color(0.5, 0.3, 0.26), Color(1.0, 0.52, 0.2)],
 	"crystal": [["geode", "geode", "crystal", "stones", "crystal"], ["shards", "shards", "shards", "spike"], Color(0.45, 0.4, 0.7), Color(0.6, 0.8, 1.0)],
 	"garden": [["flower", "flower", "fern", "grass", "grass", "mushroom"], ["vine", "vine", "vine", "roots"], Color(0.42, 0.66, 0.38), Color(1.0, 0.6, 0.72)],
+	"mountain": [["pine", "snow", "snow", "stones", "scrap", "pine"], ["icicle", "icicle", "chain", "spike"], Color(0.8, 0.88, 0.98), Color(0.6, 0.85, 1.0)],
 	"silk": [["web", "cocoon", "stones", "stub", "flower"], ["web", "silk", "silk", "spike"], Color(0.66, 0.6, 0.76), Color(0.9, 0.72, 1.0)],
 }
 
@@ -242,6 +243,35 @@ func _shell(on: CanvasItem, glowing: bool, _main: Color, accent: Color) -> void:
 	on.draw_colored_polygon(fan, accent.lightened(0.35))
 	for i in range(1, 8, 2):
 		on.draw_line(Vector2(0, 2), fan[i + 1], accent.darkened(0.3), 1.5)
+
+
+## A little fir tree with snow on it.
+func _pine(on: CanvasItem, glowing: bool, main: Color, _accent: Color) -> void:
+	if glowing:
+		return
+	var tall := dice.randf_range(44, 86)
+	on.draw_line(Vector2(0, 2), Vector2(0, -tall * 0.4), Color(0.3, 0.22, 0.26), 6.0)
+	for i in 4:
+		var y := -tall * (0.16 + i * 0.2)
+		var half := tall * (0.34 - i * 0.065)
+		var tip := Vector2(0, y - tall * 0.3)
+		on.draw_colored_polygon(PackedVector2Array([Vector2(-half, y), tip, Vector2(half, y)]), Color(0.16, 0.32, 0.36).lightened(i * 0.04))
+		on.draw_colored_polygon(PackedVector2Array([Vector2(-half * 0.6, y - tall * 0.12), tip, Vector2(half * 0.35, y - tall * 0.19)]), main)
+
+
+## Old cogs lying about, half in the ground.
+func _scrap(on: CanvasItem, glowing: bool, _main: Color, _accent: Color) -> void:
+	if glowing:
+		return
+	for i in 2:
+		var middle := Vector2(i * 26.0 - 12.0, -3.0 - i * 3.0)
+		var size := dice.randf_range(9, 16)
+		for tooth in 8:
+			var out := Vector2.from_angle(tooth * TAU / 8.0 + i)
+			on.draw_line(middle, middle + out * (size + 5.0), Color(0.45, 0.35, 0.36), 6.0)
+		on.draw_circle(middle, size, Color(0.45, 0.35, 0.36))
+		on.draw_arc(middle, size - 2.0, 0, TAU, 16, Color(0.66, 0.5, 0.42), 2.0)
+		on.draw_circle(middle, size * 0.35, Color(0.17, 0.14, 0.2))
 
 
 func _snow(on: CanvasItem, glowing: bool, main: Color, _accent: Color) -> void:

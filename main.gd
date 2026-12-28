@@ -8,6 +8,7 @@ const SAVE_FILE := "user://wick.save"
 @export var first_entry := "Start"
 
 var progress := {}  # what has been done so far, such as lanterns lit
+var pins := []      # torches stuck in the map: which room, and where
 var room: Node2D
 var room_path := ""
 var saved_room := ""   # where Wick wakes up: the last lantern used
@@ -49,6 +50,7 @@ func restart() -> void:
 	if busy:
 		return
 	progress.clear()
+	pins.clear()
 	saved_room = first_room
 	saved_entry = first_entry
 	if FileAccess.file_exists(SAVE_FILE):
@@ -127,7 +129,7 @@ func save_at_lantern() -> bool:
 	var file := FileAccess.open(SAVE_FILE, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_var({"room": saved_room, "progress": progress, "player": player.things_to_save()})
+	file.store_var({"room": saved_room, "progress": progress, "pins": pins, "player": player.things_to_save()})
 	return true
 
 
@@ -145,6 +147,7 @@ func _load_game() -> void:
 	if saved_room == "res://rooms/crossroads.tscn" and not saved.player.can_cast:
 		saved_room = "res://rooms/crystal_1.tscn"
 	progress = saved.progress
+	pins = saved.get("pins", [])
 	player.use_saved(saved.player)
 
 

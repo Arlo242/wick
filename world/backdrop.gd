@@ -7,6 +7,8 @@ extends Node2D
 @export var pattern := 1
 ## Giant crystals instead of wax columns.
 @export var crystals := false
+## Snowy mountains instead of wax columns.
+@export var mountains := false
 
 
 func _process(_delta: float) -> void:
@@ -26,7 +28,7 @@ func _ready() -> void:
 		var on := Node2D.new()
 		on.draw.connect(_draw_shape.bind(on, x, wide, middle, dice.randf() < 0.45, dice.randi()))
 		add_child(on)
-		x += dice.randf_range(130, 300)
+		x += dice.randf_range(130, 300) * (2.2 if mountains else 1.0)
 
 
 func _draw_shape(on: Node2D, x: float, wide: float, middle: float, is_column: bool, shape_seed: int) -> void:
@@ -34,7 +36,9 @@ func _draw_shape(on: Node2D, x: float, wide: float, middle: float, is_column: bo
 	dice.seed = shape_seed
 	var lit := color.lightened(0.09)
 	var dark := color.darkened(0.3)
-	if crystals:
+	if mountains:
+		_mountain(on, x, wide, middle, lit, dark, dice)
+	elif crystals:
 		_giant_crystals(on, x, wide, middle, is_column, lit, dark, dice)
 	elif is_column:
 		_column(on, x, wide, lit, dark, dice)
@@ -55,6 +59,28 @@ func _giant_crystals(on: Node2D, x: float, wide: float, middle: float, hanging: 
 		on.draw_colored_polygon(PackedVector2Array([foot, foot + side * 0.2 + up * 0.7, foot + up, foot + side + up * 0.72, foot + side]), dark)
 		on.draw_polyline(PackedVector2Array([foot - side + up * 0.8, foot + side * 0.2 + up * 0.7, foot + side + up * 0.72]), lit, 3.0)
 		on.draw_polyline(PackedVector2Array([foot - side, foot - side + up * 0.8, foot + up]), lit, 4.0)
+
+
+## A far-off mountain with snow on top, lit from the right by the moon.
+func _mountain(on: Node2D, x: float, wide: float, middle: float, lit: Color, dark: Color, dice: RandomNumberGenerator) -> void:
+	var ground := room_size.y + 300.0
+	var peak := Vector2(x, room_size.y - middle * 0.95)
+	var half := wide * 3.4 + 260.0
+	var fold := Vector2(x - wide * 0.4, ground)
+	on.draw_colored_polygon(PackedVector2Array([Vector2(x - half, ground), peak, fold]), dark)
+	on.draw_colored_polygon(PackedVector2Array([fold, peak, Vector2(x + half, ground)]), color)
+	var snow := lit.lerp(Color(0.86, 0.9, 1.0), 0.5)
+	var cap := PackedVector2Array([peak])
+	for i in 7:
+		var t := i / 6.0
+		var down := dice.randf_range(0.13, 0.2) if i % 2 else dice.randf_range(0.24, 0.32)
+		var left := peak.lerp(Vector2(x - half, ground), down)
+		var right := peak.lerp(Vector2(x + half, ground), down)
+		cap.append(left.lerp(right, t))
+	on.draw_colored_polygon(cap, snow)
+	for i in 3:
+		var from := peak.lerp(Vector2(x + half * (i * 0.3 - 0.1), ground), 0.36)
+		on.draw_line(from, from + Vector2(dice.randf_range(6, 26), dice.randf_range(70, 150)), lit, 3.0)
 
 
 ## A column of melted wax, thick at both ends, with runs of wax down it.

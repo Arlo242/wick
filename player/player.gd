@@ -75,6 +75,7 @@ var can_cut_jump := false    # letting go of jump only shortens a real jump
 
 func _ready() -> void:
 	add_to_group("player")
+	platform_on_leave = PLATFORM_ON_LEAVE_ADD_UPWARD_VELOCITY  # a rising lift helps a jump
 	health = max_health
 	for item in Gear.ITEMS:
 		for number in item.adds:

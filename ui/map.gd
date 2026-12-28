@@ -2,7 +2,8 @@ extends ColorRect
 ## The map screen. Press M to open and close it. The game waits meanwhile.
 ## A room is drawn once Wick has been in it. Doors he has seen but not used
 ## lead to a "?". The picture of each room is made from its own blocks, so if
-## you change a room, the map changes too.
+## you change a room, the map changes too. X or a click sticks a torch in the
+## map to mark a place, or takes it out again.
 
 ## Where each room sits on the map: the spot of its top-left corner, in the
 ## same pixels the rooms use. A new room has to be added here to show up.
@@ -19,12 +20,14 @@ const ROOMS := {
 	"crossroads": Vector2(27945, -2080),
 	"room_8": Vector2(30125, -2660),
 	"garden_1": Vector2(30125, -400),
-	"room_9": Vector2(32840, -4205),
-	"room_10": Vector2(33715, -3000),
+	"room_9": Vector2(31940, -4205),
+	"mountain_1": Vector2(33715, -3400),
 	"garden_2": Vector2(33405, -880),
-	"room_11": Vector2(36595, -3380),
-	"room_12": Vector2(40115, -3280),
-	"room_13": Vector2(42095, -3620),
+	"mountain_2": Vector2(37495, -4100),
+	"room_10": Vector2(40775, -3700),
+	"room_11": Vector2(43655, -4080),
+	"room_12": Vector2(47175, -3980),
+	"room_13": Vector2(49155, -4320),
 }
 ## Rooms that stay secret: no "?" gives them away.
 const SECRET := ["room_9"]
@@ -34,10 +37,11 @@ const COLORS := {
 	"moss": Color(0.45, 0.55, 0.75), "silk": Color(0.66, 0.5, 0.85), "crystal": Color(0.45, 0.7, 1.0),
 	"glow": Color(0.3, 0.72, 0.66), "coral": Color(0.85, 0.5, 0.72), "stone": Color(0.6, 0.62, 0.72),
 	"village": Color(0.95, 0.65, 0.45), "frost": Color(0.55, 0.82, 0.98), "spirit": Color(0.72, 0.5, 0.95),
-	"ember": Color(0.95, 0.52, 0.32), "garden": Color(0.45, 0.8, 0.45),
+	"ember": Color(0.95, 0.52, 0.32), "garden": Color(0.45, 0.8, 0.45), "mountain": Color(0.78, 0.84, 1.0),
 }
 const CLOSE := 0.078       # how big rooms are drawn
-const FAR := 0.0262        # small enough to see the whole cave
+const MOST_PINS := 30
+const FAR := 0.0225        # small enough to see the whole cave
 const Block := preload("res://world/block.gd")
 const Water := preload("res://world/water.gd")
 const Door := preload("res://world/door.gd")
@@ -59,7 +63,12 @@ func use_input(event: InputEvent) -> bool:
 	if visible:
 		if event.is_action_pressed("map") or event.is_action_pressed("pause"):
 			_close()
-		elif event.is_action_pressed("jump") or event.is_action_pressed("attack"):
+		elif event is InputEventMouseButton:
+			if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				_use_pin(_on_map(event.position))
+		elif event.is_action_pressed("attack") and not far:
+			_use_pin(look)
+		elif event.is_action_pressed("jump"):
 			far = not far
 			if not far:
 				look = _wick()
@@ -147,6 +156,33 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Sticks a torch in the map here. If there is one here already, takes it out.
+func _use_pin(spot: Vector2) -> void:
+	for pin in main.pins:
+		if _pin_spot(pin).distance_to(spot) * zoom < 20.0:
+			main.pins.erase(pin)
+			Sfx.play("fizzle")
+			return
+	if main.pins.size() >= MOST_PINS or not _edges().grow(400.0).has_point(spot):
+		Sfx.play("clink")
+		return
+	# Remembered from the nearest room, so it stays put if the map changes
+	var nearest := ""
+	var best := INF
+	for room_name: String in been.keys() + seen.keys():
+		var box := Rect2(ROOMS[room_name], _picture(room_name).size)
+		var gap := spot.distance_to(spot.clamp(box.position, box.end))
+		if gap < best:
+			best = gap
+			nearest = room_name
+	main.pins.append({"room": nearest, "spot": spot - ROOMS[nearest]})
+	Sfx.play("flare")
+
+
+func _pin_spot(pin: Dictionary) -> Vector2:
+	return ROOMS.get(pin.room, Vector2.ZERO) + pin.spot
+
+
 ## The box around everything that is drawn.
 func _edges() -> Rect2:
 	var edges := Rect2(_wick(), Vector2.ZERO)
@@ -161,6 +197,11 @@ func _middle() -> Vector2:
 
 func _on_screen(spot: Vector2) -> Vector2:
 	return (spot - look) * zoom + size / 2.0 + Vector2(0, 10)
+
+
+## The other way round: which place on the map is under this spot.
+func _on_map(spot: Vector2) -> Vector2:
+	return (spot - size / 2.0 - Vector2(0, 10)) / zoom + look
 
 
 func _draw() -> void:
@@ -178,13 +219,21 @@ func _draw() -> void:
 	for room_name: String in been:
 		_draw_room(room_name)
 	_draw_wick()
+	for pin in main.pins:
+		_draw_pin(_on_screen(_pin_spot(pin)))
+	if not far:
+		# The cross in the middle shows where X puts a torch
+		var middle := _on_screen(look)
+		for way in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			draw_line(middle + way * 6.0, middle + way * 15.0, Color(1, 1, 1, 0.75), 2.0)
 	# The frame: a title above, and what the keys do below
 	draw_rect(Rect2(0, 0, size.x, 66), Color(0.05, 0.04, 0.08, 0.92))
 	draw_rect(Rect2(0, size.y - 50, size.x, 50), Color(0.05, 0.04, 0.08, 0.92))
 	draw_string(font, Vector2(36, 45), "MAP", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.8, 0.45))
 	var public := ROOMS.keys().filter(func(n: String) -> bool: return been.has(n) or not n in SECRET)
 	draw_string(font, Vector2(size.x - 436, 43), "Rooms found: %d of %d" % [been.size(), public.size()], HORIZONTAL_ALIGNMENT_RIGHT, 400, 20, Color(0.85, 0.8, 0.88))
-	var help := "Space: look closer      M: close" if far else "Arrow keys: look around      Space: see everything      M: close"
+	var help := "Click: torch pin      Space: look closer      M: close" if far \
+			else "Arrow keys: look around      X or click: torch pin      Space: see everything      M: close"
 	draw_string(font, Vector2(0, size.y - 18), help, HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, Color(0.75, 0.7, 0.8))
 
 
@@ -229,6 +278,18 @@ func _draw_lantern(foot: Vector2, lit: bool) -> void:
 	draw_rect(Rect2(foot + Vector2(-5, -15) * much, Vector2(10, 14) * much), Color(1.0, 0.82, 0.4) if lit else Color(0.28, 0.28, 0.38))
 	draw_rect(Rect2(foot + Vector2(-5, -15) * much, Vector2(10, 14) * much), Color(0.08, 0.07, 0.12), false, 1.5)
 	draw_line(foot + Vector2(-7, -16) * much, foot + Vector2(7, -16) * much, Color(0.75, 0.72, 0.85), 2.5 * much)
+
+
+## A little burning torch. Its point marks the exact place.
+func _draw_pin(point: Vector2) -> void:
+	var much := 0.7 if far else 1.0
+	var sway := sin(time * 8.0 + point.x) * 1.6
+	draw_circle(point + Vector2(0, -27) * much, 14.0 * much, Color(1.0, 0.45, 0.2, 0.25))
+	draw_colored_polygon(PackedVector2Array([point, point + Vector2(-4, -20) * much, point + Vector2(4, -20) * much]), Color(0.62, 0.4, 0.25))
+	draw_line(point + Vector2(-5, -20) * much, point + Vector2(5, -20) * much, Color(0.85, 0.8, 0.85), 3.0 * much)
+	draw_colored_polygon(PackedVector2Array([point + Vector2(-6, -22) * much, point + Vector2(-5, -30) * much, point + Vector2(sway, -42) * much,
+		point + Vector2(5, -30) * much, point + Vector2(6, -22) * much]), Color(1.0, 0.38, 0.2))
+	draw_colored_polygon(PackedVector2Array([point + Vector2(-3, -22) * much, point + Vector2(sway * 0.5, -34) * much, point + Vector2(3, -22) * much]), Color(1.0, 0.85, 0.4))
 
 
 ## A little candle with a bobbing flame.

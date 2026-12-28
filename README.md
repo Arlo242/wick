@@ -20,6 +20,7 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Heal (stand still, uses 3 embers) | Hold F or C |
 | Talk to someone, or rest at a lit lantern | E, Enter, Up or W |
 | Map (fills in as you explore) | M or Tab |
+| Put a torch pin on the map, or take it out | X or click, while the map is open |
 | Pause | Esc |
 | Start again (erases your save) | Esc, then R twice |
 
@@ -53,8 +54,8 @@ Open the project in Godot, then:
 - `main.gd` changes rooms and handles saving, dying and restarting
 - `player/` Wick, and `gear.gd` with everything the smith and the fox sell
 - `enemies/` Drips, moths, water bears, crystal crabs, thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`)
-- `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, singing crystals and their bridges, springy mushrooms, the signpost, the lantern
+- `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, singing crystals and their bridges, springy mushrooms, turning cogs, lifts, lasers and their levers, the signpost, the lantern
 - `world/decor.gd` and `world/motes.gd` plants, crystals and dust; pick a room's **Theme** in the Inspector
-- `rooms/` all the levels. After room 3 come `crystal_1` and `crystal_2`. After the village (`room_7`) comes `crossroads`, where one way goes to `room_8` and the other to `garden_1` and `garden_2`
+- `rooms/` all the levels. After room 3 come `crystal_1` and `crystal_2`. After the village (`room_7`) comes `crossroads`, where one way goes to `room_8` and the other to `garden_1` and `garden_2`. `mountain_1` and `mountain_2` come between `room_8` and `room_10`
 - `ui/` health flames, messages and the map (`map.gd` has a list saying where each room goes)
 - `sfx.gd` sound effects
