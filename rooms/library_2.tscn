@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
 [ext_resource type="Script" path="res://world/door.gd" id="door"]
 [ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
-[ext_resource type="PackedScene" path="res://enemies/ink_blot.tscn" id="ink_blot"]
+[ext_resource type="PackedScene" path="res://enemies/grab_book.tscn" id="grab_book"]
 [ext_resource type="PackedScene" path="res://enemies/biting_book.tscn" id="biting_book"]
 [ext_resource type="PackedScene" path="res://enemies/page_bat.tscn" id="page_bat"]
 
@@ -221,7 +221,7 @@ tall = 22.0
 position = Vector2(220, 500)
 tall = 26.0
 
-[node name="InkBlot1" parent="." instance=ExtResource("ink_blot")]
+[node name="GrabBook1" parent="." instance=ExtResource("grab_book")]
 position = Vector2(1450, 1500)
 
 [node name="BitingBook1" parent="." instance=ExtResource("biting_book")]

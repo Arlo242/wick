@@ -143,6 +143,8 @@ func _draw() -> void:
 
 	if player.swimming():
 		in_rock = player.waters[0].lava or player.can_swim < 1
+	if player.wax < 0.995:
+		_draw_wax_bar(Vector2(0, -102))
 	if player.bubble > 0.02 and in_rock:
 		_draw_obsidian_ball(Vector2(0, -34), 43.0 * player.bubble)
 	elif player.bubble > 0.02:
@@ -270,3 +272,26 @@ func _draw_obsidian_ball(middle: Vector2, big: float) -> void:
 	draw_polyline(rim + PackedVector2Array([rim[0]]), Color(1.0, 0.55, 0.2, 0.9), 2.4)
 	draw_line(middle + Vector2(-0.5, -0.62) * big, middle + Vector2(-0.16, -0.8) * big, Color(1, 1, 1, 0.85), 3.0)
 	draw_circle(middle + Vector2(-0.62, -0.44) * big, 2.2, Color(1, 1, 1, 0.8))
+
+
+## How much wax is left before the lava starts to hurt. The bar melts too.
+func _draw_wax_bar(middle: Vector2) -> void:
+	var low: bool = player.wax < 0.3
+	var shake := Vector2(sin(time * 50.0) * 1.5, 0) if low else Vector2.ZERO
+	var box := Rect2(middle + shake + Vector2(-40, -7), Vector2(80, 13))
+	var full: float = box.size.x * player.wax
+	var color := Color(0.98, 0.93, 0.82).lerp(Color(1.0, 0.35, 0.15), 1.0 - minf(player.wax * 1.6, 1.0))
+	draw_rect(box.grow(3.0), Color(0.12, 0.07, 0.1, 0.9))
+	draw_rect(Rect2(box.position, Vector2(full, box.size.y)), color)
+	draw_rect(Rect2(box.position, Vector2(full, 3.5)), color.lightened(0.5))
+	for i in 5:
+		var x := 8.0 + i * 16.0
+		if x < full - 3.0:
+			var drip := 5.0 + fmod(time * 7.0 + i * 5.3, 9.0)
+			draw_line(box.position + Vector2(x, 12), box.position + Vector2(x, 12 + drip), color, 5.0)
+			draw_circle(box.position + Vector2(x, 12 + drip), 3.0, color)
+	# A little flame marks where the wax ends
+	var tip := box.position + Vector2(full, 6)
+	draw_circle(tip, 6.0, Color(1.0, 0.45, 0.15))
+	draw_colored_polygon(PackedVector2Array([tip + Vector2(-5.5, -2), tip + Vector2(5.5, -2), tip + Vector2(sin(time * 11.0) * 2.0, -15)]), Color(1.0, 0.45, 0.15))
+	draw_circle(tip, 3.0, Color(1.0, 0.92, 0.6))

@@ -173,7 +173,7 @@ const ITEMS := [
 	},
 	{
 		"id": "obsidian_armor", "seller": "forge", "name": "Obsidian Armor", "price": 0, "slot": "armor",
-		"about": "Two more flames, and you can swim in lava!",
+		"about": "Two more flames, and you can swim in lava! Watch the wax bar: when it is empty, you start to burn.",
 		"made_of": "obsidian", "pieces": 5, "found_in": "the volcano",
 		"thanks": "Still warm! Put it on at a lit lantern.",
 		"adds": {"max_health": 2, "lava_proof": 1},

@@ -33,6 +33,7 @@ func _ready() -> void:
 	sounds["paper"] = _make(1300, 700, 0.12, 0.9, 0.18)
 	sounds["zap"] = _make(1700, 260, 0.2, 0.25, 0.22)
 	sounds["roar"] = _make(95, 48, 1.1, 0.5, 0.9)
+	sounds["shriek"] = _make(620, 1500, 0.75, 0.35, 0.55)
 	sounds["breath"] = _make(210, 130, 0.3, 0.9, 0.35)
 	sounds["lantern"] = _make(330, 990, 1.1, 0.03, 0.45)
 	for i in 8:

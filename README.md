@@ -60,14 +60,14 @@ Open the project in Godot, then:
 - **Villagers:** open `rooms/room_7.tscn` (or `room_9.tscn` for the fox), click a villager, and change their name, words and colors in the Inspector.
 - **The music:** open `music.gd`. The top explains how to write a tune, and every note is there to change.
 - **Hidden accessories:** drag `world/treasure.tscn` into a room and pick what is in it in the Inspector.
-- **Enemies:** drag `drip`, `moth`, `water_bear`, `crystal_spider`, `thorn_flower`, `jelly`, `page_bat`, `biting_book`, `ink_blot`, `puffer` or `anglerfish` from the `enemies/` folder into a room.
+- **Enemies:** drag `drip`, `moth`, `water_bear`, `crystal_spider`, `thorn_flower`, `jelly`, `page_bat`, `biting_book`, `grab_book`, `puffer` or `anglerfish` from the `enemies/` folder into a room.
 
 ## What is where
 
 - `main.gd` changes rooms and handles saving, dying and restarting
 - `player/` Wick, and `gear.gd` with all the gear: what the smith and the fox sell, and the hidden accessories
 - `ENEMIES.md` a chart of every enemy and its numbers
-- `enemies/` Drips, moths, water bears, crystal spiders (they climb walls and ceilings), thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies, the page bats, biting books and ink blots of the library, the puffers, anglerfish and Old Gulper (`big_angler`) of the drowned city, the magma slugs, lava hoppers and Magma Worm of the volcano, and the boss, Golem of Stone (its files are named `old_puddle`), and the Thunder, Ice, Wind and Fire Golems
+- `enemies/` Drips, moths, water bears, crystal spiders (they climb walls and ceilings), thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies, the page bats, biting books and grabbing books of the library, the puffers, anglerfish and Old Gulper (`big_angler`) of the drowned city, the magma slugs, lava hoppers and Magma Worm of the volcano, and the boss, Golem of Stone (its files are named `old_puddle`), and the Thunder, Ice, Wind and Fire Golems
 - `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, cracked walls with secrets behind them (`weak_wall`), cracked floors that only a Magma Slam breaks (`weak_floor`), singing crystals and their bridges, springy mushrooms, turning cogs, lifts, lasers and their levers, lava (it is `water.gd` with **Lava** ticked), fire vents, rising lava, the signpost, brass hooks for the rope, the lantern
 - `world/decor.gd` and `world/motes.gd` plants, crystals and dust; pick a room's **Theme** in the Inspector
 - `world/piece.gd` the pieces of coral hidden in the drowned city, and of obsidian and magma hidden in the volcano. Five of a kind make armor, or the Magma Scythe, at a shop. The magma is at the bottom of lava pools, and Wick can swim in lava once he wears Obsidian Armor. To make armor from something else, add it to `player/gear.gd` with `made_of` and `pieces`, like `coral_armor`.

@@ -65,6 +65,11 @@ signal died
 @export var hits_to_zap := 3  # every third hit does the staff's trick
 
 @export_group("Fire breath spell")
+## How long the wax lasts in lava, how fast it comes back, and how often
+## Wick loses a flame once it is gone.
+@export var wax_seconds := 9.0
+@export var wax_back_seconds := 2.0
+@export var melts_every := 1.1
 @export var can_gate := 0  # 1 once Umber has taught Wick to open Firegates
 @export var can_breathe := 0  # 1 once the shaman on the mountain has taught it
 @export var breath_reach := 165.0
@@ -138,6 +143,9 @@ var same_hook_wait := 0.0
 var flung := false          # let go of a rope, and still flying
 var gliding := false
 var waters: Array = []      # the water Wick is in now
+var wax := 1.0              # melts away while Wick swims in lava, from 1 to 0
+var melt_wait := 0.0        # until the next flame is lost, once the wax is gone
+var held_by: Node2D         # the grabbing book that is holding Wick, if any
 var bubble := 0.0           # how big the bubble around him is, 0 to 1
 var thrown: Node2D          # the boomerang, while it is in the air
 var safe_left := 0.0        # can't be hurt while this is above 0
@@ -187,6 +195,7 @@ func _physics_process(delta: float) -> void:
 		hook = null
 		return
 
+	_melt(delta)
 	bubble = move_toward(bubble, 1.0 if swimming() else 0.0, delta * 6.0)
 	if not swimming():
 		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
@@ -197,6 +206,8 @@ func _physics_process(delta: float) -> void:
 		_attack()
 	elif slamming or _wants_slam():
 		_slam(delta)
+	elif is_instance_valid(held_by):
+		_struggle()
 	elif heal_time > 0.0:
 		velocity.x = 0.0  # Wick stands still while healing
 		if swimming():
@@ -827,6 +838,50 @@ func enter_water(water: Node2D) -> void:
 	dive_in(water)
 
 
+## Lava slowly melts the wax off Wick, even inside the obsidian ball. When it
+## is all gone, he starts to lose flames. Out of the lava it comes back fast.
+func _melt(delta: float) -> void:
+	if not swimming() or not waters.any(func(water: Node2D) -> bool: return water.lava):
+		wax = minf(wax + delta / wax_back_seconds, 1.0)
+		melt_wait = 0.0
+		return
+	wax = maxf(wax - delta / wax_seconds, 0.0)
+	if wax > 0.0:
+		return
+	melt_wait -= delta
+	if melt_wait <= 0.0:
+		melt_wait = melts_every
+		take_damage(velocity)
+		knocked_left = 0.0
+
+
+# --- Being held ---
+
+func can_be_held() -> bool:
+	return not is_instance_valid(held_by) and safe_left <= 0.0 and not frozen and not dead and not slamming
+
+
+func hold_still(by: Node2D) -> void:
+	held_by = by
+	hook = null
+	dash_left = 0.0
+	heal_time = 0.0
+
+
+## Stuck! Wick can still fight, and every jump pulls a little harder.
+func _struggle() -> void:
+	velocity.x = 0.0
+	velocity.y = maxf(velocity.y, 0.0)
+	global_position.x = move_toward(global_position.x, held_by.global_position.x, 3.0)
+	if Input.is_action_just_pressed("jump"):
+		held_by.tug()
+		jump_wish_left = 0.0
+		return
+	_switch_weapon()
+	_attack()
+	_cast_flare()
+
+
 func dive_in(water: Node2D) -> void:
 	if waters.is_empty():
 		Sfx.play("splash")
@@ -1012,12 +1067,14 @@ func new_game() -> void:
 func refill() -> void:
 	dead = false
 	health = max_health
+	wax = 1.0
 	health_changed.emit(health, max_health)
 
 
 func place_at(spot: Vector2) -> void:
 	position = spot
 	last_safe_spot = spot
+	held_by = null
 	velocity = Vector2.ZERO
 	hook = null
 	last_hook = null

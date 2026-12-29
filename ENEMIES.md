@@ -12,7 +12,7 @@ Every enemy in Wick and its numbers. A new enemy gets a new row here.
 | Jelly | Can't be beaten | Only bobs | 0 | Stings if you touch it | Hold down and swing to bounce on it |
 | Page bat | 2 | 170 | 3 | Folds into a paper plane and darts at you | Lives in the library. Step aside when it folds, then hit it |
 | Biting book | 4 | 250 | 4 | Hops at you and bites | Looks like a normal closed book until you get close |
-| Ink blot | 4 | 210 | 5 | Slides under you as a puddle, then rises up | Nothing hurts the puddle. Move away when it bubbles, then hit it while it stands |
+| Grabbing book | 4 | Does not move | 5 | Step on it and tentacles hold you for 2.8 seconds, then squeeze for one flame. Its shriek alerts every enemy in the room for 9 seconds | It lies on the floor, and its clasp is an eye. Jump over it, or hit it first. If it grabs you, jump 6 times or beat it to get free |
 | Puffer | 3 | 85 | 4 | Puffs up, then shoots spikes all around | Lives in the drowned city. Hits bounce off while it is big, so back away and hit it after the spikes are gone |
 | Anglerfish | 5 | 90, lunges at 640 | 6 | Opens its jaws and lunges | It hides, so look for its small light. Dodge, then hit it while it is out of breath |
 | Magma slug | 5 | 60 | 5 | Leaves a burning trail behind it | Lives in the volcano. Jump over the glowing trail, then hit it from the front |

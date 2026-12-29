@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://world/door.gd" id="door"]
 [ext_resource type="PackedScene" path="res://world/lantern.tscn" id="lantern"]
 [ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
-[ext_resource type="PackedScene" path="res://enemies/ink_blot.tscn" id="ink_blot"]
+[ext_resource type="PackedScene" path="res://enemies/grab_book.tscn" id="grab_book"]
 [ext_resource type="PackedScene" path="res://enemies/page_bat.tscn" id="page_bat"]
 
 [node name="library_3" type="Node2D"]
@@ -163,7 +163,7 @@ position = Vector2(860, 760)
 [node name="Candle5" parent="." instance=ExtResource("candle")]
 position = Vector2(330, 760)
 
-[node name="InkBlot1" parent="." instance=ExtResource("ink_blot")]
+[node name="GrabBook1" parent="." instance=ExtResource("grab_book")]
 position = Vector2(2150, 760)
 
 [node name="PageBat1" parent="." instance=ExtResource("page_bat")]
@@ -172,5 +172,5 @@ position = Vector2(1500, 430)
 [node name="PageBat2" parent="." instance=ExtResource("page_bat")]
 position = Vector2(1000, 430)
 
-[node name="InkBlot2" parent="." instance=ExtResource("ink_blot")]
+[node name="GrabBook2" parent="." instance=ExtResource("grab_book")]
 position = Vector2(420, 760)
