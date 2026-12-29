@@ -14,10 +14,13 @@ Every enemy in Wick and its numbers. A new enemy gets a new row here.
 | Mother Moth | 12 | 175 | 10 | Flies at your flame, and a purple orb circles her | Last wave in the Moth Nest. The orb rushes to the top if you get above her, so hit her from the side. Winning there pays 20 more beads |
 | **Golem of Stone** | 24 | 120 | 25 | Punch, ground slam and rock throw. Below half health it also leaps, and roars rocks down from the roof | 7 damage stuns it for 2.6 seconds. Gives you Flare. A rematch pays 12 |
 | **Thunder Golem** | 40 | 130 | 40 | Punch, ground slam, lightning bolts, and a charge across the room. Below half health it also leaps and roars more lightning | The ground glows where a bolt will hit. 10 damage stuns it for 2.2 seconds. Drops the Storm Staff, and guards the shaman who teaches Fire Breath. A rematch pays 20 |
+| **Ice Golem** | 34 | 125 | 35 | Punch, ground slam, falling icicles, and a slide across the room. Below half health it also leaps | Optional, above The Frozen Hall. Drops the Ice Staff. A rematch pays 17 |
+| **Wind Golem** | 36 | 185 | 40 | Punch, ground slam, a gale that pushes you, tornadoes, and a leap | Optional, up in The Warm Winds. Jump over tornadoes or dash through them. Drops the Wind Staff. A rematch pays 20 |
+| **Fire Golem** | 48 | 135 | 50 | Punch, fire bursts from the ground, raining fireballs, and a charge. Below half health it also leaps and roars | Optional, up in The Heart of the Cave. Stand between the glowing spots. Drops the Fire Staff. A rematch pays 25 |
 
-- **Health** is how many swings it takes with a plain match or a side weapon. The Blue-Hot Match does 2 damage a swing, so about half as many. The Storm Staff does 1, plus a zap of 2 on every third hit. Flare does 3 damage, and Fire Breath about 4 a second.
+- **Health** is how many swings it takes with a plain match or a side weapon. The Blue-Hot Match does 2 damage a swing, so about half as many. The Storm Staff does 1, plus a zap of 2 on every third hit. The Fire Staff does 1, plus 3 more from burning. Flare does 3 damage, and Fire Breath about 4 a second.
 - **Speed** is in pixels per second. Wick runs at 330.
 - **Beads** are for the first time you beat it. If the same one comes back, it pays half.
 - **Damage:** every hit from any enemy costs Wick one flame.
 
-To change a number, open the enemy's file in `enemies/` (Mother Moth is in `rooms/room_12.tscn`, and the Golem of Stone's file is `old_puddle.gd`, and `thunder_golem.gd` builds on it).
+To change a number, open the enemy's file in `enemies/` (Mother Moth is in `rooms/room_12.tscn`, and the Golem of Stone's file is `old_puddle.gd`, and the other golems build on it).

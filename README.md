@@ -61,7 +61,7 @@ Open the project in Godot, then:
 - `main.gd` changes rooms and handles saving, dying and restarting
 - `player/` Wick, and `gear.gd` with all the gear: what the smith and the fox sell, and the hidden accessories
 - `ENEMIES.md` a chart of every enemy and its numbers
-- `enemies/` Drips, moths, water bears, crystal spiders (they climb walls and ceilings), thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`), and the Thunder Golem
+- `enemies/` Drips, moths, water bears, crystal spiders (they climb walls and ceilings), thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`), and the Thunder, Ice, Wind and Fire Golems
 - `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, cracked walls with secrets behind them (`weak_wall`), singing crystals and their bridges, springy mushrooms, turning cogs, lifts, lasers and their levers, the signpost, the lantern
 - `world/decor.gd` and `world/motes.gd` plants, crystals and dust; pick a room's **Theme** in the Inspector
 - `rooms/` all the levels. After the village (`room_7`) comes `crossroads`, where one way goes to `room_8` and the other to `garden_1` and `garden_2`. After `room_8` come `crystal_1`, `crystal_2`, `mountain_1`, `mountain_2` (with `mountain_3`, the Thunder Golem's summit, up a wall you need claws for) and then `room_10`. The moth fight (`room_12`) is an extra room off `garden_2`

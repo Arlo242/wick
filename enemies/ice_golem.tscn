@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/ice_golem.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(118, 104)
+
+[node name="IceGolem" type="CharacterBody2D"]
+scale = Vector2(1.15, 1.15)
+z_index = 4
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1")
+max_health = 34
+beads = 35
+walk_speed = 125.0
+boss_name = "Ice Golem"
+hits_to_stun = 9
+stun_seconds = 2.2
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -52)
+shape = SubResource("body")
+
+[node name="Splash" type="CPUParticles2D" parent="."]
+position = Vector2(0, -60)
+emitting = false
+amount = 20
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+direction = Vector2(0, -1)
+spread = 90.0
+gravity = Vector2(0, 900)
+initial_velocity_min = 160.0
+initial_velocity_max = 420.0
+scale_amount_min = 4.0
+scale_amount_max = 9.0
+color = Color(0.7, 0.92, 1, 1)

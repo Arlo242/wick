@@ -31,6 +31,21 @@ const ITEMS := [
 		"adds": {"attack_reach": 26.0, "attack_wait": 0.06, "zap_damage": 2},
 	},
 	{
+		"id": "ice_staff", "seller": "nobody", "name": "Ice Staff", "price": 0, "slot": "main",
+		"about": "Long reach. Every third hit freezes an enemy solid.",
+		"adds": {"attack_reach": 26.0, "attack_wait": 0.06, "freeze_seconds": 2.5},
+	},
+	{
+		"id": "wind_staff", "seller": "nobody", "name": "Wind Staff", "price": 0, "slot": "main",
+		"about": "Blows enemies far back. Every third hit sends out a gust.",
+		"adds": {"attack_reach": 26.0, "attack_wait": 0.02, "gust_damage": 1, "blow_back": 1.3},
+	},
+	{
+		"id": "fire_staff", "seller": "nobody", "name": "Fire Staff", "price": 0, "slot": "main",
+		"about": "Long reach. Enemies you hit keep burning for a while.",
+		"adds": {"attack_reach": 26.0, "attack_wait": 0.06, "burns": 3},
+	},
+	{
 		"id": "spear", "seller": "smith", "name": "Toothpick Spear", "price": 25, "slot": "side",
 		"about": "Reaches much farther, but swings slower.",
 		"adds": {"attack_reach": 36.0, "attack_wait": 0.16},

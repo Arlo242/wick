@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
+[ext_resource type="Script" path="res://world/block.gd" id="2"]
+[ext_resource type="Script" path="res://world/door.gd" id="4"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
+[ext_resource type="Script" path="res://world/gate.gd" id="9"]
+[ext_resource type="PackedScene" path="res://enemies/wind_golem.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
+
+[node name="wind_den" type="Node2D"]
+script = ExtResource("1")
+title = "The Howling Hollow"
+room_size = Vector2(1560, 860)
+theme = "garden"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.66, 0.72, 0.66, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("5")
+room_size = Vector2(1560, 860)
+distance = 0.6
+color = Color(0.09, 0.14, 0.13, 1)
+pattern = 501
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("5")
+room_size = Vector2(1560, 860)
+distance = 0.35
+color = Color(0.12, 0.18, 0.16, 1)
+pattern = 511
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("5")
+room_size = Vector2(1560, 860)
+distance = 0.15
+color = Color(0.15, 0.23, 0.2, 1)
+pattern = 521
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(1560, 70)
+waxy_top = false
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 590)
+waxy_top = false
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1500, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 410)
+waxy_top = false
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(0, 660)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(1560, 200)
+
+[node name="GateBehind" type="StaticBody2D" parent="."]
+position = Vector2(1500, 480)
+collision_mask = 0
+script = ExtResource("9")
+size = Vector2(40, 180)
+waits_for = "boss"
+starts_open = true
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(1530, 480)
+script = ExtResource("4")
+goes_to = "res://rooms/room_10.tscn"
+arrive_at = "FromHollow"
+
+[node name="FromWinds" type="Marker2D" parent="."]
+position = Vector2(1450, 660)
+
+[node name="Candle1" parent="." instance=ExtResource("6")]
+position = Vector2(230, 660)
+tall = 30.0
+
+[node name="Candle2" parent="." instance=ExtResource("6")]
+position = Vector2(620, 660)
+tall = 22.0
+
+[node name="Candle3" parent="." instance=ExtResource("6")]
+position = Vector2(980, 660)
+tall = 28.0
+
+[node name="Candle4" parent="." instance=ExtResource("6")]
+position = Vector2(1380, 660)
+tall = 34.0
+
+[node name="WindGolem" parent="." instance=ExtResource("12")]
+position = Vector2(460, 660)
+
+[node name="Staff" parent="." instance=ExtResource("treasure")]
+position = Vector2(780, 660)
+holds = "wind_staff"
+waits_for = "boss"

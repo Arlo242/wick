@@ -130,7 +130,7 @@ size = Vector2(280, 30)
 position = Vector2(3240, 70)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(60, 510)
+size = Vector2(60, 140)
 waxy_top = false
 
 [node name="DoorToCrossroads" type="Area2D" parent="."]
@@ -266,3 +266,63 @@ arrive_at = "FromFrozen"
 
 [node name="FromCrystals" type="Marker2D" parent="."]
 position = Vector2(3190, 760)
+
+[node name="RightWallLow" type="StaticBody2D" parent="."]
+position = Vector2(3240, 390)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 190)
+waxy_top = false
+
+[node name="VaultBack" type="StaticBody2D" parent="."]
+position = Vector2(3292, 210)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(8, 180)
+waxy_top = false
+
+[node name="VaultStep1" type="StaticBody2D" parent="."]
+position = Vector2(2590, 640)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(120, 30)
+
+[node name="VaultStep2" type="StaticBody2D" parent="."]
+position = Vector2(2770, 515)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(120, 30)
+
+[node name="VaultLedge" type="StaticBody2D" parent="."]
+position = Vector2(2950, 390)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(290, 30)
+
+[node name="IceVault" type="StaticBody2D" parent="."]
+position = Vector2(3205, 210)
+collision_mask = 0
+script = ExtResource("15")
+size = Vector2(35, 180)
+
+[node name="DoorToVault" type="Area2D" parent="."]
+position = Vector2(3262, 210)
+script = ExtResource("4")
+goes_to = "res://rooms/ice_den.tscn"
+arrive_at = "FromFrozen"
+size = Vector2(25, 180)
+
+[node name="FromVault" type="Marker2D" parent="."]
+position = Vector2(3130, 390)
+
+[node name="HintVault" type="Label" parent="."]
+offset_left = 2830.0
+offset_top = 230.0
+offset_right = 3190.0
+offset_bottom = 290.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Something huge is asleep in the ice."
+horizontal_alignment = 1

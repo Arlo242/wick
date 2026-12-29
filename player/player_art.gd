@@ -177,7 +177,7 @@ func _draw_weapon(top: float) -> void:
 		if player.throws():
 			outer.clear()
 		var fade := 1.0 - t * 0.6
-		var slash: Color = {"blue_match": Color(0.35, 0.68, 1.0), "storm_staff": Color(0.85, 0.7, 1.0), "spear": Color(0.95, 0.86, 0.6), "needle": Color(0.8, 0.88, 1.0)}.get(player.weapon(), Color(1.0, 0.62, 0.2))
+		var slash: Color = {"blue_match": Color(0.35, 0.68, 1.0), "storm_staff": Color(0.85, 0.7, 1.0), "ice_staff": Color(0.6, 0.9, 1.0), "wind_staff": Color(0.6, 1.0, 0.8), "fire_staff": Color(1.0, 0.4, 0.12), "spear": Color(0.95, 0.86, 0.6), "needle": Color(0.8, 0.88, 1.0)}.get(player.weapon(), Color(1.0, 0.62, 0.2))
 		if not outer.is_empty():
 			draw_colored_polygon(outer + inner, Color(slash, fade * 0.85))
 			draw_polyline(outer, Color(1.0, 0.95, 0.75, fade), 3.0)

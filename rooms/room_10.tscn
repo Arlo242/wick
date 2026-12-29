@@ -180,3 +180,38 @@ size = Vector2(140, 30)
 [node name="Treasure" parent="." instance=ExtResource("treasure")]
 position = Vector2(1250, 400)
 holds = "ember_ring"
+
+[node name="HollowRock" type="StaticBody2D" parent="."]
+position = Vector2(760, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 230)
+waxy_top = false
+
+[node name="HollowLedge" type="StaticBody2D" parent="."]
+position = Vector2(820, 270)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(240, 30)
+
+[node name="DoorToHollow" type="Area2D" parent="."]
+position = Vector2(805, 90)
+script = ExtResource("4")
+goes_to = "res://rooms/wind_den.tscn"
+arrive_at = "FromWinds"
+size = Vector2(25, 180)
+
+[node name="FromHollow" type="Marker2D" parent="."]
+position = Vector2(930, 270)
+
+[node name="HintHollow" type="Label" parent="."]
+offset_left = 840.0
+offset_top = 310.0
+offset_right = 1140.0
+offset_bottom = 370.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "The wind howls from up here."
+horizontal_alignment = 1

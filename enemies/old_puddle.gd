@@ -18,6 +18,7 @@ extends CharacterBody2D
 ## Wax beads dropped when beaten. The smith takes these as money.
 @export var beads := 25
 @export var walk_speed := 120.0
+@export var charge_speed := 760.0
 @export var boss_name := "Golem of Stone"
 ## The fight starts when Wick comes this close.
 @export var wakes_from := 620.0
@@ -149,9 +150,32 @@ func _physics_process(delta: float) -> void:
 			if time_up:
 				harmless = false  # after a stun, Wick gets a moment to back away
 				_start("walk", 0.9 * hurry)
+		"brace":
+			velocity.x = 0.0
+			if time_up:
+				facing = signf(player.global_position.x - global_position.x)
+				Sfx.play("roar")
+				_start("charge", 1.1)
+		"charge":
+			velocity.x = facing * charge_speed
+			get_tree().call_group("main", "add_shake", 2.5)
+			if is_on_wall() and state_left < 1.0:
+				# Runs into the wall: a good moment to hit it
+				Sfx.play("thud")
+				get_tree().call_group("main", "add_shake", 10.0)
+				velocity.x = -facing * 150.0
+				_start("rest", 1.5 * hurry)
+			elif time_up:
+				_start("rest", 0.9 * hurry)
 		_:
 			_other_state(player, delta, hurry, time_up)
 	move_and_slide()
+
+
+## Crouches down, then rushes across the room. Only some golems do this.
+func _brace(hurry: float) -> void:
+	Sfx.play("thud")
+	_start("brace", 0.75 * hurry)
 
 
 ## For attacks that only another golem has.
@@ -435,7 +459,7 @@ func _move_body(delta: float) -> void:
 	var want_jaw := 0.0
 	if state == "roar":
 		want_jaw = 1.0 + sin(time * 40.0) * 0.12
-	elif state in ["punch_out", "pound_up", "leap", "call", "charge"]:
+	elif state in ["punch_out", "pound_up", "leap", "call", "charge", "blow"]:
 		want_jaw = 0.55
 	jaw = lerpf(jaw, want_jaw, 1.0 - exp(-14.0 * delta))
 	var ease_by := 1.0 - exp(-quick * delta)
@@ -446,7 +470,17 @@ func _move_body(delta: float) -> void:
 	droop = lerpf(droop, want_droop, 1.0 - exp(-8.0 * delta))
 
 
+## Poses for the moves that only some golems have.
 func _other_pose(_front: Vector2, _back: Vector2) -> Dictionary:
+	match state:
+		"call", "call_out":
+			return {"front": Vector2(facing * 44.0, -172), "back": Vector2(-facing * 44.0, -172), "lean": sin(time * 30.0) * 2.0, "crouch": 0.0, "quick": 9.0}
+		"brace":
+			return {"front": Vector2(facing * 40.0, -20), "back": Vector2(-facing * 84.0, -50), "lean": facing * 14.0 + sin(time * 45.0) * 3.0, "crouch": 1.0, "quick": 9.0}
+		"charge":
+			return {"front": Vector2(facing * 84.0, -84), "back": Vector2(facing * 60.0, -40), "lean": facing * 34.0, "crouch": 0.6, "quick": 16.0}
+		"blow":
+			return {"front": Vector2(facing * 96.0, -88 + sin(time * 24.0) * 10.0), "back": Vector2(facing * 70.0, -60 - sin(time * 24.0) * 10.0), "lean": facing * 12.0, "crouch": 0.2, "quick": 12.0}
 	return {}
 
 

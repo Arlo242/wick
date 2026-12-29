@@ -1,12 +1,14 @@
 extends Node2D
 ## Things the boss sends at Wick. A "wave" slides along the ground, so jump
-## it. A "rock" flies in an arc and shatters when it lands.
+## it. A "rock" flies in an arc and shatters when it lands. "look" can make the
+## rock an "icicle" or a "fireball".
 
 var velocity := Vector2.ZERO
 var kind := "wave"
 var time_left := 2.5
 var time := 0.0
 var broken := false
+var look := "rock"
 var hang := 0.0             # a rock shakes in the roof for this long, then falls
 var color := Color(0.3, 0.7, 0.92)
 
@@ -53,6 +55,12 @@ func _break() -> void:
 
 
 func _draw() -> void:
+	if look == "icicle" and not broken:
+		_draw_icicle()
+		return
+	if look == "fireball" and not broken:
+		_draw_fireball()
+		return
 	if kind == "rock":
 		_draw_rock()
 		return
@@ -85,3 +93,22 @@ func _draw_rock() -> void:
 	draw_colored_polygon(outside, Color(0.21, 0.22, 0.29))
 	draw_colored_polygon(inside, Color(0.42, 0.45, 0.56))
 	draw_circle(Vector2(-5, -7), 6.0, Color(0.55, 0.58, 0.68))
+
+
+func _draw_icicle() -> void:
+	var sway := 0.0
+	if hang > 0.0:
+		sway = sin(time * 50.0) * 2.5
+		for i in 5:
+			var fall := fmod(time * 1.6 + i / 5.0, 1.0)
+			draw_circle(Vector2(sin(i * 9.0) * 12.0, 40.0 + fall * 420.0), 2.5, Color(0.8, 0.95, 1.0, 0.7 * (1.0 - fall)))
+	draw_colored_polygon(PackedVector2Array([Vector2(sway - 17, -46), Vector2(sway + 17, -46), Vector2(sway + 8, 0), Vector2(sway, 36), Vector2(sway - 8, 0)]), Color(0.5, 0.78, 0.96))
+	draw_colored_polygon(PackedVector2Array([Vector2(sway - 11, -44), Vector2(sway - 1, -44), Vector2(sway - 1, 26), Vector2(sway - 6, 0)]), Color(0.86, 0.97, 1.0))
+
+
+func _draw_fireball() -> void:
+	for i in 6:
+		var back := -velocity.normalized() * i * 9.0
+		draw_circle(back + Vector2(sin(time * 20.0 + i) * i, 0), 21.0 - i * 3.0, Color(1.0, 0.3 + i * 0.05, 0.1, 0.55 - i * 0.07))
+	draw_circle(Vector2.ZERO, 17.0, Color(1.0, 0.55, 0.15))
+	draw_circle(Vector2.ZERO, 10.0, Color(1.0, 0.92, 0.6))

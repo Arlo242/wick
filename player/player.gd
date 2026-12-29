@@ -47,10 +47,16 @@ signal died
 @export var flare_wait := 0.5
 @export var flare_size := 1.0
 
-@export_group("Storm Staff")
-@export var zap_damage := 0   # more than 0 while the staff is in Wick's hand
+@export_group("Staffs")
+## These are only more than 0 while that staff is in Wick's hand.
+@export var zap_damage := 0
+@export var freeze_seconds := 0.0
+@export var gust_damage := 0
+@export var blow_back := 0.0
+@export var burns := 0
 @export var zap_reach := 300.0
-@export var hits_to_zap := 3
+@export var gust_reach := 380.0
+@export var hits_to_zap := 3  # every third hit does the staff's trick
 
 @export_group("Fire breath spell")
 @export var can_breathe := 0  # 1 once the shaman on the mountain has taught it
@@ -87,7 +93,7 @@ var dash_cooldown := 0.0
 var dash_ready := true      # one dash per jump, back when you land
 var air_jump_ready := true  # one extra jump, back when you land or bounce
 var flare_cooldown := 0.0
-var storm := 0              # hits since the staff last zapped
+var storm := 0              # hits since the staff last did its trick
 var breathing := false
 var breath_time := 0.0      # how much longer the last ember burns
 var burn_wait := 0.0
@@ -349,13 +355,60 @@ func _throw() -> void:
 func strike(target: Node, direction: Vector2) -> void:
 	if "embers_per_hit" in target:
 		_collect_embers(target)
-	target.take_hit(attack_damage, direction)
-	if zap_damage > 0 and "embers_per_hit" in target:
+	target.take_hit(attack_damage, direction * (1.0 + blow_back))
+	if target.is_in_group("zappable"):
+		if burns > 0 and not target.dead:
+			_put_effect(target, "burn", burns)
 		storm += 1
 		if storm >= hits_to_zap:
 			storm = 0
-			_zap(target)
+			if zap_damage > 0:
+				_zap(target)
+			if freeze_seconds > 0.0 and not target.dead:
+				_freeze(target)
+			if gust_damage > 0:
+				_gust(direction)
 	get_tree().call_group("main", "add_shake", 3.0)
+
+
+## Golems are too big to freeze, so the cold just hurts them a bit more.
+func _freeze(target: Node2D) -> void:
+	Sfx.play("clink")
+	if "hits_to_stun" in target:
+		target.take_hit(2, Vector2.ZERO)
+	else:
+		_put_effect(target, "ice", freeze_seconds)
+
+
+## Burning or being frozen sits on the enemy as its own little node.
+func _put_effect(target: Node2D, kind: String, amount: float) -> void:
+	var old := target.get_node_or_null("Effect_" + kind)
+	if old:
+		old.left = amount
+		return
+	var effect := Node2D.new()
+	effect.set_script(preload("res://player/effect.gd"))
+	effect.name = "Effect_" + kind
+	effect.kind = kind
+	effect.left = amount
+	target.add_child(effect)
+
+
+## A gust of wind rolls on from Wick and throws back everything in its way.
+func _gust(direction: Vector2) -> void:
+	Sfx.play("breath")
+	var middle := global_position + Vector2(0, -28)
+	for node: Node2D in get_tree().get_nodes_in_group("zappable"):
+		var gap: Vector2 = node.global_position + Vector2(0, -24) - middle
+		var ahead := gap.dot(direction)
+		if ahead > 0.0 and ahead < gust_reach and absf(gap.dot(direction.orthogonal())) < 80.0 and not node.dead and not node.get("harmless"):
+			node.take_hit(gust_damage, direction * (1.0 + blow_back * 1.5))
+	var wind := Node2D.new()
+	wind.set_script(preload("res://player/gust.gd"))
+	wind.position = middle
+	wind.rotation = direction.angle()
+	wind.reach = gust_reach
+	get_parent().add_child(wind)
 
 
 ## Lightning jumps from the thing Wick hit to up to three others close by. If it
@@ -487,7 +540,7 @@ func _check_enemies() -> void:
 	if safe_left > 0.0:
 		return
 	for enemy in hurtbox.get_overlapping_bodies():
-		if enemy.has_method("take_hit") and not enemy.dead and not enemy.get("harmless"):
+		if enemy.has_method("take_hit") and not enemy.dead and not enemy.get("harmless") and not enemy.is_in_group("frozen"):
 			hurt_from(enemy.global_position.x)
 			return
 
