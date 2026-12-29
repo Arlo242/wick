@@ -27,8 +27,8 @@ const ITEMS := [
 	},
 	{
 		"id": "hammer", "seller": "smith", "name": "Matchbox Hammer", "price": 55, "slot": "main",
-		"about": "Slow, but it hits three times as hard and knocks enemies back.",
-		"adds": {"attack_damage": 2, "attack_wait": 0.3, "blow_back": 0.7},
+		"about": "A bit slow, but it hits twice as hard and knocks enemies back.",
+		"adds": {"attack_damage": 1, "attack_wait": 0.15, "blow_back": 0.7},
 	},
 	{
 		"id": "storm_staff", "seller": "nobody", "name": "Storm Staff", "price": 0, "slot": "main",
