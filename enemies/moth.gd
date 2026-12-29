@@ -11,10 +11,14 @@ extends CharacterBody2D
 @export var sees_from := 400.0
 ## How far a hit throws it back. Big moths are hard to push.
 @export var thrown_back := 420.0
+## A purple orb that circles the moth and hurts. When Wick is above the moth it
+## rushes to the top, so nobody can keep bouncing there.
+@export var orb := false
 
 var dead := false
 var flash := 0.0
 var time := 0.0
+var orb_angle := 0.0
 var home := Vector2.ZERO
 
 
@@ -36,6 +40,23 @@ func _physics_process(delta: float) -> void:
 	wish.y += sin(time * 5.0) * 60.0
 	velocity = velocity.move_toward(wish, 420.0 * delta)
 	move_and_slide()
+	if orb and player:
+		_move_orb(delta, player)
+
+
+func _move_orb(delta: float, player: Node2D) -> void:
+	var wick := player.global_position + Vector2(0, -25)
+	var way := wick - global_position
+	if way.y < -30.0 and absf(way.x) < 130.0 and way.length() < 260.0:
+		orb_angle = rotate_toward(orb_angle, way.angle(), 5.5 * delta)
+	else:
+		orb_angle += 2.2 * delta
+	if not player.dead and wick.distance_to(to_global(_orb_spot())) < 36.0:
+		player.hurt_from(to_global(_orb_spot()).x)
+
+
+func _orb_spot() -> Vector2:
+	return Vector2.from_angle(orb_angle) * 42.0
 
 
 func _process(delta: float) -> void:
@@ -64,6 +85,14 @@ func take_hit(damage: int, direction: Vector2) -> void:
 
 
 func _draw() -> void:
+	if orb and not dead:
+		for i in 6:
+			var behind := Vector2.from_angle(orb_angle - (6 - i) * 0.13) * 42.0
+			draw_circle(behind, 2.0 + i * 0.6, Color(0.6, 0.25, 1.0, 0.08 + i * 0.05))
+		draw_circle(_orb_spot(), 11.0 + sin(time * 6.0), Color(0.6, 0.25, 1.0, 0.3))
+		draw_circle(_orb_spot(), 7.5, Color(0.55, 0.2, 0.95))
+		draw_circle(_orb_spot(), 4.5, Color(0.78, 0.5, 1.0))
+		draw_circle(_orb_spot() + Vector2(-1.5, -2), 1.8, Color(1, 0.92, 1))
 	var flap := sin(time * 20.0) * 0.45 + 0.65
 	var wing := Color(0.62, 0.56, 0.74).lerp(Color.WHITE, flash)
 	var edge := Color(0.86, 0.8, 0.95)

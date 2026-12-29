@@ -1,9 +1,9 @@
 extends ColorRect
-## The box at the top of the screen for talking, shopping and changing gear.
+## The box at the top of the screen for talking and shopping.
 
 const Gear := preload("res://player/gear.gd")
 
-var mode := "talk"          # "talk", "shop" or "equip"
+var mode := "talk"          # "talk" or "shop"
 var lines: PackedStringArray = []
 var line := 0
 var shop_after := ""        # whose shop opens when the talking is done
@@ -19,23 +19,6 @@ func start(who: String, words: PackedStringArray, shop: String) -> void:
 	lines = words
 	line = 0
 	shop_after = shop
-	_refresh()
-
-
-## The menu for putting gear on and taking it off.
-func start_equip(saved: bool) -> void:
-	var news := "Game saved. " if saved else "The game could not be saved. "
-	_open("Resting")
-	var owned := Gear.ITEMS.filter(func(item: Dictionary) -> bool:
-		return player.gear.has(item.id) and not item.has("always_on"))
-	if owned.is_empty():
-		mode = "talk"
-		lines = [news + "Your flames are full again."]
-		line = 0
-		shop_after = ""
-	else:
-		_open_menu("equip", owned)
-		remark = news + "You can change your gear here."
 	_refresh()
 
 
@@ -73,9 +56,9 @@ func _open(who: String) -> void:
 	show()
 
 
-func _open_menu(new_mode: String, new_items: Array) -> void:
-	mode = new_mode
-	items = new_items
+func _open_shop() -> void:
+	mode = "shop"
+	items = _things_for_sale()
 	choice = 0
 	remark = ""
 
@@ -93,17 +76,15 @@ func _choose() -> void:
 		if line < lines.size():
 			Sfx.play("talk")
 		elif shop_after != "":
-			_open_menu("shop", _things_for_sale())
+			_open_shop()
 		else:
 			close()
 			return
 	elif choice >= items.size():
 		close()
 		return
-	elif mode == "shop":
-		_buy(items[choice])
 	else:
-		_swap(items[choice])
+		_buy(items[choice])
 	_refresh()
 
 
@@ -127,17 +108,8 @@ func _things_for_sale() -> Array:
 		return item.seller == shop_after and (not item.has("needs") or player.gear.has(item.needs)))
 
 
-func _swap(item: Dictionary) -> void:
-	if player.swap_gear(item):
-		get_tree().get_first_node_in_group("main").save_at_lantern()
-		remark = "You put it on." if player.worn.has(item.id) else "You took it off."
-		Sfx.play("heal")
-	else:
-		remark = "You can only wear %d at once. Take something off first." % Gear.SLOTS
-		Sfx.play("fizzle")
-
-
 func _refresh() -> void:
+	_make_room(items.size() + 1 if mode == "shop" else 1)
 	if mode == "talk":
 		$Words.text = lines[line]
 		$Help.text = "E or Space: next      Esc: leave"
@@ -147,14 +119,19 @@ func _refresh() -> void:
 		text += (">  " if i == choice else "    ") + items[i].name + "   " + _note(items[i]) + "\n"
 	text += (">  " if choice == items.size() else "    ") + "Leave"
 	$Words.text = text
-	if mode == "equip":
-		$Name.text = "Your gear   (wearing %d of %d)" % [player.slots_used(), Gear.SLOTS]
 	var about: String = "" if choice >= items.size() else items[choice].about
-	var verb := "buy" if mode == "shop" else "put on or take off"
-	$Help.text = (remark if remark != "" else about) + "\nUp / Down: choose      E or Space: %s      Esc: leave" % verb
+	$Help.text = (remark if remark != "" else about) + "\nUp / Down: choose      E or Space: buy      Esc: leave"
+
+
+## The box grows when there is a lot to choose from.
+func _make_room(rows: int) -> void:
+	var more := maxi(rows - 5, 0) * 29.0
+	size.y = 260.0 + more
+	$Edge.position.y = 256.0 + more
+	$Words.size.y = 146.0 + more
+	$Help.position.y = 198.0 + more
 
 
 func _note(item: Dictionary) -> String:
-	if mode == "equip":
-		return "(wearing)" if player.worn.has(item.id) else ""
-	return "(yours)" if player.gear.has(item.id) else "(%d beads)" % item.price
+	var kind: String = Gear.SLOT_NAMES[item.slot].to_lower() + ", " if item.has("slot") else ""
+	return "(%s%s)" % [kind, "yours" if player.gear.has(item.id) else "%d beads" % item.price]

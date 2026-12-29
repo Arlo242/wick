@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://enemies/moth.tscn" id="10"]
 [ext_resource type="Script" path="res://world/bounce_cap.gd" id="30"]
 [ext_resource type="PackedScene" path="res://enemies/thorn_flower.tscn" id="33"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
 
 [node name="garden_1" type="Node2D"]
 script = ExtResource("1")
@@ -177,3 +178,12 @@ theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
 theme_override_font_sizes/font_size = 20
 text = "Swing at the seeds\nto bat them back."
 horizontal_alignment = 1
+
+[node name="TreasureLedge" type="StaticBody2D" parent="."]
+position = Vector2(370, 590)
+script = ExtResource("2")
+size = Vector2(160, 30)
+
+[node name="Treasure" parent="." instance=ExtResource("treasure")]
+position = Vector2(450, 590)
+holds = "petal_shoes"

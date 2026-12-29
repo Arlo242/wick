@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://enemies/moth.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://world/dash_gift.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://enemies/water_bear.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
 
 [node name="room_3" type="Node2D"]
 script = ExtResource("1")
@@ -198,3 +199,12 @@ horizontal_alignment = 1
 
 [node name="WaterBear1" parent="." instance=ExtResource("13")]
 position = Vector2(2950, 690)
+
+[node name="TreasureLedge" type="StaticBody2D" parent="."]
+position = Vector2(865, 545)
+script = ExtResource("2")
+size = Vector2(110, 30)
+
+[node name="Treasure" parent="." instance=ExtResource("treasure")]
+position = Vector2(920, 545)
+holds = "moth_ribbon"

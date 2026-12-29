@@ -1,32 +1,63 @@
 extends RefCounted
-## Everything the villagers sell. Change a price or add your own here.
+## Everything Wick can own. Change a price or add your own here.
 ## "adds" is a list of player numbers and how much each one goes up.
+## "slot" says where it goes: "main" (main weapon), "side" (side weapon),
+## "armor" or "accessory". Slots can only be changed at a lit lantern.
+## A weapon only counts while it is in Wick's hand.
+## Anything "always_on" needs no slot and works by itself.
+## A weapon that "throws" shoots something (player/thrown.gd).
 ## Something with "needs" stays hidden until Wick has the thing it names.
-## Most gear has to be put on at a lit lantern. Anything "always_on" works by itself.
 
-## How many pieces Wick can wear at once.
-const SLOTS := 2
+## How many of each kind Wick can carry at once.
+const SLOTS := {"main": 1, "side": 1, "armor": 1, "accessory": 2}
+const SLOT_NAMES := {"main": "Main weapon", "side": "Side weapon", "armor": "Armor", "accessory": "Accessory"}
 
 const ITEMS := [
 	{
-		"id": "blue_match", "seller": "smith", "name": "Blue-Hot Match", "price": 60,
-		"about": "Every swing hurts twice as much. Always in use.",
-		"always_on": true,
-		"thanks": "Sold! It's in your hand already.",
+		"id": "match", "seller": "nobody", "name": "Matchstick", "price": 0, "slot": "main",
+		"about": "Your trusty match. You have it from the start.",
+		"at_start": true,
+		"adds": {},
+	},
+	{
+		"id": "blue_match", "seller": "smith", "name": "Blue-Hot Match", "price": 60, "slot": "main",
+		"about": "Every swing hurts twice as much.",
 		"adds": {"attack_damage": 1},
 	},
 	{
-		"id": "thick_wax", "seller": "smith", "name": "Thick Wax Armor", "price": 50,
+		"id": "spear", "seller": "smith", "name": "Toothpick Spear", "price": 25, "slot": "side",
+		"about": "Reaches much farther, but swings slower.",
+		"adds": {"attack_reach": 36.0, "attack_wait": 0.16},
+	},
+	{
+		"id": "needle", "seller": "smith", "name": "Sewing Needle", "price": 20, "slot": "side",
+		"about": "Very quick swings, but you have to get close.",
+		"adds": {"attack_reach": -16.0, "attack_wait": -0.14},
+	},
+	{
+		"id": "hairpin", "seller": "smith", "name": "Hairpin Boomerang", "price": 30, "slot": "side",
+		"about": "Flies out and comes back, and can hit both ways.",
+		"throws": true,
+		"adds": {"attack_wait": 0.13},
+	},
+	{
+		"id": "bow", "seller": "smith", "name": "Thread Bow", "price": 40, "slot": "side",
+		"about": "Shoots arrows a long way. Up and down work too.",
+		"throws": true,
+		"adds": {"attack_wait": 0.23},
+	},
+	{
+		"id": "thick_wax", "seller": "smith", "name": "Thick Wax Armor", "price": 50, "slot": "armor",
 		"about": "Two more flames of health.",
 		"adds": {"max_health": 2},
 	},
 	{
-		"id": "ember_pouch", "seller": "smith", "name": "Ember Pouch", "price": 30,
+		"id": "ember_pouch", "seller": "smith", "name": "Ember Pouch", "price": 30, "slot": "accessory",
 		"about": "Carry three more embers.",
 		"adds": {"max_embers": 3},
 	},
 	{
-		"id": "quick_wick", "seller": "smith", "name": "Quick Wick", "price": 20,
+		"id": "quick_wick", "seller": "smith", "name": "Quick Wick", "price": 20, "slot": "accessory",
 		"about": "Heal almost twice as fast.",
 		"adds": {"heal_seconds": -0.35},
 	},
@@ -44,7 +75,48 @@ const ITEMS := [
 		"thanks": "The fox breathes on your flame. Your Flare is Fox Fire now!",
 		"adds": {"flare_damage": 2, "flare_size": 0.4},
 	},
-	# Nobody sells these two. Wick gets them by beating candle keepers.
+	# Nobody sells these. They are hidden around the cave (world/treasure.tscn).
+	{
+		"id": "lucky_button", "seller": "nobody", "name": "Lucky Button", "price": 0, "slot": "accessory",
+		"about": "Every enemy you beat drops one more bead.",
+		"adds": {"extra_beads": 1},
+	},
+	{
+		"id": "thimble", "seller": "nobody", "name": "Thimble Helmet", "price": 0, "slot": "accessory",
+		"about": "After a hit, you stay safe for longer.",
+		"adds": {"safe_seconds_after_hurt": 0.6},
+	},
+	{
+		"id": "moth_ribbon", "seller": "nobody", "name": "Moth Ribbon", "price": 0, "slot": "accessory",
+		"about": "You can dash again much sooner.",
+		"adds": {"dash_wait": -0.2},
+	},
+	{
+		"id": "jelly_bell", "seller": "nobody", "name": "Jelly Bell", "price": 0, "slot": "accessory",
+		"about": "Bounce higher when you swing down on something.",
+		"adds": {"bounce_speed": 110.0},
+	},
+	{
+		"id": "petal_shoes", "seller": "nobody", "name": "Petal Shoes", "price": 0, "slot": "accessory",
+		"about": "Run faster.",
+		"adds": {"run_speed": 45.0},
+	},
+	{
+		"id": "gear_claws", "seller": "nobody", "name": "Clockwork Claws", "price": 0, "slot": "accessory",
+		"about": "Hold on to walls, and jump off them.",
+		"adds": {"wall_jumps": 1},
+	},
+	{
+		"id": "warm_coal", "seller": "nobody", "name": "Warm Coal", "price": 0, "slot": "accessory",
+		"about": "Your Flare does one more damage.",
+		"adds": {"flare_damage": 1},
+	},
+	{
+		"id": "ember_ring", "seller": "nobody", "name": "Ember Ring", "price": 0, "slot": "accessory",
+		"about": "Healing uses one ember less.",
+		"adds": {"embers_to_heal": -1},
+	},
+	# Nobody sells these two either. Wick gets them by beating candle keepers.
 	{
 		"id": "keeper_flame_1", "seller": "nobody", "name": "Keeper's Flame", "price": 0,
 		"about": "One more flame.",
@@ -58,3 +130,15 @@ const ITEMS := [
 		"adds": {"max_health": 1},
 	},
 ]
+
+
+static func find(id: String) -> Dictionary:
+	for item in ITEMS:
+		if item.id == id:
+			return item
+	return {}
+
+
+## What Wick carries in a new game.
+static func slots_at_start() -> Dictionary:
+	return {"main": ["match"], "side": [""], "armor": [""], "accessory": ["", ""]}

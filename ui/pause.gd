@@ -161,6 +161,10 @@ func _keys() -> Array:
 		["Aim a swing", "Hold up or down"],
 		["Heal", "Hold F or C" + cost],
 	]
+	if player.slots.side[0] != "":
+		keys.append(["Switch weapon", "Q"])
+	if player.wall_jumps > 0:
+		keys.append(["Wall jump", "Push against a wall, then jump"])
 	if player.can_dash:
 		keys.append(["Dash", "V, K or right click"])
 	if player.can_cast:
@@ -176,7 +180,7 @@ func _box() -> Rect2:
 	var high: float = 150.0 + PAGES[page][1].size() * ROW
 	if page == "controls":
 		wide = 680.0
-		high += _keys().size() * 38.0 + 14.0
+		high += _keys().size() * 36.0 + 14.0
 	elif page == "sure":
 		high += 44.0
 	return Rect2((size - Vector2(wide, high)) * 0.5, Vector2(wide, high))
@@ -204,7 +208,7 @@ func _draw() -> void:
 		for key in _keys():
 			_write(key[0], Vector2(box.position.x + 60, y), 21, GREY)
 			_write(key[1], Vector2(box.position.x + 250, y), 21, CREAM)
-			y += 38.0
+			y += 36.0
 	elif page == "sure":
 		_write("This erases your saved game for good.", Vector2(box.position.x, box.position.y + 118), 21, CREAM, box.size.x)
 	for i in PAGES[page][1].size():

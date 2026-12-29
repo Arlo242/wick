@@ -40,6 +40,9 @@ func _process(delta: float) -> void:
 	camera.position = player.position + Vector2(player.facing * 60.0, -60.0)
 	if player.position.y > room.room_size.y + 200.0:
 		player.place_at(player.last_safe_spot)  # fell out of the room somehow
+	if player.position.y < 10.0:
+		# No climbing out over the edge of a room
+		player.position.x = clampf(player.position.x, 20.0, room.room_size.x - 20.0)
 	shake = move_toward(shake, 0.0, delta * 30.0)
 	camera.offset = Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
 
@@ -76,7 +79,7 @@ func enemy_beaten(enemy: Node) -> void:
 	if is_finished("beat " + enemy.name):
 		beads = maxi(int(beads / 2.0), 1)
 	finish("beat " + enemy.name)
-	player.add_beads(beads)
+	player.add_beads(beads + player.extra_beads)
 
 
 ## Doors call this. "entry" is the name of a Marker2D inside the new room.

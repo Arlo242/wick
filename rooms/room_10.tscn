@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://enemies/drip.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://enemies/moth.tscn" id="10"]
 [ext_resource type="Script" path="res://world/updraft.gd" id="22"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
 
 [node name="room_10" type="Node2D"]
 script = ExtResource("1")
@@ -170,3 +171,12 @@ theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
 theme_override_font_sizes/font_size = 20
 text = "Jump into the warm wind. It will carry you up."
 horizontal_alignment = 1
+
+[node name="TreasureLedge" type="StaticBody2D" parent="."]
+position = Vector2(1180, 400)
+script = ExtResource("2")
+size = Vector2(140, 30)
+
+[node name="Treasure" parent="." instance=ExtResource("treasure")]
+position = Vector2(1250, 400)
+holds = "ember_ring"

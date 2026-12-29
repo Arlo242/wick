@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://world/backdrop.gd" id="5"]
 [ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://enemies/drip.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
 
 [node name="room_1" type="Node2D"]
 script = ExtResource("1")
@@ -211,3 +212,12 @@ theme_override_font_sizes/font_size = 20
 text = "Hits give you embers
 Hurt? Hold F or C to heal"
 horizontal_alignment = 1
+
+[node name="TreasureLedge" type="StaticBody2D" parent="."]
+position = Vector2(1900, 360)
+script = ExtResource("2")
+size = Vector2(130, 30)
+
+[node name="Treasure" parent="." instance=ExtResource("treasure")]
+position = Vector2(1965, 360)
+holds = "lucky_button"

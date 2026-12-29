@@ -15,7 +15,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if $Talk.use_input(event) or $Map.use_input(event) or $Paused.use_input(event):
+	if $Talk.use_input(event) or $Inventory.use_input(event) or $Map.use_input(event) or $Paused.use_input(event):
 		return
 	# At the end, R starts the game again. While playing, use the pause screen.
 	if game_finished and event.is_action_pressed("restart"):
@@ -48,7 +48,7 @@ func start_talk(who: String, words: PackedStringArray, shop: String) -> void:
 ## Lit lanterns call this.
 func start_equip(saved: bool) -> void:
 	_hide_message()
-	$Talk.start_equip(saved)
+	$Inventory.start(saved)
 
 
 func show_title(text: String) -> void:

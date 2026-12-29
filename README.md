@@ -18,6 +18,7 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Dash (after you find it in room 3) | V, K or right mouse button |
 | Flare spell (after you beat the Golem of Stone, uses 3 embers) | E, L or B (E talks instead when you stand by someone) |
 | Heal (stand still, uses 3 embers) | Hold F or C |
+| Switch between main and side weapon | Q |
 | Talk to someone, or rest at a lit lantern | E, Enter, Up or W |
 | Double jump (won from the moths) | Jump again in the air |
 | Map (fills in as you explore) | M or Tab |
@@ -26,7 +27,9 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Start again (erases your save) | Esc, then **Start again** |
 
 Lit lanterns are the only places that save the game. Resting at one also fills
-your flames. If you run out of flames, you wake up at the last lantern you used.
+your flames, and opens your inventory: a main weapon, a side
+weapon, armor and 2 accessories.
+That is the only place to change them. If you run out of flames, you wake up at the last lantern you used.
 
 Every hit on an enemy gives you an ember. Three embers can heal one flame.
 
@@ -49,12 +52,13 @@ Open the project in Godot, then:
 - **The levels:** open any scene in the `rooms/` folder. Drag platforms around, press Ctrl+D to copy one, and change its `size` in the Inspector.
 - **Villagers:** open `rooms/room_7.tscn` (or `room_9.tscn` for the fox), click a villager, and change their name, words and colors in the Inspector.
 - **The music:** open `music.gd`. The top explains how to write a tune, and every note is there to change.
+- **Hidden accessories:** drag `world/treasure.tscn` into a room and pick what is in it in the Inspector.
 - **Enemies:** drag `drip`, `moth`, `water_bear`, `crystal_spider`, `thorn_flower` or `jelly` from the `enemies/` folder into a room.
 
 ## What is where
 
 - `main.gd` changes rooms and handles saving, dying and restarting
-- `player/` Wick, and `gear.gd` with everything the smith and the fox sell
+- `player/` Wick, and `gear.gd` with all the gear: what the smith and the fox sell, and the hidden accessories
 - `ENEMIES.md` a chart of every enemy and its numbers
 - `enemies/` Drips, moths, water bears, crystal spiders (they climb walls and ceilings), thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`)
 - `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, cracked walls with secrets behind them (`weak_wall`), singing crystals and their bridges, springy mushrooms, turning cogs, lifts, lasers and their levers, the signpost, the lantern

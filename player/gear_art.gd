@@ -1,0 +1,178 @@
+extends RefCounted
+## Pictures of the gear. Wick's hand, the corner of the screen and the
+## inventory all use these. "on" is the thing that does the drawing.
+
+const INK := Color(0.13, 0.09, 0.12)
+
+
+## A weapon held at "hand", pointing along "angle".
+static func draw_weapon(on: CanvasItem, id: String, hand: Vector2, angle: float, time: float) -> void:
+	var along := Vector2.from_angle(angle)
+	if id == "spear":
+		var tip := hand + along * 66.0
+		var end := hand - along * 18.0
+		var neck := tip - along * 16.0
+		on.draw_line(end, tip - along * 3.0, INK, 6.0)
+		on.draw_line(end, neck, Color(0.86, 0.68, 0.42), 4.0)
+		on.draw_line(end + along.orthogonal(), neck + along.orthogonal(), Color(1.0, 0.88, 0.64), 1.2)
+		var side := along.orthogonal() * 3.2
+		on.draw_colored_polygon(PackedVector2Array([neck + side, tip + along * 4.0, neck - side]), Color(1.0, 0.92, 0.72))
+		# Red thread wound around it
+		for i in 3:
+			var spot := neck - along * (3.0 + i * 3.5)
+			on.draw_line(spot - side, spot + side, Color(0.85, 0.25, 0.25), 2.0)
+		return
+	if id == "hairpin":
+		draw_hairpin(on, hand + along * 14.0, angle)
+		return
+	if id == "bow":
+		# The bow, its string, and an arrow ready to go
+		var side := along.orthogonal()
+		var wood := PackedVector2Array()
+		for i in 13:
+			var a := lerpf(-1.25, 1.25, i / 12.0)
+			wood.append(hand - along * 8.0 + along * cos(a) * 20.0 + side * sin(a) * 25.0)
+		on.draw_line(wood[0], hand - along * 9.0, Color(0.95, 0.92, 0.85), 1.5)
+		on.draw_line(wood[12], hand - along * 9.0, Color(0.95, 0.92, 0.85), 1.5)
+		on.draw_polyline(wood, INK, 7.0)
+		on.draw_polyline(wood, Color(0.72, 0.42, 0.24), 4.5)
+		draw_arrow(on, hand + along * 12.0, angle)
+		return
+	if id == "needle":
+		var point := hand + along * 34.0
+		on.draw_line(hand - along * 12.0, point, INK, 5.0)
+		on.draw_line(hand - along * 11.0, point - along, Color(0.72, 0.78, 0.9), 3.0)
+		on.draw_line(hand - along * 9.0, point - along * 3.0, Color.WHITE, 1.0)
+		on.draw_arc(hand - along * 14.0, 4.0, 0.0, TAU, 12, Color(0.72, 0.78, 0.9), 2.0)
+		# A bit of blue thread through the eye
+		var loose := hand - along * 14.0
+		on.draw_polyline(PackedVector2Array([loose, loose + Vector2(-5, 6 + sin(time * 4.0)), loose + Vector2(-3, 13), loose + Vector2(-8 + sin(time * 3.0) * 2.0, 18)]), Color(0.35, 0.6, 1.0), 1.8)
+		return
+	var tip := hand + along * 40.0
+	on.draw_line(hand - along * 8.0, tip, INK, 6.0)
+	on.draw_line(hand - along * 7.0, tip, Color(0.62, 0.42, 0.24), 4.0)
+	on.draw_line(hand - along * 5.0 + along.orthogonal(), tip + along.orthogonal(), Color(0.8, 0.6, 0.38), 1.2)
+	on.draw_line(tip - along * 9.0, tip, Color(0.25, 0.16, 0.14), 4.0)
+	if id == "blue_match":
+		on.draw_circle(tip, 9.0 + sin(time * 15.0) * 1.5, Color(0.25, 0.6, 1.0, 0.45))
+		on.draw_circle(tip, 5.5, Color(0.6, 0.88, 1.0))
+	else:
+		on.draw_circle(tip, 5.5, Color(0.6, 0.12, 0.12))
+		on.draw_circle(tip, 4.2, Color(0.88, 0.24, 0.18))
+		on.draw_circle(tip - Vector2(1.2, 1.5), 1.4, Color(1.0, 0.6, 0.5))
+
+
+static func draw_arrow(on: CanvasItem, middle: Vector2, angle: float) -> void:
+	var along := Vector2.from_angle(angle)
+	var side := along.orthogonal()
+	var tip := middle + along * 16.0
+	var end := middle - along * 18.0
+	on.draw_line(end, tip, INK, 5.0)
+	on.draw_line(end, tip, Color(0.9, 0.74, 0.48), 2.6)
+	on.draw_colored_polygon(PackedVector2Array([tip + along * 8.0, tip + side * 5.0, tip - side * 5.0]), Color(1.0, 0.62, 0.25))
+	for way in [-1.0, 1.0]:
+		on.draw_line(end + along * 6.0, end + side * way * 5.0, Color(0.9, 0.35, 0.35), 2.5)
+
+
+static func draw_hairpin(on: CanvasItem, middle: Vector2, angle: float) -> void:
+	var points := PackedVector2Array()
+	for spot in [Vector2(17, -15), Vector2(5, -8), Vector2(-8, -5), Vector2(-13, 0), Vector2(-8, 5), Vector2(5, 8), Vector2(17, 15)]:
+		points.append(middle + spot.rotated(angle))
+	on.draw_polyline(points, INK, 7.0)
+	on.draw_polyline(points, Color(0.78, 0.82, 0.92), 4.0)
+	on.draw_circle(points[0], 3.2, Color(1.0, 0.72, 0.36))
+	on.draw_circle(points[6], 3.2, Color(1.0, 0.72, 0.36))
+
+
+## Any piece of gear as a small picture, about 60 pixels wide.
+static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) -> void:
+	match id:
+		"match", "blue_match":
+			draw_weapon(on, id, middle + Vector2(-12, 12), -PI / 4.0, time)
+		"spear":
+			draw_weapon(on, id, middle + Vector2(-17, 17), -PI / 4.0, time)
+		"needle":
+			draw_weapon(on, id, middle + Vector2(-6, 6), -PI / 4.0, time)
+		"hairpin":
+			draw_hairpin(on, middle, -0.6)
+		"bow":
+			draw_weapon(on, id, middle + Vector2(-2, 2), -PI / 4.0, time)
+		"thick_wax":
+			var wax := Color(0.86, 0.46, 0.36)
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-20, -18), middle + Vector2(-8, -13), middle + Vector2(8, -13),
+				middle + Vector2(20, -18), middle + Vector2(16, 12), middle + Vector2(0, 22), middle + Vector2(-16, 12)]), wax)
+			for x in [-11.0, 0.0, 11.0]:
+				on.draw_line(middle + Vector2(x, -12), middle + Vector2(x, 2 + absf(x) * 0.5), wax.lightened(0.3), 5.0)
+				on.draw_circle(middle + Vector2(x, 3 + absf(x) * 0.5), 2.5, wax.lightened(0.3))
+		"ember_pouch":
+			on.draw_circle(middle + Vector2(0, 5), 17.0, Color(0.5, 0.32, 0.22))
+			on.draw_circle(middle + Vector2(-4, 1), 10.0, Color(0.62, 0.42, 0.28))
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-12, -19), middle + Vector2(12, -19), middle + Vector2(6, -9), middle + Vector2(-6, -9)]), Color(0.5, 0.32, 0.22))
+			on.draw_line(middle + Vector2(-8, -9), middle + Vector2(8, -9), Color(1, 0.76, 0.4), 3.0)
+			for spot in [Vector2(-6, 7), Vector2(5, 3), Vector2(3, 13)]:
+				on.draw_circle(middle + spot, 3.4 + sin(time * 4.0 + spot.x) * 0.5, Color(1.0, 0.62, 0.22))
+		"quick_wick":
+			var rope := PackedVector2Array()
+			for i in 15:
+				rope.append(middle + Vector2(sin(i * 0.75) * 9.0, 20.0 - i * 2.2))
+			on.draw_polyline(rope, Color(0.95, 0.88, 0.74), 5.0)
+			var flame := middle + Vector2(sin(14 * 0.75) * 9.0, -12)
+			on.draw_circle(flame, 6.0, Color(1.0, 0.55, 0.18))
+			on.draw_colored_polygon(PackedVector2Array([flame + Vector2(-6, -1), flame + Vector2(sin(time * 7.0) * 2.0, -15), flame + Vector2(6, -1)]), Color(1.0, 0.55, 0.18))
+			on.draw_circle(flame + Vector2(0, 1), 3.0, Color(1.0, 0.92, 0.6))
+		"lucky_button":
+			on.draw_circle(middle, 19.0, Color(0.55, 0.16, 0.24))
+			on.draw_circle(middle, 16.5, Color(0.88, 0.3, 0.38))
+			on.draw_arc(middle, 12.0, 0.0, TAU, 24, Color(0.66, 0.18, 0.28), 2.0)
+			for hole in [Vector2(-4, -4), Vector2(4, -4), Vector2(-4, 4), Vector2(4, 4)]:
+				on.draw_circle(middle + hole, 2.4, INK)
+			on.draw_circle(middle + Vector2(-8, -10), 2.2, Color(1, 0.8, 0.82))
+		"thimble":
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-17, 14), middle + Vector2(-12, -12), middle + Vector2(-6, -18),
+				middle + Vector2(6, -18), middle + Vector2(12, -12), middle + Vector2(17, 14)]), Color(0.68, 0.72, 0.82))
+			on.draw_line(middle + Vector2(-19, 15), middle + Vector2(19, 15), Color(0.88, 0.9, 0.98), 5.0)
+			for dent in [Vector2(-6, -10), Vector2(2, -10), Vector2(-8, -2), Vector2(0, -2), Vector2(8, -2), Vector2(-9, 6), Vector2(0, 6), Vector2(9, 6)]:
+				on.draw_circle(middle + dent, 1.8, Color(0.42, 0.45, 0.56))
+		"moth_ribbon":
+			var silk := Color(0.7, 0.55, 0.95)
+			var sway := sin(time * 3.0) * 2.0
+			for side in [-1.0, 1.0]:
+				on.draw_colored_polygon(PackedVector2Array([middle, middle + Vector2(side * 20, -13), middle + Vector2(side * 17, 7)]), silk)
+				on.draw_line(middle, middle + Vector2(side * 9 + sway, 20), silk.darkened(0.2), 5.0)
+			on.draw_circle(middle, 5.5, silk.lightened(0.4))
+		"jelly_bell":
+			var pink := Color(1.0, 0.55, 0.8)
+			var bell := PackedVector2Array()
+			for i in 13:
+				bell.append(middle + Vector2(cos(PI + PI * i / 12.0) * 17.0, sin(PI + PI * i / 12.0) * 19.0 + 4.0))
+			on.draw_colored_polygon(bell, pink)
+			on.draw_line(middle + Vector2(-19, 5), middle + Vector2(19, 5), pink.lightened(0.45), 5.0)
+			on.draw_circle(middle + Vector2(sin(time * 5.0) * 4.0, 13), 4.5, Color(1, 0.8, 0.4))
+		"petal_shoes":
+			for side in [-1.0, 1.0]:
+				var heel := middle + Vector2(side * 10.0 - 6.0, 8.0 + side * 4.0)
+				on.draw_circle(heel, 7.0, Color(0.95, 0.5, 0.62))
+				on.draw_colored_polygon(PackedVector2Array([heel + Vector2(-6, 6), heel + Vector2(0, -8), heel + Vector2(17, 7)]), Color(0.95, 0.5, 0.62))
+				on.draw_line(heel + Vector2(-6, 7), heel + Vector2(17, 7), Color(0.45, 0.75, 0.42), 3.0)
+				on.draw_circle(heel + Vector2(1, -8), 3.0, Color(1, 0.86, 0.5))
+		"gear_claws":
+			var brass := Color(0.86, 0.64, 0.32)
+			for i in 8:
+				on.draw_line(middle + Vector2(0, 6), middle + Vector2(0, 6) + Vector2.from_angle(i * TAU / 8.0 + time * 0.5) * 15.0, brass, 6.0)
+			on.draw_circle(middle + Vector2(0, 6), 11.0, brass)
+			on.draw_circle(middle + Vector2(0, 6), 4.0, INK)
+			for x in [-11.0, 0.0, 11.0]:
+				var root := middle + Vector2(x * 0.7, -4)
+				on.draw_colored_polygon(PackedVector2Array([root + Vector2(-4, 0), root + Vector2(x * 0.5 + 2.0, -17), root + Vector2(4, 0)]), Color(0.9, 0.93, 1.0))
+		"warm_coal":
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-18, 6), middle + Vector2(-11, -12), middle + Vector2(5, -17),
+				middle + Vector2(18, -4), middle + Vector2(13, 13), middle + Vector2(-8, 16)]), Color(0.24, 0.18, 0.22))
+			var hot := Color(1.0, 0.5 + sin(time * 3.0) * 0.12, 0.18)
+			on.draw_polyline(PackedVector2Array([middle + Vector2(-13, 3), middle + Vector2(-3, -3), middle + Vector2(1, 8), middle + Vector2(12, 1)]), hot, 3.5)
+			on.draw_line(middle + Vector2(-3, -3), middle + Vector2(3, -13), hot, 3.0)
+		"ember_ring":
+			on.draw_arc(middle + Vector2(0, 5), 13.0, 0.0, TAU, 28, Color(0.75, 0.52, 0.22), 6.0)
+			on.draw_arc(middle + Vector2(0, 5), 14.0, 0.0, TAU, 28, Color(1.0, 0.82, 0.45), 2.0)
+			on.draw_circle(middle + Vector2(0, -11), 9.0 + sin(time * 4.0), Color(1.0, 0.45, 0.15, 0.4))
+			on.draw_circle(middle + Vector2(0, -11), 6.0, Color(1.0, 0.62, 0.22))
+			on.draw_circle(middle + Vector2(-1.5, -13), 2.2, Color(1, 0.95, 0.75))

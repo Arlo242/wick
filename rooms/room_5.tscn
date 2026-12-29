@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://enemies/water_bear.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://enemies/jelly.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
 
 [node name="room_5" type="Node2D"]
 script = ExtResource("1")
@@ -207,3 +208,12 @@ position = Vector2(2790, 625)
 [node name="Lantern" parent="." instance=ExtResource("8")]
 position = Vector2(3330, 560)
 message = "It feels like something big is close..."
+
+[node name="TreasureLedge" type="StaticBody2D" parent="."]
+position = Vector2(1010, 450)
+script = ExtResource("2")
+size = Vector2(160, 30)
+
+[node name="Treasure" parent="." instance=ExtResource("treasure")]
+position = Vector2(1090, 450)
+holds = "jelly_bell"

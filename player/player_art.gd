@@ -2,6 +2,7 @@ extends Node2D
 ## Draws Wick with simple shapes. To use your own picture later, add a
 ## Sprite2D to the Player scene and delete this node's script.
 
+const GearArt := preload("res://player/gear_art.gd")
 const WAX := Color(0.96, 0.89, 0.74)
 const WAX_SHADE := Color(0.78, 0.66, 0.52)
 const INK := Color(0.13, 0.09, 0.12)
@@ -103,7 +104,7 @@ func _draw() -> void:
 			var rise := fmod(time * 0.9 + i * 0.27, 1.0)
 			draw_circle(Vector2(sin(time * 4.0 + i * 2.2) * 6.0 + back * rise * 2.0, top - 18.0 - rise * 30.0), 1.8 * (1.0 - rise), Color(1.0, 0.75, 0.3, 1.0 - rise))
 
-	_draw_match(top)
+	_draw_weapon(top)
 	if player.heal_time > 0.0:
 		_draw_healing(top)
 
@@ -136,43 +137,36 @@ func _draw_healing(top: float) -> void:
 		draw_circle(spot, 3.0, Color(1.0, 0.8, 0.4, pull))
 
 
-## The matchstick weapon and the fiery slash behind it.
-func _draw_match(top: float) -> void:
+## The weapon in Wick's hand, and the slash behind it.
+func _draw_weapon(top: float) -> void:
 	var hand := Vector2(13, top + 28)
 	var angle := -0.95
 	if player.attack_left > 0.0:
 		var t: float = 1.0 - player.attack_left / player.attack_seconds
+		var far: float = player.attack_reach
 		var aim := 0.0
 		if player.attack_direction == Vector2.UP:
 			aim = -PI / 2.0
 		elif player.attack_direction == Vector2.DOWN:
 			aim = PI / 2.0
-		angle = aim + lerpf(-1.3, 1.3, t)
+		angle = aim if player.throws() else aim + lerpf(-1.3, 1.3, t)
 		var center := Vector2(0, -28)
 		var outer := PackedVector2Array()
 		var inner := PackedVector2Array()
 		for i in 15:
 			var k := i / 14.0
 			var a := lerpf(aim - 1.35, angle + 0.1, k)
-			outer.append(center + Vector2.from_angle(a) * 94.0)
-			inner.append(center + Vector2.from_angle(a) * lerpf(92.0, 58.0, k))
+			outer.append(center + Vector2.from_angle(a) * (94.0 + far))
+			inner.append(center + Vector2.from_angle(a) * lerpf(92.0 + far, 58.0 + far, k))
 		inner.reverse()
+		if player.throws():
+			outer.clear()
 		var fade := 1.0 - t * 0.6
-		var slash := Color(0.35, 0.68, 1.0) if player.worn.has("blue_match") else Color(1.0, 0.62, 0.2)
-		draw_colored_polygon(outer + inner, Color(slash, fade * 0.85))
-		draw_polyline(outer, Color(1.0, 0.95, 0.75, fade), 3.0)
+		var slash: Color = {"blue_match": Color(0.35, 0.68, 1.0), "spear": Color(0.95, 0.86, 0.6), "needle": Color(0.8, 0.88, 1.0)}.get(player.weapon(), Color(1.0, 0.62, 0.2))
+		if not outer.is_empty():
+			draw_colored_polygon(outer + inner, Color(slash, fade * 0.85))
+			draw_polyline(outer, Color(1.0, 0.95, 0.75, fade), 3.0)
 		hand = center + Vector2.from_angle(angle) * 26.0
-	var tip := hand + Vector2.from_angle(angle) * 40.0
-	var along := Vector2.from_angle(angle)
-	draw_line(hand - along * 8.0, tip, INK, 6.0)
-	draw_line(hand - along * 7.0, tip, Color(0.62, 0.42, 0.24), 4.0)
-	draw_line(hand - along * 5.0 + along.orthogonal(), tip + along.orthogonal(), Color(0.8, 0.6, 0.38), 1.2)
-	draw_line(tip - along * 9.0, tip, Color(0.25, 0.16, 0.14), 4.0)
-	if player.worn.has("blue_match"):
-		draw_circle(tip, 9.0 + sin(time * 15.0) * 1.5, Color(0.25, 0.6, 1.0, 0.45))
-		draw_circle(tip, 5.5, Color(0.6, 0.88, 1.0))
-	else:
-		draw_circle(tip, 5.5, Color(0.6, 0.12, 0.12))
-		draw_circle(tip, 4.2, Color(0.88, 0.24, 0.18))
-		draw_circle(tip - Vector2(1.2, 1.5), 1.4, Color(1.0, 0.6, 0.5))
+	if player.weapon() != "hairpin" or not is_instance_valid(player.thrown):
+		GearArt.draw_weapon(self, player.weapon(), hand, angle, time)
 	draw_circle(hand, 4.0, WAX)

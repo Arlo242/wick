@@ -148,6 +148,7 @@ position = Vector2(1000, 220)
 position = Vector2(840, 250)
 scale = Vector2(2.4, 2.4)
 health = 12
+orb = true
 beads = 10
 speed = 175.0
 thrown_back = 230.0
