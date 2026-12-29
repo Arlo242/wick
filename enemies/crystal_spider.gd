@@ -1,5 +1,5 @@
 extends CharacterBody2D
-## A spider made of crystal. It crawls over floors, walls and ceilings, and
+## A spider made entirely of crystal. It crawls over floors, walls and ceilings, and
 ## goes around corners. When Wick comes close its eyes turn red. Then it
 ## pounces if it is on the ground, or shoots if it is on a wall or ceiling.
 ## Wick can hit the shots back.
@@ -246,10 +246,9 @@ func _draw() -> void:
 	var on_back := state == "dazed"
 	# Drawn facing right, then flipped. On its back, it is turned upside down
 	draw_set_transform(offset + Vector2(shiver, -26.0 if on_back else 0.0), 0.0, Vector2(facing, -1.0 if on_back else 1.0))
-	var dark := Color(0.2, 0.16, 0.36).lerp(Color.WHITE, flash)
-	var shell := Color(0.36, 0.3, 0.6).lerp(Color.WHITE, flash)
-	var ice := Color(0.4, 0.88, 1.0).lerp(Color.WHITE, flash)
-	var pink := Color(1.0, 0.5, 0.85).lerp(Color.WHITE, flash)
+	var ice := Color(0.2, 0.62, 0.86).lerp(Color.WHITE, flash)
+	var violet := Color(0.42, 0.27, 0.8).lerp(Color.WHITE, flash)
+	var pink := Color(0.88, 0.32, 0.7).lerp(Color.WHITE, flash)
 	if state == "aim":
 		# The next shot grows above its back
 		var grown := 1.0 - clampf(state_left / 0.6, 0.0, 1.0)
@@ -257,6 +256,8 @@ func _draw() -> void:
 		draw_circle(Vector2(0, -34), 2.0 + grown * 5.0, Color(0.85, 1.0, 1.0))
 	var body := Vector2(0, -18 + crouch + sin(time * 3.0) * 0.8)
 	var flying := state == "fall"
+	# A soft shine all around it
+	draw_circle(body, 30.0, Color(ice, 0.07 + 0.03 * sin(time * 2.0)))
 	# Four legs on the far side, then the body, then four on the near side
 	for near in [false, true]:
 		for i in 4:
@@ -265,39 +266,71 @@ func _draw() -> void:
 			if on_back:
 				step = sin(time * 22.0 + i * 1.7) * 5.0
 			var hip := body + Vector2(spread * 6.0 + 3.0, 3.0)
-			var foot := Vector2(spread * 19.0 + step + (3.0 if near else -3.0), -maxf(sin(steps + i * PI * 0.5), 0.0) * 3.0)
+			var foot := Vector2(spread * 23.0 + step + (3.0 if near else -3.0), -maxf(sin(steps + i * PI * 0.5), 0.0) * 3.0)
 			if flying:
 				foot = Vector2(spread * 13.0, -3.0 - absf(spread) * 5.0)
-			var knee := Vector2(lerpf(hip.x, foot.x, 0.62), body.y - 17.0 + absf(spread) * 4.0 + crouch * 0.3)
-			var color := shell if near else dark
-			draw_polyline(PackedVector2Array([hip, knee, foot]), color, 4.0)
-			draw_line(knee, foot, ice.darkened(0.1 if near else 0.5), 1.8)
-			draw_circle(knee, 2.8, ice if near else ice.darkened(0.45))
+			var knee := Vector2(lerpf(hip.x, foot.x, 0.72), body.y - 13.0 + absf(spread) * 2.0 + crouch * 0.3)
+			var color := violet if near else violet.darkened(0.5)
+			_shard(hip, knee, 2.4, color, false)
+			_shard(knee + (knee - foot).normalized() * 4.0, foot, 2.8, ice if near else ice.darkened(0.55), false)
 		if near:
 			continue
-		# The back end is a cluster of crystals
-		for spike in [[-26.0, -7.0, 13.0, pink.darkened(0.25)], [-19.0, -22.0, 15.0, ice.darkened(0.3)], [-8.0, -25.0, 13.0, pink], [-14.0, -19.0, 19.0, ice]]:
-			var foot_of := body + Vector2(-11, 2)
-			var tip := body + Vector2(spike[0], spike[1])
-			var wide: Vector2 = (tip - foot_of).normalized().orthogonal() * spike[2] * 0.42
-			var middle := foot_of.lerp(tip, 0.55)
-			draw_colored_polygon(PackedVector2Array([foot_of, middle + wide, tip, middle - wide]), spike[3])
-			draw_colored_polygon(PackedVector2Array([foot_of, middle + wide, tip]), Color(spike[3]).lightened(0.3))
-		draw_circle(body + Vector2(-9, 1), 11.0, shell)
-		draw_circle(body + Vector2(-11, -2), 5.0, shell.lightened(0.22))
-		draw_circle(body + Vector2(8, 1), 9.5, shell.lightened(0.08))
-	# A face with four eyes and two little fangs
-	var head := body + Vector2(13, 1)
+		# Spikes growing out of its back
+		for spike in [[-27.0, -8.0, 5.5, violet.darkened(0.2)], [-20.0, -23.0, 6.0, ice.darkened(0.25)], [-6.0, -25.0, 5.5, pink], [-13.0, -21.0, 7.0, ice]]:
+			_shard(body + Vector2(-9, 3), body + Vector2(spike[0], spike[1]), spike[2], spike[3])
+		_gem(body + Vector2(-9, 1), Vector2(13, 11), 7, 0.3, violet)
+		_gem(body + Vector2(6, 1), Vector2(9, 8), 6, 0.0, ice.darkened(0.12))
+	# A cut gem for a head, with four eyes and two little fangs
+	var head := body + Vector2(14, 1)
 	for x in [2.0, 7.0]:
-		draw_colored_polygon(PackedVector2Array([head + Vector2(x - 2, 5), head + Vector2(x + 2, 5), head + Vector2(x + 1, 12)]), ice.lightened(0.4))
-	draw_circle(head, 8.0, shell.lightened(0.12))
-	var eyes := Color(1.0, 0.25, 0.3) if angry or flying and not was_hit else Color(0.75, 1.0, 1.0)
-	for eye in [[4.5, -2.0, 3.0], [-1.5, -3.0, 2.4], [2.0, -7.0, 1.7], [6.5, -6.0, 1.7]]:
+		_shard(head + Vector2(x, 4), head + Vector2(x + 1, 13), 2.2, pink)
+	_gem(head, Vector2(9.5, 8.5), 6, 0.5, ice)
+	var eyes := Color(1.0, 0.2, 0.28) if angry or flying and not was_hit else Color(1, 1, 1)
+	for eye in [[4.5, -1.5, 2.8], [-1.5, -2.5, 2.3], [2.0, -6.5, 1.6], [6.5, -5.5, 1.6]]:
 		var spot: Vector2 = head + Vector2(eye[0], eye[1])
 		if on_back:
-			draw_line(spot + Vector2(-2, -2), spot + Vector2(2, 2), eyes, 1.5)
-			draw_line(spot + Vector2(-2, 2), spot + Vector2(2, -2), eyes, 1.5)
+			draw_line(spot + Vector2(-2, -2), spot + Vector2(2, 2), Color(0.1, 0.1, 0.3), 1.5)
+			draw_line(spot + Vector2(-2, 2), spot + Vector2(2, -2), Color(0.1, 0.1, 0.3), 1.5)
 		else:
-			draw_circle(spot, eye[2] + 1.5, Color(eyes, 0.3))
+			draw_circle(spot, eye[2] + 1.3, Color(0.1, 0.1, 0.3))
 			draw_circle(spot, eye[2], eyes)
+	# A twinkle that comes and goes
+	var twinkle := maxf(sin(time * 1.7), 0.0) ** 8 * 7.0
+	if twinkle > 0.5:
+		var at := body + Vector2(-13, -6)
+		draw_line(at - Vector2(twinkle, 0), at + Vector2(twinkle, 0), Color.WHITE, 1.5)
+		draw_line(at - Vector2(0, twinkle), at + Vector2(0, twinkle), Color.WHITE, 1.5)
 	draw_set_transform(Vector2.ZERO)
+
+
+## A long, pointed crystal with a light side and a dark side.
+func _shard(from: Vector2, to: Vector2, wide: float, color: Color, shiny := true) -> void:
+	var side := (to - from).normalized().orthogonal() * wide
+	if side.y > 0.0:
+		side = -side  # the light side is always on top
+	var middle := from.lerp(to, 0.35)
+	draw_colored_polygon(PackedVector2Array([from, middle + side, to]), color.lightened(0.35))
+	draw_colored_polygon(PackedVector2Array([from, middle - side, to]), color.darkened(0.25))
+	if shiny:
+		draw_line(from, to, color.lightened(0.5), 1.0)
+
+
+## A cut gem: flat faces around a small one in the middle, brighter near the top.
+func _gem(middle: Vector2, size: Vector2, sides: int, turn: float, color: Color) -> void:
+	var rim := PackedVector2Array()
+	var table := PackedVector2Array()
+	for i in sides:
+		var way := Vector2.from_angle(turn + TAU * i / sides)
+		rim.append(middle + way * size)
+		table.append(middle + way * size * 0.48 + Vector2(-0.5, -1.5))
+	for i in sides:
+		var next := (i + 1) % sides
+		var up := -((rim[i] + rim[next]) * 0.5 - middle).normalized().dot(Vector2(0.35, 0.94))
+		var face := color.lightened(up * 0.5) if up > 0.0 else color.darkened(-up * 0.5)
+		draw_colored_polygon(PackedVector2Array([rim[i], rim[next], table[next], table[i]]), face)
+		draw_line(rim[i], table[i], color.lightened(0.3), 0.8)
+	draw_colored_polygon(table, color.lightened(0.3))
+	rim.append(rim[0])
+	table.append(table[0])
+	draw_polyline(rim, color.darkened(0.45), 1.5)
+	draw_polyline(table, color.lightened(0.5), 0.8)
