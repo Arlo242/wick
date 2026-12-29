@@ -15,6 +15,8 @@ Every enemy in Wick and its numbers. A new enemy gets a new row here.
 | Ink blot | 4 | 210 | 5 | Slides under you as a puddle, then rises up | Nothing hurts the puddle. Move away when it bubbles, then hit it while it stands |
 | Puffer | 3 | 85 | 4 | Puffs up, then shoots spikes all around | Lives in the drowned city. Hits bounce off while it is big, so back away and hit it after the spikes are gone |
 | Anglerfish | 5 | 90, lunges at 640 | 6 | Opens its jaws and lunges | It hides, so look for its small light. Dodge, then hit it while it is out of breath |
+| Magma slug | 5 | 60 | 5 | Leaves a burning trail behind it | Lives in the volcano. Jump over the glowing trail, then hit it from the front |
+| Lava hopper | 2 | Only leaps | 4 | Leaps straight up out of the lava | Lives in the volcano. Wait for it to fall back, or hit it in the air |
 | Candle keeper | 8 | 85 | 12 | Swings a fire net, or throws it | Hidden. Gives you one more flame |
 | Mother Moth | 12 | 175 | 10 | Flies at your flame, and a purple orb circles her | Last wave in the Moth Nest. The orb rushes to the top if you get above her, so hit her from the side. Winning there pays 20 more beads |
 | **Golem of Stone** | 24 | 120 | 25 | Punch, ground slam and rock throw. Below half health it also leaps, and roars rocks down from the roof | 7 damage stuns it for 2.6 seconds. Gives you Flare. A rematch pays 12 |

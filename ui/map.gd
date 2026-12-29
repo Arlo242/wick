@@ -35,6 +35,10 @@ const ROOMS := {
 	"library_1": Vector2(17905, -400),
 	"library_2": Vector2(15425, -200),
 	"library_3": Vector2(12545, 50),
+	"volcano_1": Vector2(37075, -600),
+	"volcano_2": Vector2(40175, -600),
+	"emberhold": Vector2(43275, -920),
+	"volcano_3": Vector2(47975, -2240),
 	"city_1": Vector2(9665, 310),
 	"city_2": Vector2(6585, 310),
 	"city_3": Vector2(4105, 1300),
@@ -48,6 +52,8 @@ const COLORS := {
 	"glow": Color(0.3, 0.72, 0.66), "coral": Color(0.85, 0.5, 0.72), "stone": Color(0.6, 0.62, 0.72),
 	"village": Color(0.95, 0.65, 0.45), "frost": Color(0.55, 0.82, 0.98), "spirit": Color(0.72, 0.5, 0.95),
 	"ember": Color(0.95, 0.52, 0.32), "garden": Color(0.45, 0.8, 0.45), "mountain": Color(0.78, 0.84, 1.0),
+	"embertown": Color(1.0, 0.66, 0.3),
+	"volcano": Color(0.92, 0.36, 0.2),
 	"drowned": Color(0.35, 0.65, 0.72),
 	"library": Color(0.82, 0.62, 0.42),
 }
@@ -131,7 +137,7 @@ func _wick() -> Vector2:
 func _picture(room_name: String) -> Dictionary:
 	if pictures.has(room_name):
 		return pictures[room_name]
-	var picture := {"title": "", "size": Vector2(1280, 720), "theme": "moss", "blocks": [], "water": [], "doors": [], "lanterns": [], "secrets": []}
+	var picture := {"title": "", "size": Vector2(1280, 720), "theme": "moss", "blocks": [], "water": [], "lava": [], "doors": [], "lanterns": [], "secrets": []}
 	var scene: SceneState = load("res://rooms/%s.tscn" % room_name).get_state()
 	for i in scene.get_node_count():
 		var has := {}
@@ -145,7 +151,7 @@ func _picture(room_name: String) -> Dictionary:
 		elif has.get(&"script") == Block:
 			picture.blocks.append(Rect2(spot, has.get(&"size", Vector2(200, 40))))
 		elif has.get(&"script") == Water:
-			picture.water.append(Rect2(spot, has.get(&"size", Vector2(200, 100))))
+			picture["lava" if has.get(&"lava", false) else "water"].append(Rect2(spot, has.get(&"size", Vector2(200, 100))))
 		elif has.has(&"cover_size"):  # a weak wall: hides its secret here too
 			picture.secrets.append({"name": String(scene.get_node_name(i)), "box": Rect2(has[&"cover_from"], has[&"cover_size"])})
 		elif has.get(&"script") == Door:
@@ -268,6 +274,8 @@ func _draw_room(room_name: String) -> void:
 	var corner := _on_screen(ROOMS[room_name])
 	var box := Rect2(corner, picture.size * zoom)
 	draw_rect(box, color.darkened(0.78))
+	for lava: Rect2 in picture.lava:
+		draw_rect(Rect2(corner + lava.position * zoom, lava.size * zoom), Color(1.0, 0.5, 0.12, 0.9))
 	for water: Rect2 in picture.water:
 		draw_rect(Rect2(corner + water.position * zoom, water.size * zoom), Color(0.2, 0.5, 0.85, 0.8))
 	for block: Rect2 in picture.blocks:

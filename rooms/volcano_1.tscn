@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://world/block.gd" id="block"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="back"]
+[ext_resource type="Script" path="res://world/water.gd" id="water"]
+[ext_resource type="Script" path="res://world/piece.gd" id="piece"]
+[ext_resource type="Script" path="res://world/melting_ledge.gd" id="melt"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+[ext_resource type="PackedScene" path="res://enemies/magma_slug.tscn" id="magma_slug"]
+[ext_resource type="PackedScene" path="res://enemies/lava_hopper.tscn" id="lava_hopper"]
+
+[node name="volcano_1" type="Node2D"]
+script = ExtResource("room")
+title = "The Burning Throat"
+room_size = Vector2(2800, 1300)
+theme = "volcano"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.8, 0.62, 0.6, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("back")
+room_size = Vector2(2800, 1300)
+distance = 0.6
+color = Color(0.115, 0.045, 0.060, 1)
+pattern = 840
+volcano = true
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("back")
+room_size = Vector2(2800, 1300)
+distance = 0.35
+color = Color(0.165, 0.065, 0.075, 1)
+pattern = 830
+volcano = true
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("back")
+room_size = Vector2(2800, 1300)
+distance = 0.15
+color = Color(0.215, 0.090, 0.090, 1)
+pattern = 820
+volcano = true
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(2800, 70)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 170)
+waxy_top = false
+
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(2740, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 530)
+waxy_top = false
+
+[node name="Cliff" type="StaticBody2D" parent="."]
+position = Vector2(0, 420)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(480, 880)
+
+[node name="Ledge1" type="StaticBody2D" parent="."]
+position = Vector2(610, 530)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(170, 30)
+
+[node name="Ledge2" type="StaticBody2D" parent="."]
+position = Vector2(890, 650)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(170, 30)
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(480, 1080)
+script = ExtResource("water")
+size = Vector2(620, 220)
+lava = true
+
+[node name="Rock" type="StaticBody2D" parent="."]
+position = Vector2(1100, 780)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(560, 520)
+
+[node name="Ledge3" type="StaticBody2D" parent="."]
+position = Vector2(480, 930)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(130, 30)
+
+[node name="Ledge4" type="StaticBody2D" parent="."]
+position = Vector2(695, 915)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(115, 30)
+
+[node name="Ledge5" type="StaticBody2D" parent="."]
+position = Vector2(910, 890)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(120, 30)
+
+[node name="Obsidian1" type="Area2D" parent="."]
+position = Vector2(530, 930)
+script = ExtResource("piece")
+kind = "obsidian"
+
+[node name="Ledge6" type="StaticBody2D" parent="."]
+position = Vector2(1200, 650)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(120, 30)
+
+[node name="Ledge7" type="StaticBody2D" parent="."]
+position = Vector2(1420, 540)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(130, 30)
+
+[node name="Obsidian2" type="Area2D" parent="."]
+position = Vector2(1485, 540)
+script = ExtResource("piece")
+kind = "obsidian"
+
+[node name="Water2" type="Area2D" parent="."]
+position = Vector2(1660, 1080)
+script = ExtResource("water")
+size = Vector2(720, 220)
+lava = true
+
+[node name="Melting1" type="StaticBody2D" parent="."]
+position = Vector2(1770, 740)
+script = ExtResource("melt")
+size = Vector2(120, 24)
+
+[node name="Melting2" type="StaticBody2D" parent="."]
+position = Vector2(1990, 700)
+script = ExtResource("melt")
+size = Vector2(120, 24)
+
+[node name="Melting3" type="StaticBody2D" parent="."]
+position = Vector2(2200, 740)
+script = ExtResource("melt")
+size = Vector2(120, 24)
+
+[node name="FarRock" type="StaticBody2D" parent="."]
+position = Vector2(2380, 780)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(420, 520)
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(-10, 240)
+script = ExtResource("door")
+goes_to = "res://rooms/mountain_1.tscn"
+arrive_at = "FromVolcano"
+
+[node name="FromCliffs" type="Marker2D" parent="."]
+position = Vector2(110, 420)
+
+[node name="DoorOn" type="Area2D" parent="."]
+position = Vector2(2770, 600)
+script = ExtResource("door")
+goes_to = "res://rooms/volcano_2.tscn"
+arrive_at = "FromThroat"
+
+[node name="FromChamber" type="Marker2D" parent="."]
+position = Vector2(2690, 780)
+
+[node name="Candle1" parent="." instance=ExtResource("candle")]
+position = Vector2(330, 420)
+
+[node name="Candle2" parent="." instance=ExtResource("candle")]
+position = Vector2(1130, 780)
+
+[node name="Candle3" parent="." instance=ExtResource("candle")]
+position = Vector2(2430, 780)
+
+[node name="MagmaSlug1" parent="." instance=ExtResource("magma_slug")]
+position = Vector2(1450, 780)
+
+[node name="LavaHopper1" parent="." instance=ExtResource("lava_hopper")]
+position = Vector2(845, 1150)
+leap_height = 600.0
+
+[node name="LavaHopper2" parent="." instance=ExtResource("lava_hopper")]
+position = Vector2(1945, 1150)
+leap_height = 520.0
+
+[node name="LavaHopper3" parent="." instance=ExtResource("lava_hopper")]
+position = Vector2(2160, 1150)
+leap_height = 520.0
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 130.0
+offset_top = 220.0
+offset_right = 450.0
+offset_bottom = 280.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Never touch the lava!"
+horizontal_alignment = 1
+
+[node name="Hint2" type="Label" parent="."]
+offset_left = 1700.0
+offset_top = 560.0
+offset_right = 2120.0
+offset_bottom = 620.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "These ledges melt. Don't stop!"
+horizontal_alignment = 1

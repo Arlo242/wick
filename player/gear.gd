@@ -171,6 +171,45 @@ const ITEMS := [
 		"thanks": "Five pieces, all done! Put it on at a lit lantern.",
 		"adds": {"max_health": 2, "spikes": 2},
 	},
+	{
+		"id": "obsidian_armor", "seller": "forge", "name": "Obsidian Armor", "price": 0, "slot": "armor",
+		"about": "Two more flames, and falling into lava, ink or water costs none.",
+		"made_of": "obsidian", "pieces": 5, "found_in": "the volcano",
+		"thanks": "Still warm! Put it on at a lit lantern.",
+		"adds": {"max_health": 2, "lava_proof": 1},
+	},
+	# From the shops in Emberhold, the village in the volcano.
+	{
+		"id": "obsidian_dagger", "seller": "forge", "name": "Obsidian Dagger", "price": 50, "slot": "main",
+		"about": "Short, but so fast that it hits twice in the time of one swing.",
+		"adds": {"attack_wait": -0.14, "attack_reach": -10.0},
+	},
+	{
+		"id": "bomb", "seller": "forge", "name": "Ember Bombs", "price": 45, "slot": "side",
+		"about": "Throw one in an arc. It hurts everything near where it lands.",
+		"throws": true,
+		"adds": {"attack_damage": 1, "attack_wait": 0.5},
+	},
+	{
+		"id": "ash_cloak", "seller": "forge", "name": "Ash Cloak", "price": 45, "slot": "armor",
+		"about": "One more flame, and you can dash again much sooner.",
+		"adds": {"max_health": 1, "dash_wait": -0.25},
+	},
+	{
+		"id": "bellows", "seller": "charms", "name": "Tiny Bellows", "price": 40, "slot": "accessory",
+		"about": "Your Flare costs one ember less.",
+		"adds": {"flare_cost": -1},
+	},
+	{
+		"id": "soot_socks", "seller": "charms", "name": "Soot Socks", "price": 30, "slot": "accessory",
+		"about": "You run a bit faster.",
+		"adds": {"run_speed": 40.0},
+	},
+	{
+		"id": "magma_heart", "seller": "nobody", "name": "Magma Heart", "price": 0, "slot": "accessory",
+		"about": "Whatever weapon you use, your hits burn a little longer.",
+		"adds": {"burns": 1},
+	},
 	# Nobody sells these. They are hidden around the cave (world/treasure.tscn).
 	{
 		"id": "lucky_button", "seller": "nobody", "name": "Lucky Button", "price": 0, "slot": "accessory",

@@ -18,6 +18,8 @@ const THEMES := {
 	"mountain": [["pine", "snow", "snow", "stones", "scrap", "pine"], ["icicle", "icicle", "chain", "spike"], Color(0.8, 0.88, 0.98), Color(0.6, 0.85, 1.0)],
 	"library": [["books", "books", "books", "inkpot", "scrolls", "stub"], ["papers", "papers", "chain", "web"], Color(0.62, 0.55, 0.5), Color(1.0, 0.78, 0.42)],
 	"drowned": [["seaweed", "seaweed", "coral", "shell", "ruin", "stones"], ["roots", "chain", "vine"], Color(0.28, 0.5, 0.5), Color(0.55, 0.95, 0.9)],
+	"volcano": [["coals", "coals", "stones", "stub", "coals"], ["spike", "spike", "spike", "chain"], Color(0.42, 0.24, 0.24), Color(1.0, 0.45, 0.14)],
+	"embertown": [["coals", "stub", "flower", "stones", "coals", "mushroom"], ["chain", "chain", "spike", "roots"], Color(0.5, 0.34, 0.28), Color(1.0, 0.62, 0.25)],
 	"silk": [["web", "cocoon", "stones", "stub", "flower"], ["web", "silk", "silk", "spike"], Color(0.66, 0.6, 0.76), Color(0.9, 0.72, 1.0)],
 }
 

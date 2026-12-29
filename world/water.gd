@@ -11,6 +11,8 @@ extends Area2D
 
 ## Black ink instead of water. Just as bad for candles!
 @export var ink := false
+## Glowing lava instead of water. Wick can never swim in it.
+@export var lava := false
 ## How high Wick can leap out of it. Make it bigger where the walls are high.
 @export var leap_height := 200.0
 ## Easier to see through, for places where Wick swims a lot.
@@ -29,7 +31,7 @@ func _ready() -> void:
 	_update_shape()
 	if not Engine.is_editor_hint():
 		body_entered.connect(func(body: Node2D) -> void:
-			if ink:
+			if ink or lava:
 				body.fell_in_water()
 			else:
 				body.enter_water(self))
@@ -59,6 +61,9 @@ func _draw() -> void:
 	if ink:
 		_draw_ink(body, line)
 		return
+	if lava:
+		_draw_lava(body, line)
+		return
 	draw_colored_polygon(body, Color(0.12, 0.42, 0.62, 0.3 if clear else 0.85))
 	# Slanted light from above, fading into the deep
 	for i in int(size.x / 85.0):
@@ -75,6 +80,25 @@ func _draw() -> void:
 		var glint := Vector2(fmod(i * 61.0 + time * 9.0, maxf(size.x - 26.0, 1.0)), 13.0 + fmod(i * 7.0, 14.0))
 		draw_line(glint, glint + Vector2(22, 0), Color(0.6, 0.93, 1.0, 0.3 + 0.2 * sin(time * 2.0 + i)), 2.0)
 	draw_polyline(line, Color(0.5, 0.9, 1.0), 3.0)
+
+
+func _draw_lava(body: PackedVector2Array, line: PackedVector2Array) -> void:
+	# A warm glow in the air above it
+	for i in 4:
+		draw_rect(Rect2(0, -26.0 * (i + 1), size.x, 26.0 * (i + 1)), Color(1.0, 0.4, 0.1, 0.06))
+	draw_colored_polygon(body, Color(0.93, 0.33, 0.08))
+	if size.y > 34.0:
+		draw_rect(Rect2(0, 34, size.x, size.y - 34), Color(0.5, 0.08, 0.06, 0.55))
+	# Dark crust floating slowly along, and bubbles that pop
+	for i in int(size.x / 74.0):
+		var wide := 24.0 + fmod(i * 17.0, 34.0)
+		var x := fmod(i * 97.0 + time * (7.0 + i % 3 * 4.0), maxf(size.x - wide, 1.0))
+		draw_rect(Rect2(x, 12.0 + fmod(i * 13.0, minf(size.y - 20.0, 60.0)), wide, 6), Color(0.3, 0.07, 0.08, 0.75))
+		var pop := fmod(time * 0.55 + i * 0.41, 1.0)
+		var at := Vector2(fmod(i * 131.0 + 30.0, size.x), 3.0)
+		draw_circle(at, pop * 8.0, Color(1.0, 0.75, 0.25, 1.0 - pop))
+		draw_circle(at - Vector2(0, pop * 46.0), 2.6 * (1.0 - pop), Color(1.0, 0.8, 0.35))
+	draw_polyline(line, Color(1.0, 0.82, 0.32), 5.0)
 
 
 func _draw_ink(body: PackedVector2Array, line: PackedVector2Array) -> void:

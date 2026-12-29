@@ -131,10 +131,10 @@ position = Vector2(2330, 930)
 script = ExtResource("23")
 
 [node name="LedgeC" type="StaticBody2D" parent="."]
-position = Vector2(2620, 800)
+position = Vector2(2920, 800)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(880, 900)
+size = Vector2(580, 420)
 
 [node name="SwitchStep1" type="StaticBody2D" parent="."]
 position = Vector2(3130, 690)
@@ -203,7 +203,7 @@ position = Vector2(1520, 1200)
 tall = 36.0
 
 [node name="Candle5" parent="." instance=ExtResource("6")]
-position = Vector2(2660, 800)
+position = Vector2(2640, 800)
 tall = 30.0
 
 [node name="Candle6" parent="." instance=ExtResource("6")]
@@ -260,3 +260,70 @@ size = Vector2(130, 30)
 [node name="Treasure" parent="." instance=ExtResource("treasure")]
 position = Vector2(3155, 440)
 holds = "gear_claws"
+
+[node name="ShaftLeft" type="StaticBody2D" parent="."]
+position = Vector2(2620, 800)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(60, 900)
+
+[node name="ShaftFloor" type="StaticBody2D" parent="."]
+position = Vector2(2680, 1400)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(820, 300)
+
+[node name="ShaftBack" type="StaticBody2D" parent="."]
+position = Vector2(3060, 1220)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(440, 180)
+waxy_top = false
+
+[node name="ShaftStep1" type="StaticBody2D" parent="."]
+position = Vector2(2680, 900)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(115, 26)
+
+[node name="ShaftStep2" type="StaticBody2D" parent="."]
+position = Vector2(2830, 1020)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(90, 26)
+
+[node name="ShaftStep3" type="StaticBody2D" parent="."]
+position = Vector2(2680, 1160)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(90, 26)
+
+[node name="ShaftStep4" type="StaticBody2D" parent="."]
+position = Vector2(2830, 1280)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(90, 26)
+
+[node name="DoorToVolcano" type="Area2D" parent="."]
+position = Vector2(3030, 1220)
+script = ExtResource("4")
+goes_to = "res://rooms/volcano_1.tscn"
+arrive_at = "FromCliffs"
+
+[node name="FromVolcano" type="Marker2D" parent="."]
+position = Vector2(2970, 1400)
+
+[node name="FromCrater" type="Marker2D" parent="."]
+position = Vector2(2990, 800)
+
+[node name="HintVolcano" type="Label" parent="."]
+offset_left = 2640.0
+offset_top = 640.0
+offset_right = 2960.0
+offset_bottom = 700.0
+theme_override_colors/font_color = Color(1, 0.9, 0.75, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Hot air is coming up from below."
+horizontal_alignment = 1

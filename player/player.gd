@@ -91,6 +91,7 @@ var health := 5
 var embers := 0             # earned by hitting enemies, spent on healing
 var beads := 0              # money, dropped by beaten enemies
 var spikes := 0             # damage to enemies that hurt Wick, with Coral Armor
+var lava_proof := 0         # 1 = lava, ink and water never hurt, with Obsidian Armor
 var extra_beads := 0        # more beads from every enemy, with the Lucky Button
 var gear := {}              # everything Wick owns from gear.gd
 var pieces: Dictionary = {}  # how many pieces of coral and such
@@ -795,7 +796,8 @@ func fell_in_water() -> void:
 	if dead or frozen:
 		return
 	Sfx.play("splash")
-	take_damage(Vector2.ZERO)
+	if lava_proof < 1:
+		take_damage(Vector2.ZERO)
 	if not dead:
 		global_position = last_safe_spot
 
@@ -809,7 +811,7 @@ func add_piece(kind: String) -> void:
 		if item.get("made_of", "") == kind and not gear.has(item.id):
 			words = "You found a piece of %s!   %d of %d" % [kind, pieces[kind], item.pieces]
 			if pieces[kind] >= item.pieces:
-				words += "\nThe smith in the village can make something from these."
+				words += "\n" + ("The glassblower in Emberhold" if item.seller == "forge" else "The smith in the village") + " can make something from these."
 	get_tree().call_group("hud", "show_message", words)
 
 

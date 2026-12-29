@@ -1,0 +1,237 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://world/block.gd" id="block"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="back"]
+[ext_resource type="Script" path="res://world/piece.gd" id="piece"]
+[ext_resource type="Script" path="res://world/melting_ledge.gd" id="melt"]
+[ext_resource type="Script" path="res://world/updraft.gd" id="updraft"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
+[ext_resource type="Script" path="res://world/rising_lava.gd" id="rising"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+
+[node name="volcano_3" type="Node2D"]
+script = ExtResource("room")
+title = "The Rising Fire"
+room_size = Vector2(1400, 2600)
+theme = "volcano"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.8, 0.62, 0.6, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("back")
+room_size = Vector2(1400, 2600)
+distance = 0.6
+color = Color(0.115, 0.045, 0.060, 1)
+pattern = 860
+volcano = true
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("back")
+room_size = Vector2(1400, 2600)
+distance = 0.35
+color = Color(0.165, 0.065, 0.075, 1)
+pattern = 850
+volcano = true
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("back")
+room_size = Vector2(1400, 2600)
+distance = 0.15
+color = Color(0.215, 0.090, 0.090, 1)
+pattern = 840
+volcano = true
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(1400, 60)
+waxy_top = false
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 60)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(50, 2180)
+waxy_top = false
+
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(1350, 60)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(50, 160)
+waxy_top = false
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1350, 460)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(50, 1960)
+waxy_top = false
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(0, 2420)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(1400, 180)
+
+[node name="Ledge1" type="StaticBody2D" parent="."]
+position = Vector2(300, 2300)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(200, 28)
+
+[node name="Ledge2" type="StaticBody2D" parent="."]
+position = Vector2(620, 2180)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(180, 28)
+
+[node name="Ledge3" type="StaticBody2D" parent="."]
+position = Vector2(930, 2060)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(200, 28)
+
+[node name="Ledge4" type="StaticBody2D" parent="."]
+position = Vector2(1190, 1940)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(160, 28)
+
+[node name="Ledge5" type="StaticBody2D" parent="."]
+position = Vector2(860, 1830)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(180, 28)
+
+[node name="Ledge6" type="StaticBody2D" parent="."]
+position = Vector2(1140, 1720)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(120, 28)
+
+[node name="Obsidian1" type="Area2D" parent="."]
+position = Vector2(1200, 1720)
+script = ExtResource("piece")
+kind = "obsidian"
+
+[node name="Ledge7" type="StaticBody2D" parent="."]
+position = Vector2(540, 1720)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(180, 28)
+
+[node name="Melting1" type="StaticBody2D" parent="."]
+position = Vector2(290, 1610)
+script = ExtResource("melt")
+size = Vector2(130, 24)
+
+[node name="Ledge8" type="StaticBody2D" parent="."]
+position = Vector2(60, 1490)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(170, 28)
+
+[node name="Melting2" type="StaticBody2D" parent="."]
+position = Vector2(360, 1380)
+script = ExtResource("melt")
+size = Vector2(130, 24)
+
+[node name="Ledge9" type="StaticBody2D" parent="."]
+position = Vector2(620, 1270)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(200, 28)
+
+[node name="Updraft1" type="Area2D" parent="."]
+position = Vector2(940, 790)
+script = ExtResource("updraft")
+size = Vector2(130, 500)
+
+[node name="Ledge10" type="StaticBody2D" parent="."]
+position = Vector2(1110, 830)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(240, 28)
+
+[node name="Ledge11" type="StaticBody2D" parent="."]
+position = Vector2(790, 720)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(150, 28)
+
+[node name="Ledge12" type="StaticBody2D" parent="."]
+position = Vector2(450, 610)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(170, 28)
+
+[node name="Ledge13" type="StaticBody2D" parent="."]
+position = Vector2(160, 500)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(180, 28)
+
+[node name="Top" type="StaticBody2D" parent="."]
+position = Vector2(500, 400)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(900, 60)
+
+[node name="Treasure1" parent="." instance=ExtResource("treasure")]
+position = Vector2(1000, 400)
+holds = "magma_heart"
+
+[node name="RisingLava1" type="Node2D" parent="."]
+position = Vector2(0, 2640)
+script = ExtResource("rising")
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(-10, 2240)
+script = ExtResource("door")
+goes_to = "res://rooms/emberhold.tscn"
+arrive_at = "FromFire"
+
+[node name="FromVillage" type="Marker2D" parent="."]
+position = Vector2(110, 2420)
+
+[node name="DoorOut" type="Area2D" parent="."]
+position = Vector2(1370, 220)
+script = ExtResource("door")
+goes_to = "res://rooms/mountain_1.tscn"
+arrive_at = "FromCrater"
+
+[node name="Candle1" parent="." instance=ExtResource("candle")]
+position = Vector2(560, 400)
+
+[node name="Candle2" parent="." instance=ExtResource("candle")]
+position = Vector2(1280, 400)
+
+[node name="Candle3" parent="." instance=ExtResource("candle")]
+position = Vector2(1010, 2060)
+
+[node name="Candle4" parent="." instance=ExtResource("candle")]
+position = Vector2(120, 1490)
+
+[node name="Candle5" parent="." instance=ExtResource("candle")]
+position = Vector2(780, 1270)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 110.0
+offset_top = 2160.0
+offset_right = 470.0
+offset_bottom = 2220.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "The ground is shaking.
+Climb, and keep climbing!"
+horizontal_alignment = 1

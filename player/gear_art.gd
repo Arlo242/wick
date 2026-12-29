@@ -54,6 +54,20 @@ static func draw_weapon(on: CanvasItem, id: String, hand: Vector2, angle: float,
 			var spot := gem + Vector2.from_angle(a) * 12.0
 			on.draw_polyline(PackedVector2Array([spot, spot + Vector2.from_angle(a + 0.7) * 6.0, spot + Vector2.from_angle(a) * 11.0]), look[2], 1.8)
 		return
+	if id == "bomb":
+		draw_bomb(on, hand + along * 12.0, time)
+		return
+	if id == "obsidian_dagger":
+		var side := along.orthogonal()
+		var tip := hand + along * 38.0
+		on.draw_line(hand - along * 11.0, hand + along * 4.0, INK, 8.0)
+		on.draw_line(hand - along * 10.0, hand + along * 3.0, Color(0.75, 0.4, 0.2), 5.0)
+		on.draw_line(hand + along * 4.0 - side * 9.0, hand + along * 4.0 + side * 9.0, Color(0.95, 0.62, 0.25), 4.0)
+		var blade := PackedVector2Array([hand + along * 5.0 - side * 6.0, hand + along * 24.0 - side * 7.0, tip, hand + along * 20.0 + side * 5.0, hand + along * 5.0 + side * 5.0])
+		on.draw_colored_polygon(blade, Color(0.18, 0.12, 0.27))
+		blade.append(blade[0])
+		on.draw_polyline(blade, Color(0.72, 0.55, 1.0), 2.0)
+		return
 	if id == "trident":
 		var side := along.orthogonal()
 		var coral := Color(1.0, 0.5, 0.52)
@@ -158,6 +172,27 @@ static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) 
 			draw_weapon(on, id, middle + Vector2(-17, 17), -PI / 4.0, time)
 		"needle":
 			draw_weapon(on, id, middle + Vector2(-6, 6), -PI / 4.0, time)
+		"obsidian_dagger":
+			draw_weapon(on, id, middle + Vector2(-10, 10), -PI / 4.0, time)
+		"bomb":
+			draw_bomb(on, middle, time)
+		"ash_cloak":
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-8, -17), middle + Vector2(8, -17), middle + Vector2(19, 16), middle + Vector2(9, 12), middle + Vector2(1, 19), middle + Vector2(-8, 13), middle + Vector2(-19, 17)]), Color(0.42, 0.4, 0.46))
+			on.draw_line(middle + Vector2(-9, -16), middle + Vector2(9, -16), Color(1.0, 0.6, 0.25), 4.0)
+			for spark in [Vector2(-9, 8), Vector2(3, 2), Vector2(10, 9)]:
+				on.draw_circle(middle + spark, 2.0, Color(1.0, 0.6, 0.25, 0.6 + 0.4 * sin(time * 4.0 + spark.x)))
+		"bellows":
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-19, -12), middle + Vector2(6, -3), middle + Vector2(6, 3), middle + Vector2(-19, 12)]), Color(0.7, 0.3, 0.22))
+			for x in [-14.0, -8.0, -2.0]:
+				on.draw_line(middle + Vector2(x, -10 - x * 0.35 + -4), middle + Vector2(x, 10 + x * 0.35 + 4), Color(0.4, 0.15, 0.14), 2.0)
+			on.draw_line(middle + Vector2(6, 0), middle + Vector2(20, 0), Color(0.9, 0.7, 0.35), 5.0)
+			on.draw_circle(middle + Vector2(-21, 0), 4.0, Color(0.9, 0.7, 0.35))
+		"soot_socks":
+			for foot in [Vector2(-8, -3), Vector2(7, 3)]:
+				var at: Vector2 = middle + foot
+				on.draw_line(at + Vector2(-3, -13), at + Vector2(-3, 6), Color(0.3, 0.27, 0.34), 11.0)
+				on.draw_line(at + Vector2(-3, 8), at + Vector2(8, 8), Color(0.3, 0.27, 0.34), 9.0)
+				on.draw_line(at + Vector2(-9, -12), at + Vector2(3, -12), Color(1.0, 0.58, 0.25), 4.0)
 		"trident":
 			draw_weapon(on, id, middle + Vector2(-17, 17), -PI / 4.0, time)
 		"hammer":
@@ -211,6 +246,18 @@ static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) 
 				for spike in [Vector2(17, -13), Vector2(12, 2), Vector2(12, 13)]:
 					on.draw_line(middle + spike * Vector2(side, 1), middle + (spike + Vector2(8, -5)) * Vector2(side, 1), Color(1.0, 0.72, 0.7), 4.0)
 			Piece.draw_coral(on, middle + Vector2(0, 14), 0.6)
+		"obsidian_armor":
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-20, -12), middle + Vector2(-7, -18), middle + Vector2(0, -11), middle + Vector2(7, -18), middle + Vector2(20, -12), middle + Vector2(12, 0), middle + Vector2(8, 19), middle + Vector2(-8, 19), middle + Vector2(-12, 0)]), Color(0.18, 0.12, 0.27))
+			on.draw_polyline(PackedVector2Array([middle + Vector2(-20, -12), middle + Vector2(-7, -18), middle + Vector2(0, -11), middle + Vector2(7, -18), middle + Vector2(20, -12)]), Color(0.68, 0.52, 0.95), 2.5)
+			on.draw_polyline(PackedVector2Array([middle + Vector2(-7, -4), middle + Vector2(0, 3), middle + Vector2(-3, 9), middle + Vector2(4, 17)]), Color(1.0, 0.5 + 0.12 * sin(time * 3.0), 0.2), 2.5)
+		"magma_heart":
+			var beat := 1.0 + 0.07 * sin(time * 5.0)
+			on.draw_circle(middle, 21.0 * beat, Color(1.0, 0.4, 0.1, 0.22))
+			for side in [-1.0, 1.0]:
+				on.draw_circle(middle + Vector2(side * 7.0, -5) * beat, 9.0 * beat, Color(0.34, 0.12, 0.14))
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-15, -1) * beat, middle + Vector2(15, -1) * beat, middle + Vector2(0, 18) * beat]), Color(0.34, 0.12, 0.14))
+			on.draw_polyline(PackedVector2Array([middle + Vector2(-10, -7), middle + Vector2(-2, -1), middle + Vector2(-4, 7), middle + Vector2(1, 14)]), Color(1.0, 0.62, 0.2), 3.0)
+			on.draw_line(middle + Vector2(-2, -1), middle + Vector2(10, -6), Color(1.0, 0.62, 0.2), 3.0)
 		"shell_armor":
 			var shell := PackedVector2Array([middle + Vector2(0, 19)])
 			for i in 9:
@@ -315,3 +362,11 @@ static func draw_quill(on: CanvasItem, middle: Vector2, angle: float) -> void:
 		middle - along * 17.0 - side * 3.0, middle - along * 5.0 - side * 6.0]), Color(0.93, 0.93, 1.0))
 	on.draw_line(middle - along * 17.0, middle + along * 14.0, INK, 2.5)
 	on.draw_line(middle - along * 6.0 + side * 5.0, middle - along * 11.0, Color(0.6, 0.62, 0.78), 1.2)
+
+
+static func draw_bomb(on: CanvasItem, middle: Vector2, time: float) -> void:
+	on.draw_circle(middle, 13.0, INK)
+	on.draw_circle(middle, 11.0, Color(0.32, 0.17, 0.2))
+	on.draw_polyline(PackedVector2Array([middle + Vector2(-8, 2), middle + Vector2(-2, -2), middle + Vector2(1, 5), middle + Vector2(8, 1)]), Color(1.0, 0.5, 0.15), 3.0)
+	on.draw_line(middle + Vector2(3, -10), middle + Vector2(8, -17), Color(0.85, 0.75, 0.6), 2.5)
+	on.draw_circle(middle + Vector2(8, -18), 4.0 + sin(time * 20.0), Color(1.0, 0.8, 0.35))

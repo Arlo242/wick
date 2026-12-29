@@ -1,0 +1,379 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://world/block.gd" id="block"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="back"]
+[ext_resource type="Script" path="res://world/water.gd" id="water"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="Script" path="res://world/house.gd" id="house"]
+[ext_resource type="Script" path="res://world/villager.gd" id="person"]
+[ext_resource type="PackedScene" path="res://world/lantern.tscn" id="lantern"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+
+[node name="emberhold" type="Node2D"]
+script = ExtResource("room")
+title = "Emberhold"
+room_size = Vector2(4400, 1400)
+theme = "embertown"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.92, 0.78, 0.7, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("back")
+room_size = Vector2(4400, 1400)
+distance = 0.6
+color = Color(0.110, 0.055, 0.075, 1)
+pattern = 870
+volcano = true
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("back")
+room_size = Vector2(4400, 1400)
+distance = 0.35
+color = Color(0.155, 0.078, 0.092, 1)
+pattern = 860
+volcano = true
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("back")
+room_size = Vector2(4400, 1400)
+distance = 0.15
+color = Color(0.205, 0.105, 0.110, 1)
+pattern = 850
+volcano = true
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(4400, 70)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 850)
+waxy_top = false
+
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(4340, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 850)
+waxy_top = false
+
+[node name="GroundLeft" type="StaticBody2D" parent="."]
+position = Vector2(0, 1100)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(3080, 300)
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(3080, 1190)
+script = ExtResource("water")
+size = Vector2(320, 210)
+lava = true
+
+[node name="GroundRight" type="StaticBody2D" parent="."]
+position = Vector2(3400, 1100)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(1000, 300)
+
+[node name="Bridge" type="StaticBody2D" parent="."]
+position = Vector2(3060, 1100)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(360, 26)
+
+[node name="StepLeft" type="StaticBody2D" parent="."]
+position = Vector2(1290, 965)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(150, 28)
+
+[node name="Terrace" type="StaticBody2D" parent="."]
+position = Vector2(1460, 840)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(1340, 40)
+
+[node name="StepRight" type="StaticBody2D" parent="."]
+position = Vector2(2830, 965)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(150, 28)
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(-10, 920)
+script = ExtResource("door")
+goes_to = "res://rooms/volcano_2.tscn"
+arrive_at = "FromVillage"
+
+[node name="FromChamber" type="Marker2D" parent="."]
+position = Vector2(110, 1100)
+
+[node name="DoorOn" type="Area2D" parent="."]
+position = Vector2(4370, 920)
+script = ExtResource("door")
+goes_to = "res://rooms/volcano_3.tscn"
+arrive_at = "FromVillage"
+
+[node name="FromFire" type="Marker2D" parent="."]
+position = Vector2(4290, 1100)
+
+[node name="House1" type="Node2D" parent="."]
+position = Vector2(480, 1100)
+script = ExtResource("house")
+z_index = -3
+size = Vector2(330, 250)
+walls = Color(0.4, 0.26, 0.27, 1)
+roof = Color(0.85, 0.42, 0.28, 1)
+sign_text = "INN"
+
+[node name="House2" type="Node2D" parent="."]
+position = Vector2(850, 1100)
+script = ExtResource("house")
+z_index = -3
+size = Vector2(210, 170)
+walls = Color(0.34, 0.3, 0.37, 1)
+roof = Color(0.62, 0.45, 0.48, 1)
+sign_text = ""
+
+[node name="House3" type="Node2D" parent="."]
+position = Vector2(1120, 1100)
+script = ExtResource("house")
+z_index = -3
+size = Vector2(190, 150)
+walls = Color(0.42, 0.3, 0.26, 1)
+roof = Color(0.8, 0.58, 0.36, 1)
+sign_text = ""
+
+[node name="House4" type="Node2D" parent="."]
+position = Vector2(1760, 840)
+script = ExtResource("house")
+z_index = -3
+size = Vector2(300, 220)
+walls = Color(0.3, 0.24, 0.32, 1)
+roof = Color(0.5, 0.34, 0.55, 1)
+sign_text = "FORGE"
+
+[node name="House5" type="Node2D" parent="."]
+position = Vector2(2420, 840)
+script = ExtResource("house")
+z_index = -3
+size = Vector2(270, 200)
+walls = Color(0.42, 0.28, 0.22, 1)
+roof = Color(0.92, 0.6, 0.3, 1)
+sign_text = "CHARMS"
+
+[node name="House6" type="Node2D" parent="."]
+position = Vector2(1720, 1100)
+script = ExtResource("house")
+z_index = -3
+size = Vector2(200, 150)
+walls = Color(0.38, 0.27, 0.29, 1)
+roof = Color(0.72, 0.4, 0.35, 1)
+sign_text = ""
+
+[node name="House7" type="Node2D" parent="."]
+position = Vector2(2060, 1100)
+script = ExtResource("house")
+z_index = -3
+size = Vector2(220, 160)
+walls = Color(0.33, 0.3, 0.34, 1)
+roof = Color(0.66, 0.55, 0.5, 1)
+sign_text = ""
+
+[node name="House8" type="Node2D" parent="."]
+position = Vector2(2440, 1100)
+script = ExtResource("house")
+z_index = -3
+size = Vector2(200, 150)
+walls = Color(0.4, 0.3, 0.25, 1)
+roof = Color(0.78, 0.5, 0.34, 1)
+sign_text = ""
+
+[node name="House9" type="Node2D" parent="."]
+position = Vector2(3640, 1100)
+script = ExtResource("house")
+z_index = -3
+size = Vector2(280, 210)
+walls = Color(0.36, 0.25, 0.3, 1)
+roof = Color(0.78, 0.38, 0.3, 1)
+sign_text = ""
+
+[node name="House10" type="Node2D" parent="."]
+position = Vector2(4030, 1100)
+script = ExtResource("house")
+z_index = -3
+size = Vector2(210, 160)
+walls = Color(0.33, 0.29, 0.36, 1)
+roof = Color(0.6, 0.46, 0.52, 1)
+sign_text = ""
+
+[node name="Villager1" type="Node2D" parent="."]
+position = Vector2(640, 1100)
+script = ExtResource("person")
+z_index = 2
+villager_name = "Mama Soot"
+lines = PackedStringArray("Oh, you look half melted! Come in, come in. Soup's on.", "This is Emberhold. The lava keeps us warm, and we never, ever need matches.", "There, your flames are full. Stay as long as you like.")
+later_lines = PackedStringArray("Soup's still hot. It's always hot here. Your flames are full again!")
+wax = Color(0.86, 0.55, 0.42, 1)
+flame = Color(1, 0.62, 0.25, 1)
+tall = 50.0
+wide = 44.0
+wears = "apron"
+heals = true
+
+[node name="Villager2" type="Node2D" parent="."]
+position = Vector2(990, 1100)
+script = ExtResource("person")
+z_index = 2
+villager_name = "Mayor Bellows"
+lines = PackedStringArray("Welcome to Emberhold, the biggest village under the mountain! Well, the only one.", "The fire past our gate is waking up. When you climb, the lava climbs too. It won't wait for you.", "But they say the mountain's own heart sits at the very top.")
+later_lines = PackedStringArray("Climb fast, and don't look down. If you must look down, don't stop!")
+wax = Color(0.9, 0.82, 0.68, 1)
+flame = Color(1, 0.72, 0.3, 1)
+tall = 62.0
+wide = 34.0
+wears = "none"
+
+[node name="Villager3" type="Node2D" parent="."]
+position = Vector2(1900, 840)
+script = ExtResource("person")
+z_index = 2
+villager_name = "Slag the Glassblower"
+lines = PackedStringArray("Careful, everything here is sharp. Or hot. Mostly both.", "See any black glass out there? That's obsidian. Five pieces, and I'll make you armor that laughs at lava.", "I take beads for the rest.")
+later_lines = PackedStringArray("Mind your fingers. Oh, right. You don't have any.")
+wax = Color(0.42, 0.34, 0.5, 1)
+flame = Color(0.75, 0.5, 1, 1)
+tall = 52.0
+wide = 40.0
+wears = "apron"
+shop = "forge"
+
+[node name="Villager4" type="Node2D" parent="."]
+position = Vector2(2560, 840)
+script = ExtResource("person")
+z_index = 2
+villager_name = "Pim"
+lines = PackedStringArray("Charms! Trinkets! Socks! I found every one of them myself.", "Most of them weren't even on somebody at the time.")
+later_lines = PackedStringArray("Back for the socks? Everyone comes back for the socks.")
+wax = Color(0.55, 0.75, 0.62, 1)
+flame = Color(1, 0.85, 0.4, 1)
+tall = 34.0
+wide = 26.0
+wears = "bow"
+shop = "charms"
+
+[node name="Villager5" type="Node2D" parent="."]
+position = Vector2(2180, 1100)
+script = ExtResource("person")
+z_index = 2
+villager_name = "Spark"
+lines = PackedStringArray("I'm Spark! He's Flint! We're twins!", "I'm older. By one drip.")
+later_lines = PackedStringArray("Flint fell in the soup yesterday. He says he didn't, but he smells like carrots.")
+wax = Color(0.98, 0.7, 0.45, 1)
+flame = Color(1, 0.9, 0.45, 1)
+tall = 25.0
+wide = 24.0
+wears = "bow"
+
+[node name="Villager6" type="Node2D" parent="."]
+position = Vector2(2270, 1100)
+script = ExtResource("person")
+z_index = 2
+villager_name = "Flint"
+lines = PackedStringArray("I'm Flint. Spark talks a lot.", "The slugs outside leave hot tracks. We jump over them. It's a game!")
+later_lines = PackedStringArray("I did NOT fall in the soup.")
+wax = Color(0.62, 0.58, 0.66, 1)
+flame = Color(1, 0.55, 0.25, 1)
+tall = 25.0
+wide = 26.0
+wears = "none"
+
+[node name="Villager7" type="Node2D" parent="."]
+position = Vector2(3860, 1100)
+script = ExtResource("person")
+z_index = 2
+villager_name = "Old Grit"
+lines = PackedStringArray("Sixty years I dug in this mountain. Now the mountain digs back.", "I dropped my obsidian all over the place. One by the lava under the first steps, one up high after them.", "Two more in the big chamber, up on the ledges. And the last one is up the burning shaft. Off to the side, if you're quick!")
+later_lines = PackedStringArray("Under the steps, above the rocks, two in the chamber, one in the shaft. That's all five.")
+wax = Color(0.6, 0.48, 0.42, 1)
+flame = Color(1, 0.5, 0.2, 1)
+tall = 40.0
+wide = 36.0
+wears = "none"
+
+[node name="Villager8" type="Node2D" parent="."]
+position = Vector2(3480, 1100)
+script = ExtResource("person")
+z_index = 2
+villager_name = "Cricket"
+lines = PackedStringArray("Shh, listen. The lava hums in D minor.", "I wrote the village a song about it. You're hearing it now!")
+later_lines = PackedStringArray("Hmm hmm hm-hmmm... Oh! Hello again.")
+wax = Color(0.72, 0.8, 0.9, 1)
+flame = Color(0.6, 0.85, 1, 1)
+tall = 44.0
+wide = 24.0
+wears = "none"
+
+[node name="Lantern" parent="." instance=ExtResource("lantern")]
+position = Vector2(2920, 1100)
+message = "The lantern of Emberhold is lit."
+
+[node name="Candle1" parent="." instance=ExtResource("candle")]
+position = Vector2(200, 1100)
+tall = 50.0
+
+[node name="Candle2" parent="." instance=ExtResource("candle")]
+position = Vector2(330, 1100)
+
+[node name="Candle3" parent="." instance=ExtResource("candle")]
+position = Vector2(1240, 1100)
+tall = 40.0
+
+[node name="Candle4" parent="." instance=ExtResource("candle")]
+position = Vector2(1540, 840)
+tall = 46.0
+
+[node name="Candle5" parent="." instance=ExtResource("candle")]
+position = Vector2(2090, 840)
+tall = 34.0
+
+[node name="Candle6" parent="." instance=ExtResource("candle")]
+position = Vector2(2740, 840)
+tall = 46.0
+
+[node name="Candle7" parent="." instance=ExtResource("candle")]
+position = Vector2(1880, 1100)
+
+[node name="Candle8" parent="." instance=ExtResource("candle")]
+position = Vector2(2600, 1100)
+tall = 40.0
+
+[node name="Candle9" parent="." instance=ExtResource("candle")]
+position = Vector2(3430, 1100)
+tall = 44.0
+
+[node name="Candle10" parent="." instance=ExtResource("candle")]
+position = Vector2(4200, 1100)
+tall = 50.0
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 110.0
+offset_top = 860.0
+offset_right = 430.0
+offset_bottom = 920.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "You are safe here."
+horizontal_alignment = 1

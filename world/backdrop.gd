@@ -13,6 +13,8 @@ extends Node2D
 @export var shelves := false
 ## The houses and towers of a city under the water.
 @export var city := false
+## Lava running down between the rocks.
+@export var volcano := false
 
 
 func _process(_delta: float) -> void:
@@ -50,6 +52,8 @@ func _draw_shape(on: Node2D, x: float, wide: float, middle: float, is_column: bo
 		_giant_crystals(on, x, wide, middle, is_column, lit, dark, dice)
 	elif is_column:
 		_column(on, x, wide, lit, dark, dice)
+		if volcano:
+			_lava_fall(on, x, wide, dice)
 	else:
 		_spike_and_mound(on, x, wide, middle, lit, dark, dice)
 
@@ -67,6 +71,18 @@ func _giant_crystals(on: Node2D, x: float, wide: float, middle: float, hanging: 
 		on.draw_colored_polygon(PackedVector2Array([foot, foot + side * 0.2 + up * 0.7, foot + up, foot + side + up * 0.72, foot + side]), dark)
 		on.draw_polyline(PackedVector2Array([foot - side + up * 0.8, foot + side * 0.2 + up * 0.7, foot + side + up * 0.72]), lit, 3.0)
 		on.draw_polyline(PackedVector2Array([foot - side, foot - side + up * 0.8, foot + up]), lit, 4.0)
+
+
+## A thin stream of lava running down a rock column.
+func _lava_fall(on: Node2D, x: float, wide: float, dice: RandomNumberGenerator) -> void:
+	var stream := PackedVector2Array()
+	var y := -200.0
+	while y < room_size.y + 300.0:
+		stream.append(Vector2(x + dice.randf_range(-0.16, 0.16) * wide, y))
+		y += dice.randf_range(50, 110)
+	on.draw_polyline(stream, Color(1.0, 0.3, 0.08, 0.16), wide * 0.36)
+	on.draw_polyline(stream, Color(0.95, 0.36, 0.1).lerp(color, distance * 0.8), wide * 0.13)
+	on.draw_polyline(stream, Color(1.0, 0.75, 0.3).lerp(color, distance * 0.8), wide * 0.045)
 
 
 ## A sunken house or tower. Here and there a window still glows.
