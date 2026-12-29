@@ -1,0 +1,217 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://world/block.gd" id="block"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="back"]
+[ext_resource type="Script" path="res://world/water.gd" id="water"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
+[ext_resource type="Script" path="res://world/current.gd" id="current"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+[ext_resource type="PackedScene" path="res://enemies/puffer.tscn" id="puffer"]
+[ext_resource type="PackedScene" path="res://enemies/anglerfish.tscn" id="anglerfish"]
+
+[node name="city_2" type="Node2D"]
+script = ExtResource("room")
+title = "The Sunken Streets"
+room_size = Vector2(2800, 1500)
+theme = "drowned"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.6, 0.68, 0.76, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("back")
+room_size = Vector2(2800, 1500)
+distance = 0.6
+color = Color(0.050, 0.095, 0.135, 1)
+pattern = 800
+city = true
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("back")
+room_size = Vector2(2800, 1500)
+distance = 0.35
+color = Color(0.070, 0.135, 0.170, 1)
+pattern = 790
+city = true
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("back")
+room_size = Vector2(2800, 1500)
+distance = 0.15
+color = Color(0.095, 0.175, 0.200, 1)
+pattern = 780
+city = true
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(2800, 70)
+waxy_top = false
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 1080)
+waxy_top = false
+
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(2740, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 930)
+waxy_top = false
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(0, 70)
+script = ExtResource("water")
+size = Vector2(2800, 1330)
+clear = true
+
+[node name="SeabedA" type="StaticBody2D" parent="."]
+position = Vector2(0, 1330)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(540, 170)
+
+[node name="SeabedB" type="StaticBody2D" parent="."]
+position = Vector2(540, 1400)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(1860, 100)
+
+[node name="SeabedC" type="StaticBody2D" parent="."]
+position = Vector2(2400, 1180)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(400, 320)
+
+[node name="TowerA" type="StaticBody2D" parent="."]
+position = Vector2(1980, 720)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(220, 680)
+waxy_top = false
+
+[node name="TowerB" type="StaticBody2D" parent="."]
+position = Vector2(1200, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(220, 740)
+waxy_top = false
+
+[node name="TowerC" type="StaticBody2D" parent="."]
+position = Vector2(1200, 1080)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(220, 320)
+waxy_top = false
+
+[node name="TowerD" type="StaticBody2D" parent="."]
+position = Vector2(540, 520)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(220, 880)
+waxy_top = false
+
+[node name="Balcony" type="StaticBody2D" parent="."]
+position = Vector2(2080, 330)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(660, 40)
+waxy_top = false
+
+[node name="Treasure1" parent="." instance=ExtResource("treasure")]
+position = Vector2(2660, 330)
+holds = "shell_armor"
+
+[node name="Current1" type="Area2D" parent="."]
+position = Vector2(2080, 70)
+script = ExtResource("current")
+size = Vector2(440, 260)
+push = Vector2(-170, 0)
+
+[node name="Current2" type="Area2D" parent="."]
+position = Vector2(1200, 810)
+script = ExtResource("current")
+size = Vector2(220, 270)
+push = Vector2(-150, 0)
+
+[node name="Current3" type="Area2D" parent="."]
+position = Vector2(540, 70)
+script = ExtResource("current")
+size = Vector2(220, 450)
+push = Vector2(-120, 0)
+
+[node name="Current4" type="Area2D" parent="."]
+position = Vector2(790, 650)
+script = ExtResource("current")
+size = Vector2(180, 740)
+push = Vector2(0, -160)
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(2770, 1000)
+script = ExtResource("door")
+goes_to = "res://rooms/city_1.tscn"
+arrive_at = "FromStreets"
+
+[node name="FromGate" type="Marker2D" parent="."]
+position = Vector2(2670, 1160)
+
+[node name="DoorOn" type="Area2D" parent="."]
+position = Vector2(-10, 1150)
+script = ExtResource("door")
+goes_to = "res://rooms/city_3.tscn"
+arrive_at = "FromStreets"
+
+[node name="FromTower" type="Marker2D" parent="."]
+position = Vector2(130, 1310)
+
+[node name="Candle1" parent="." instance=ExtResource("candle")]
+position = Vector2(2320, 330)
+tall = 24.0
+
+[node name="Candle2" parent="." instance=ExtResource("candle")]
+position = Vector2(2560, 1180)
+
+[node name="Candle3" parent="." instance=ExtResource("candle")]
+position = Vector2(1700, 1400)
+
+[node name="Candle4" parent="." instance=ExtResource("candle")]
+position = Vector2(1050, 1400)
+
+[node name="Candle5" parent="." instance=ExtResource("candle")]
+position = Vector2(300, 1330)
+
+[node name="Puffer1" parent="." instance=ExtResource("puffer")]
+position = Vector2(2300, 860)
+
+[node name="Anglerfish1" parent="." instance=ExtResource("anglerfish")]
+position = Vector2(1650, 1150)
+
+[node name="Puffer2" parent="." instance=ExtResource("puffer")]
+position = Vector2(1700, 520)
+
+[node name="Anglerfish2" parent="." instance=ExtResource("anglerfish")]
+position = Vector2(300, 620)
+
+[node name="Puffer3" parent="." instance=ExtResource("puffer")]
+position = Vector2(980, 420)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 2090.0
+offset_top = 400.0
+offset_right = 2390.0
+offset_bottom = 460.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Something shiny is up here..."
+horizontal_alignment = 1

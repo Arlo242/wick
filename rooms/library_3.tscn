@@ -59,7 +59,7 @@ waxy_top = false
 position = Vector2(0, 70)
 collision_mask = 0
 script = ExtResource("block")
-size = Vector2(60, 690)
+size = Vector2(60, 510)
 waxy_top = false
 
 [node name="RightWallTop" type="StaticBody2D" parent="."]
@@ -104,13 +104,13 @@ script = ExtResource("hook")
 chain = 110
 
 [node name="WingShelf" type="StaticBody2D" parent="."]
-position = Vector2(60, 630)
+position = Vector2(290, 630)
 collision_mask = 0
 script = ExtResource("block")
 size = Vector2(200, 30)
 
 [node name="Treasure1" parent="." instance=ExtResource("treasure")]
-position = Vector2(140, 630)
+position = Vector2(390, 630)
 holds = "paper_wings"
 
 [node name="DoorBack" type="Area2D" parent="."]
@@ -121,6 +121,27 @@ arrive_at = "FromLibrary3"
 
 [node name="FromLibrary2" type="Marker2D" parent="."]
 position = Vector2(2490, 760)
+
+[node name="DoorCity" type="Area2D" parent="."]
+position = Vector2(-10, 580)
+script = ExtResource("door")
+goes_to = "res://rooms/city_1.tscn"
+arrive_at = "FromLibrary"
+
+[node name="FromCity" type="Marker2D" parent="."]
+position = Vector2(110, 760)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 70.0
+offset_top = 480.0
+offset_right = 330.0
+offset_bottom = 540.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "You can hear water dripping."
+horizontal_alignment = 1
 
 [node name="Lantern" parent="." instance=ExtResource("lantern")]
 position = Vector2(620, 760)

@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://world/block.gd" id="block"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="back"]
+[ext_resource type="Script" path="res://world/water.gd" id="water"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+[ext_resource type="PackedScene" path="res://enemies/puffer.tscn" id="puffer"]
+[ext_resource type="PackedScene" path="res://enemies/anglerfish.tscn" id="anglerfish"]
+
+[node name="city_1" type="Node2D"]
+script = ExtResource("room")
+title = "The Drowned Gate"
+room_size = Vector2(2600, 1300)
+theme = "drowned"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.6, 0.68, 0.76, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("back")
+room_size = Vector2(2600, 1300)
+distance = 0.6
+color = Color(0.050, 0.095, 0.135, 1)
+pattern = 790
+city = true
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("back")
+room_size = Vector2(2600, 1300)
+distance = 0.35
+color = Color(0.070, 0.135, 0.170, 1)
+pattern = 780
+city = true
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("back")
+room_size = Vector2(2600, 1300)
+distance = 0.15
+color = Color(0.095, 0.175, 0.200, 1)
+pattern = 770
+city = true
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(2600, 70)
+waxy_top = false
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 930)
+waxy_top = false
+
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(2540, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 430)
+waxy_top = false
+
+[node name="Seabed" type="StaticBody2D" parent="."]
+position = Vector2(0, 1180)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(1900, 120)
+
+[node name="Shore" type="StaticBody2D" parent="."]
+position = Vector2(1900, 680)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(700, 620)
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(60, 780)
+script = ExtResource("water")
+size = Vector2(1840, 400)
+clear = true
+
+[node name="Water2" type="Area2D" parent="."]
+position = Vector2(0, 1000)
+script = ExtResource("water")
+size = Vector2(60, 180)
+clear = true
+
+[node name="PillarA" type="StaticBody2D" parent="."]
+position = Vector2(1310, 960)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(80, 220)
+waxy_top = false
+
+[node name="PillarB" type="StaticBody2D" parent="."]
+position = Vector2(820, 780)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(80, 210)
+waxy_top = false
+
+[node name="FinLedge" type="StaticBody2D" parent="."]
+position = Vector2(60, 640)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(260, 30)
+
+[node name="Treasure1" parent="." instance=ExtResource("treasure")]
+position = Vector2(170, 640)
+holds = "fish_fin"
+
+[node name="Treasure2" parent="." instance=ExtResource("treasure")]
+position = Vector2(2130, 680)
+holds = "air_bubble"
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(2570, 500)
+script = ExtResource("door")
+goes_to = "res://rooms/library_3.tscn"
+arrive_at = "FromCity"
+
+[node name="FromLibrary" type="Marker2D" parent="."]
+position = Vector2(2490, 680)
+
+[node name="DoorOn" type="Area2D" parent="."]
+position = Vector2(-10, 1000)
+script = ExtResource("door")
+goes_to = "res://rooms/city_2.tscn"
+arrive_at = "FromGate"
+
+[node name="FromStreets" type="Marker2D" parent="."]
+position = Vector2(130, 1160)
+
+[node name="Candle1" parent="." instance=ExtResource("candle")]
+position = Vector2(2390, 680)
+
+[node name="Candle2" parent="." instance=ExtResource("candle")]
+position = Vector2(1950, 680)
+
+[node name="Candle3" parent="." instance=ExtResource("candle")]
+position = Vector2(290, 640)
+tall = 24.0
+
+[node name="Puffer1" parent="." instance=ExtResource("puffer")]
+position = Vector2(1130, 1000)
+
+[node name="Anglerfish1" parent="." instance=ExtResource("anglerfish")]
+position = Vector2(480, 1010)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 1900.0
+offset_top = 500.0
+offset_right = 2260.0
+offset_bottom = 560.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Swim with the arrows or WASD.
+Jump at the top to leap out!"
+horizontal_alignment = 1
+
+[node name="Hint2" type="Label" parent="."]
+offset_left = 990.0
+offset_top = 690.0
+offset_right = 1330.0
+offset_bottom = 750.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Hit it after its spikes are gone."
+horizontal_alignment = 1

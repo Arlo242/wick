@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/puffer.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(38, 36)
+
+[node name="Puffer" type="CharacterBody2D"]
+z_index = 4
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1")
+health = 3
+speed = 85.0
+beads = 4
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, 0)
+shape = SubResource("body")
+
+[node name="Splash" type="CPUParticles2D" parent="."]
+position = Vector2(0, 0)
+emitting = false
+amount = 14
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+direction = Vector2(0, -1)
+spread = 80.0
+gravity = Vector2(0, -160)
+initial_velocity_min = 120.0
+initial_velocity_max = 320.0
+scale_amount_min = 3.0
+scale_amount_max = 7.0
+color = Color(1, 0.8, 0.45, 1)

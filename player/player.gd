@@ -74,6 +74,10 @@ signal died
 @export var swing_push := 1000.0
 @export var swing_top_speed := 680.0
 
+@export_group("Swimming")
+@export var can_swim := 0  # 1 once Wick has the Air Bubble
+@export var swim_speed := 270.0
+
 @export_group("Gliding")
 @export var glides := 0  # 1 while Wick wears the Paper Wings
 @export var glide_speed := 130.0
@@ -120,6 +124,8 @@ var rope_wish_left := 0.0   # remembers a throw pressed a bit too early
 var same_hook_wait := 0.0
 var flung := false          # let go of a rope, and still flying
 var gliding := false
+var waters: Array = []      # the water Wick is in now
+var bubble := 0.0           # how big the bubble around him is, 0 to 1
 var thrown: Node2D          # the boomerang, while it is in the air
 var safe_left := 0.0        # can't be hurt while this is above 0
 var knocked_left := 0.0     # no steering while this is above 0
@@ -166,7 +172,9 @@ func _physics_process(delta: float) -> void:
 		hook = null
 		return
 
-	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
+	bubble = move_toward(bubble, 1.0 if swimming() else 0.0, delta * 6.0)
+	if not swimming():
+		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	_heal(delta)
 	_throw_rope(delta)
 	if hook:
@@ -174,10 +182,17 @@ func _physics_process(delta: float) -> void:
 		_attack()
 	elif heal_time > 0.0:
 		velocity.x = 0.0  # Wick stands still while healing
+		if swimming():
+			velocity.y = 0.0
 	else:
 		_dash()
 		if dash_left > 0.0:
 			velocity = Vector2(facing * dash_speed, 0.0)
+		elif swimming():
+			_swim(delta)
+			_switch_weapon()
+			_attack()
+			_cast_flare()
 		else:
 			_run(delta)
 			_hold_wall()
@@ -257,7 +272,7 @@ func _dash() -> void:
 ## Letting go or getting hurt stops it, and costs nothing.
 func _heal(delta: float) -> void:
 	var can_heal := health < max_health and embers >= embers_to_heal \
-			and is_on_floor() and knocked_left <= 0.0 and attack_left <= 0.0
+			and (is_on_floor() or swimming()) and knocked_left <= 0.0 and attack_left <= 0.0
 	if not can_heal or not Input.is_action_pressed("heal"):
 		heal_time = 0.0
 		return
@@ -719,6 +734,56 @@ func take_damage(knockback: Vector2) -> void:
 		dead = true
 		set_embers(0)
 		died.emit()
+
+
+# --- Swimming ---
+
+## All water calls this. Without the Air Bubble it is just as bad as before.
+func enter_water(water: Node2D) -> void:
+	if can_swim < 1:
+		fell_in_water()
+		return
+	if waters.is_empty():
+		Sfx.play("splash")
+		velocity.y *= 0.4
+	waters.append(water)
+	hook = null
+	flung = false
+
+
+func leave_water(water: Node2D) -> void:
+	waters.erase(water)
+
+
+func swimming() -> bool:
+	waters = waters.filter(func(water: Variant) -> bool: return is_instance_valid(water) and water.is_inside_tree())
+	return can_swim > 0 and not waters.is_empty()
+
+
+## In water Wick can go any way. Jump is a quick kick upwards, or a big leap
+## when his head is out of the water.
+func _swim(delta: float) -> void:
+	dash_ready = true
+	air_jump_ready = true
+	coyote_left = 0.0
+	gliding = false
+	if knocked_left > 0.0:
+		return
+	var wish := Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("aim_up", "aim_down")).limit_length(1.0)
+	if absf(wish.x) > 0.1 and attack_left <= 0.0 and not breathing:
+		facing = signf(wish.x)
+	velocity = velocity.move_toward(wish * swim_speed + Vector2(0, 14), 1500.0 * delta)
+	var surface: float = waters[0].global_position.y
+	for water: Node2D in waters:
+		surface = minf(surface, water.global_position.y)
+	if Input.is_action_just_pressed("jump"):
+		if global_position.y - 62.0 < surface:
+			velocity.y = -sqrt(2.0 * gravity * waters[0].leap_height)
+			can_cut_jump = true
+			Sfx.play("splash")
+		else:
+			velocity.y = -430.0
+			Sfx.play("flutter")
 
 
 ## Water calls this: lose a flame, then go back to solid ground.

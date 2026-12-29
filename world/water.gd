@@ -1,6 +1,7 @@
 @tool
 extends Area2D
-## Deadly to candles. Touching it costs one flame.
+## Deadly to candles. Touching it costs one flame, until Wick has the Air
+## Bubble. Then he can swim in it.
 ## Its position is the top-left corner of the water.
 
 @export var size := Vector2(200, 80):
@@ -10,6 +11,10 @@ extends Area2D
 
 ## Black ink instead of water. Just as bad for candles!
 @export var ink := false
+## How high Wick can leap out of it. Make it bigger where the walls are high.
+@export var leap_height := 200.0
+## Easier to see through, for places where Wick swims a lot.
+@export var clear := false
 
 var shape_node: CollisionShape2D
 var time := 0.0
@@ -23,7 +28,12 @@ func _ready() -> void:
 	add_child(shape_node)
 	_update_shape()
 	if not Engine.is_editor_hint():
-		body_entered.connect(func(body: Node2D) -> void: body.fell_in_water())
+		body_entered.connect(func(body: Node2D) -> void:
+			if ink:
+				body.fell_in_water()
+			else:
+				body.enter_water(self))
+		body_exited.connect(func(body: Node2D) -> void: body.leave_water(self))
 
 
 func _update_shape() -> void:
@@ -49,13 +59,13 @@ func _draw() -> void:
 	if ink:
 		_draw_ink(body, line)
 		return
-	draw_colored_polygon(body, Color(0.12, 0.42, 0.62, 0.85))
+	draw_colored_polygon(body, Color(0.12, 0.42, 0.62, 0.3 if clear else 0.85))
 	# Slanted light from above, fading into the deep
 	for i in int(size.x / 85.0):
 		var x := i * 85.0 + 24.0 + sin(time * 0.6 + i * 2.0) * 9.0
 		var down := minf(size.y, 95.0)
 		draw_colored_polygon(PackedVector2Array([Vector2(x, 8), Vector2(minf(x + 24.0, size.x), 8), Vector2(maxf(x - 6.0, 0.0), down), Vector2(maxf(x - 24.0, 0.0), down)]), Color(0.45, 0.85, 1.0, 0.09))
-	if size.y > 60.0:
+	if size.y > 60.0 and not clear:
 		draw_rect(Rect2(0, 60, size.x, size.y - 60), Color(0.02, 0.08, 0.2, 0.3))
 	# Bubbles and glints
 	for i in int(size.x / 46.0):

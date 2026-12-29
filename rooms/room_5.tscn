@@ -217,3 +217,7 @@ size = Vector2(160, 30)
 [node name="Treasure" parent="." instance=ExtResource("treasure")]
 position = Vector2(1090, 450)
 holds = "jelly_bell"
+
+[node name="PearlTreasure" parent="." instance=ExtResource("treasure")]
+position = Vector2(1690, 1000)
+holds = "pearl"

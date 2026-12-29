@@ -20,6 +20,7 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Heal (stand still, uses 3 embers) | Hold F or C |
 | Breathe fire, once you learn it | Hold G |
 | Swing on the Wick Rope, once you find it | Hold R near a brass hook, let go to fly (hold up for a higher hook) |
+| Swim, once you have the Air Bubble | Arrow keys or WASD, jump at the top to leap out |
 | Glide, with the Paper Wings on | Hold jump while you fall |
 | Switch between main and side weapon | Q |
 | Talk to someone, or rest at a lit lantern | E, Enter, Up or W |
@@ -56,17 +57,17 @@ Open the project in Godot, then:
 - **Villagers:** open `rooms/room_7.tscn` (or `room_9.tscn` for the fox), click a villager, and change their name, words and colors in the Inspector.
 - **The music:** open `music.gd`. The top explains how to write a tune, and every note is there to change.
 - **Hidden accessories:** drag `world/treasure.tscn` into a room and pick what is in it in the Inspector.
-- **Enemies:** drag `drip`, `moth`, `water_bear`, `crystal_spider`, `thorn_flower`, `jelly`, `page_bat`, `biting_book` or `ink_blot` from the `enemies/` folder into a room.
+- **Enemies:** drag `drip`, `moth`, `water_bear`, `crystal_spider`, `thorn_flower`, `jelly`, `page_bat`, `biting_book`, `ink_blot`, `puffer` or `anglerfish` from the `enemies/` folder into a room.
 
 ## What is where
 
 - `main.gd` changes rooms and handles saving, dying and restarting
 - `player/` Wick, and `gear.gd` with all the gear: what the smith and the fox sell, and the hidden accessories
 - `ENEMIES.md` a chart of every enemy and its numbers
-- `enemies/` Drips, moths, water bears, crystal spiders (they climb walls and ceilings), thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies, the page bats, biting books and ink blots of the library, and the boss, Golem of Stone (its files are named `old_puddle`), and the Thunder, Ice, Wind and Fire Golems
+- `enemies/` Drips, moths, water bears, crystal spiders (they climb walls and ceilings), thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies, the page bats, biting books and ink blots of the library, the puffers, anglerfish and Old Gulper (`big_angler`) of the drowned city, and the boss, Golem of Stone (its files are named `old_puddle`), and the Thunder, Ice, Wind and Fire Golems
 - `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, cracked walls with secrets behind them (`weak_wall`), singing crystals and their bridges, springy mushrooms, turning cogs, lifts, lasers and their levers, the signpost, brass hooks for the rope, the lantern
 - `world/decor.gd` and `world/motes.gd` plants, crystals and dust; pick a room's **Theme** in the Inspector
-- `rooms/` all the levels. After the village (`room_7`) comes `crossroads`, where one way goes to `room_8` and the other to `garden_1` and `garden_2`. After `room_8` come `crystal_1`, `crystal_2`, `mountain_1`, `mountain_2` (with `mountain_3`, the Thunder Golem's summit, up a wall you need claws for) and then `room_10`. The low way out on the left of the crossroads goes to `library_1`, `library_2` and `library_3`. The moth fight (`room_12`) is an extra room off `garden_2`
+- `rooms/` all the levels. After the village (`room_7`) comes `crossroads`, where one way goes to `room_8` and the other to `garden_1` and `garden_2`. After `room_8` come `crystal_1`, `crystal_2`, `mountain_1`, `mountain_2` (with `mountain_3`, the Thunder Golem's summit, up a wall you need claws for) and then `room_10`. The low way out on the left of the crossroads goes to `library_1`, `library_2` and `library_3`, and on to the drowned city: `city_1`, `city_2` and `city_3`. The moth fight (`room_12`) is an extra room off `garden_2`
 - `ui/` health flames, messages and the map (`map.gd` has a list saying where each room goes)
 - `sfx.gd` sound effects
 - `music.gd` the music. Each area has its own tune, written as notes you can change

@@ -79,6 +79,9 @@ func _draw() -> void:
 		draw_rect(Rect2(-13, top + 28, 26, 11), cover)
 		draw_rect(Rect2(-13, top + 28, 4, 11), cover.darkened(0.3))
 		draw_circle(Vector2(3, top + 33), 2.5, Color(1.0, 0.82, 0.45))
+	if player.worn.has("shell_armor"):
+		for i in 5:
+			draw_circle(Vector2(-11.0 + i * 5.5, top + 32.0 + absf(i - 2.0) * -1.5), 5.0, Color(0.95, 0.66, 0.6) if i % 2 == 0 else Color(0.8, 0.48, 0.5))
 	if player.worn.has("thick_wax"):
 		# A thick collar of extra wax
 		draw_line(Vector2(-13, top + 27), Vector2(13, top + 27), Color(0.86, 0.46, 0.36), 8.0)
@@ -111,6 +114,15 @@ func _draw() -> void:
 			var rise := fmod(time * 0.9 + i * 0.27, 1.0)
 			draw_circle(Vector2(sin(time * 4.0 + i * 2.2) * 6.0 + back * rise * 2.0, top - 18.0 - rise * 30.0), 1.8 * (1.0 - rise), Color(1.0, 0.75, 0.3, 1.0 - rise))
 
+	if player.bubble > 0.02:
+		var middle := Vector2(0, -34)
+		var big: float = 41.0 * player.bubble + sin(time * 4.0) * 1.2
+		draw_circle(middle, big, Color(0.6, 0.9, 1.0, 0.13))
+		draw_arc(middle, big, 0.0, TAU, 40, Color(0.8, 0.97, 1.0, 0.75), 2.2)
+		draw_arc(middle, big - 6.0, 3.6, 4.6, 10, Color(1, 1, 1, 0.8), 3.0)
+		for i in 3:
+			var rise := fmod(time * 0.7 + i * 0.33, 1.0)
+			draw_arc(middle + Vector2(-26.0 + i * 25.0 + sin(time * 3.0 + i) * 4.0, -big * 0.7 - rise * 46.0), 3.0 + i, 0.0, TAU, 9, Color(0.8, 0.97, 1.0, 0.7 * (1.0 - rise)), 1.4)
 	if player.gliding:
 		var flap := sin(time * 5.0) * 4.0
 		for side in [-1.0, 1.0]:
@@ -193,7 +205,7 @@ func _draw_weapon(top: float) -> void:
 		if player.throws():
 			outer.clear()
 		var fade := 1.0 - t * 0.6
-		var slash: Color = {"blue_match": Color(0.35, 0.68, 1.0), "storm_staff": Color(0.85, 0.7, 1.0), "ice_staff": Color(0.6, 0.9, 1.0), "wind_staff": Color(0.6, 1.0, 0.8), "fire_staff": Color(1.0, 0.4, 0.12), "hammer": Color(1.0, 0.45, 0.35), "spear": Color(0.95, 0.86, 0.6), "needle": Color(0.8, 0.88, 1.0)}.get(player.weapon(), Color(1.0, 0.62, 0.2))
+		var slash: Color = {"blue_match": Color(0.35, 0.68, 1.0), "storm_staff": Color(0.85, 0.7, 1.0), "ice_staff": Color(0.6, 0.9, 1.0), "wind_staff": Color(0.6, 1.0, 0.8), "fire_staff": Color(1.0, 0.4, 0.12), "trident": Color(1.0, 0.6, 0.62), "hammer": Color(1.0, 0.45, 0.35), "spear": Color(0.95, 0.86, 0.6), "needle": Color(0.8, 0.88, 1.0)}.get(player.weapon(), Color(1.0, 0.62, 0.2))
 		if not outer.is_empty():
 			draw_colored_polygon(outer + inner, Color(slash, fade * 0.85))
 			draw_polyline(outer, Color(1.0, 0.95, 0.75, fade), 3.0)

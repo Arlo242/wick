@@ -53,6 +53,19 @@ static func draw_weapon(on: CanvasItem, id: String, hand: Vector2, angle: float,
 			var spot := gem + Vector2.from_angle(a) * 12.0
 			on.draw_polyline(PackedVector2Array([spot, spot + Vector2.from_angle(a + 0.7) * 6.0, spot + Vector2.from_angle(a) * 11.0]), look[2], 1.8)
 		return
+	if id == "trident":
+		var side := along.orthogonal()
+		var coral := Color(1.0, 0.5, 0.52)
+		var neck := hand + along * 48.0
+		on.draw_line(hand - along * 24.0, neck, INK, 7.0)
+		on.draw_line(hand - along * 23.0, neck, coral.darkened(0.2), 4.5)
+		for way in [-1.0, 0.0, 1.0]:
+			var prong := PackedVector2Array([neck, neck + side * way * 13.0 + along * 4.0, neck + side * way * 12.0 + along * (28.0 if way == 0.0 else 22.0)])
+			on.draw_polyline(prong, INK, 7.0)
+			on.draw_polyline(prong, coral, 4.0)
+			on.draw_circle(prong[2], 2.5, Color(1.0, 0.9, 0.85))
+		on.draw_circle(neck, 5.0, Color(0.55, 0.95, 1.0))
+		return
 	if id == "hammer":
 		# A matchbox on a stick
 		var side := along.orthogonal()
@@ -144,6 +157,8 @@ static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) 
 			draw_weapon(on, id, middle + Vector2(-17, 17), -PI / 4.0, time)
 		"needle":
 			draw_weapon(on, id, middle + Vector2(-6, 6), -PI / 4.0, time)
+		"trident":
+			draw_weapon(on, id, middle + Vector2(-17, 17), -PI / 4.0, time)
 		"hammer":
 			draw_weapon(on, id, middle + Vector2(-18, 18), -PI / 4.0, time)
 		"quill":
@@ -174,6 +189,29 @@ static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) 
 			on.draw_rect(Rect2(middle + Vector2(-14, -17), Vector2(6, 34)), Color(0.18, 0.28, 0.45))
 			on.draw_rect(Rect2(middle + Vector2(-4, -12), Vector2(14, 24)), Color(1.0, 0.82, 0.45), false, 2.0)
 			on.draw_circle(middle + Vector2(3, 0), 4.0, Color(1.0, 0.82, 0.45))
+		"air_bubble":
+			on.draw_circle(middle, 19.0, Color(0.55, 0.88, 1.0, 0.3))
+			on.draw_arc(middle, 19.0 + sin(time * 4.0), 0.0, TAU, 28, Color(0.8, 0.97, 1.0), 2.5)
+			on.draw_arc(middle, 13.0, 3.5, 4.6, 9, Color.WHITE, 3.0)
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-6, 8), middle + Vector2(-5, -1), middle + Vector2(sin(time * 7.0) * 2.0, -12), middle + Vector2(6, 0), middle + Vector2(5, 8)]), Color(1.0, 0.65, 0.25))
+		"fish_fin":
+			var fin := Color(0.35, 0.75, 0.85)
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-16, 14), middle + Vector2(-8, -6), middle + Vector2(17, -19), middle + Vector2(11, -2), middle + Vector2(18, 8), middle + Vector2(6, 9), middle + Vector2(2, 16)]), fin)
+			for tip in [Vector2(13, -14), Vector2(12, 5), Vector2(3, 12)]:
+				on.draw_line(middle + Vector2(-10, 9), middle + tip, fin.darkened(0.35), 2.0)
+		"pearl":
+			on.draw_circle(middle, 19.0, Color(0.9, 0.85, 1.0, 0.18 + 0.08 * sin(time * 3.0)))
+			on.draw_circle(middle, 12.0, Color(0.93, 0.88, 0.97))
+			on.draw_circle(middle + Vector2(3, 3), 8.0, Color(0.82, 0.74, 0.92))
+			on.draw_circle(middle + Vector2(-4, -4), 3.5, Color.WHITE)
+		"shell_armor":
+			var shell := PackedVector2Array([middle + Vector2(0, 19)])
+			for i in 9:
+				shell.append(middle + Vector2(0, 14) + Vector2.from_angle(PI + PI * i / 8.0) * Vector2(21, 32))
+			on.draw_colored_polygon(shell, Color(0.95, 0.66, 0.6))
+			for i in range(1, 9):
+				on.draw_line(middle + Vector2(0, 17), shell[i + 1 if i < 8 else 8], Color(0.68, 0.38, 0.42), 2.0)
+			on.draw_circle(middle + Vector2(0, 15), 5.0, Color(1.0, 0.86, 0.76))
 		"thick_wax":
 			var wax := Color(0.86, 0.46, 0.36)
 			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-20, -18), middle + Vector2(-8, -13), middle + Vector2(8, -13),

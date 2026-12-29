@@ -93,6 +93,7 @@ size = Vector2(400, 660)
 position = Vector2(1300, 1180)
 script = ExtResource("3")
 size = Vector2(660, 120)
+leap_height = 610.0
 
 [node name="Updraft2" type="Area2D" parent="."]
 position = Vector2(1400, 430)

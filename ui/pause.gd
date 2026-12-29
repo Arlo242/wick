@@ -169,6 +169,8 @@ func _keys() -> Array:
 		keys.append(["Dash", "V, K or right click"])
 	if player.can_cast:
 		keys.append(["Flare", "E, L or B" + cost])
+	if player.can_swim > 0:
+		keys.append(["Swim", "Arrow keys or WASD, jump to leap out"])
 	if player.can_rope > 0:
 		keys.append(["Swing on a rope", "Hold R near a hook, let go to fly"])
 	if player.glides > 0:

@@ -270,6 +270,8 @@ func _found() -> String:
 		found.append("Double jump")
 	if player.can_cast:
 		found.append("Fox Fire" if player.gear.has("fox_fire") else "Blue Fire" if player.gear.has("blue_fire") else "Flare")
+	if player.can_swim > 0:
+		found.append("Swimming")
 	if player.can_rope > 0:
 		found.append("Wick Rope")
 	if player.can_breathe > 0:

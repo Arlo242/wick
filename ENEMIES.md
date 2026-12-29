@@ -13,6 +13,8 @@ Every enemy in Wick and its numbers. A new enemy gets a new row here.
 | Page bat | 2 | 170 | 3 | Folds into a paper plane and darts at you | Lives in the library. Step aside when it folds, then hit it |
 | Biting book | 4 | 250 | 4 | Hops at you and bites | Looks like a normal closed book until you get close |
 | Ink blot | 4 | 210 | 5 | Slides under you as a puddle, then rises up | Nothing hurts the puddle. Move away when it bubbles, then hit it while it stands |
+| Puffer | 3 | 85 | 4 | Puffs up, then shoots spikes all around | Lives in the drowned city. Hits bounce off while it is big, so back away and hit it after the spikes are gone |
+| Anglerfish | 5 | 90, lunges at 640 | 6 | Opens its jaws and lunges | It hides, so look for its small light. Dodge, then hit it while it is out of breath |
 | Candle keeper | 8 | 85 | 12 | Swings a fire net, or throws it | Hidden. Gives you one more flame |
 | Mother Moth | 12 | 175 | 10 | Flies at your flame, and a purple orb circles her | Last wave in the Moth Nest. The orb rushes to the top if you get above her, so hit her from the side. Winning there pays 20 more beads |
 | **Golem of Stone** | 24 | 120 | 25 | Punch, ground slam and rock throw. Below half health it also leaps, and roars rocks down from the roof | 7 damage stuns it for 2.6 seconds. Gives you Flare. A rematch pays 12 |
@@ -20,8 +22,9 @@ Every enemy in Wick and its numbers. A new enemy gets a new row here.
 | **Ice Golem** | 56 | 125 | 35 | Punch, ground slam, falling icicles, and a slide across the room. Below half health it also leaps | Optional, above The Frozen Hall. 14 damage stuns it for 1.8 seconds. Drops the Ice Staff. A rematch pays 17 |
 | **Wind Golem** | 58 | 185 | 40 | Punch, ground slam, a gale that pushes you, tornadoes, and a leap | Optional, up in The Warm Winds. Jump over tornadoes or dash through them. 14 damage stuns it for 1.8 seconds. Drops the Wind Staff. A rematch pays 20 |
 | **Fire Golem** | 80 | 135 | 50 | Punch, fire bursts from the ground, raining fireballs, and a charge. Below half health it also leaps and roars | Optional, up in The Heart of the Cave. Stand between the glowing spots. 18 damage stuns it for 1.7 seconds. Drops the Fire Staff. A rematch pays 25 |
+| **Old Gulper** | 40 | 120, lunges at 680 | 45 | A long lunge, and a fan of bubbles. Below half health it lunges twice in a row and calls a puffer | Optional, in The Bell Tower. If it lunges into a wall it gets dizzy for 1.9 seconds. Touching it is safe while it is dizzy or out of breath. Guards the Coral Trident |
 
-- **Health** is how many swings it takes with a plain match or a side weapon. The Blue-Hot Match does 2 damage a swing, so about half as many. The Storm Staff does 1, plus a zap of 2 on every third hit. The Fire Staff does 1, plus 3 more from burning. Flare does 3 damage, and Fire Breath about 4 a second.
+- **Health** is how many swings it takes with a plain match or a side weapon. The Blue-Hot Match does 2 damage a swing, so about half as many. The Coral Trident does 2 as well. The Storm Staff does 1, plus a zap of 2 on every third hit. The Fire Staff does 1, plus 3 more from burning. Flare does 3 damage, and Fire Breath about 4 a second.
 - **The four other golems** can turn and punch twice in a row, or three times once they are angry. Below half health they are faster, and leap twice in a row. The Golem of Stone is the first boss, so it stays easier.
 - **Speed** is in pixels per second. Wick runs at 330.
 - **Beads** are for the first time you beat it. If the same one comes back, it pays half.

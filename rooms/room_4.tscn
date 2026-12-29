@@ -59,6 +59,8 @@ size = Vector2(260, 200)
 position = Vector2(1900, 1000)
 script = ExtResource("3")
 size = Vector2(620, 200)
+leap_height = 260.0
+
 
 [node name="Ceiling" type="StaticBody2D" parent="."]
 position = Vector2(0, 0)

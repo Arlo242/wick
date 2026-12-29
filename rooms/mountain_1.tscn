@@ -117,6 +117,8 @@ off_seconds = 1.7
 position = Vector2(1560, 1600)
 script = ExtResource("3")
 size = Vector2(1060, 100)
+leap_height = 450.0
+
 
 [node name="Lift1" type="Node2D" parent="."]
 position = Vector2(1680, 1180)

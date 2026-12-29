@@ -51,6 +51,11 @@ const ITEMS := [
 		"adds": {"attack_reach": 26.0, "attack_wait": 0.06, "burns": 3},
 	},
 	{
+		"id": "trident", "seller": "nobody", "name": "Coral Trident", "price": 0, "slot": "main",
+		"about": "The longest reach of all, and it hits twice as hard as a match.",
+		"adds": {"attack_reach": 44.0, "attack_damage": 1, "attack_wait": 0.1},
+	},
+	{
 		"id": "spear", "seller": "smith", "name": "Toothpick Spear", "price": 25, "slot": "side",
 		"about": "Reaches much farther, but swings slower.",
 		"adds": {"attack_reach": 36.0, "attack_wait": 0.16},
@@ -135,6 +140,28 @@ const ITEMS := [
 		"id": "paper_wings", "seller": "nobody", "name": "Paper Wings", "price": 0, "slot": "accessory",
 		"about": "Hold jump while you fall to glide.",
 		"adds": {"glides": 1},
+	},
+	# From the drowned city.
+	{
+		"id": "air_bubble", "seller": "nobody", "name": "Air Bubble", "price": 0,
+		"about": "Now you can swim in water! Up, down, and jump to leap out.",
+		"always_on": true,
+		"adds": {"can_swim": 1},
+	},
+	{
+		"id": "fish_fin", "seller": "nobody", "name": "Fish Fin", "price": 0, "slot": "accessory",
+		"about": "Swim much faster.",
+		"adds": {"swim_speed": 110.0},
+	},
+	{
+		"id": "pearl", "seller": "nobody", "name": "Glowing Pearl", "price": 0, "slot": "accessory",
+		"about": "Every enemy you beat drops two more beads.",
+		"adds": {"extra_beads": 2},
+	},
+	{
+		"id": "shell_armor", "seller": "nobody", "name": "Shell Armor", "price": 0, "slot": "armor",
+		"about": "Three more flames, but it is heavy, so you run slower.",
+		"adds": {"max_health": 3, "run_speed": -45.0},
 	},
 	# Nobody sells these. They are hidden around the cave (world/treasure.tscn).
 	{

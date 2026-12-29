@@ -40,6 +40,8 @@ func _process(delta: float) -> void:
 	camera.position = player.position + Vector2(player.facing * 60.0, -60.0)
 	if player.position.y > room.room_size.y + 200.0:
 		player.place_at(player.last_safe_spot)  # fell out of the room somehow
+	if player.swimming():
+		player.position.y = minf(player.position.y, room.room_size.y - 4.0)
 	if player.position.y < 10.0:
 		# No climbing out over the edge of a room
 		player.position.x = clampf(player.position.x, 20.0, room.room_size.x - 20.0)

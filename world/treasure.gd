@@ -6,7 +6,7 @@ extends Area2D
 const Gear := preload("res://player/gear.gd")
 const GearArt := preload("res://player/gear_art.gd")
 
-@export_enum("lucky_button", "thimble", "moth_ribbon", "jelly_bell", "petal_shoes", "gear_claws", "tool_belt", "warm_coal", "ember_ring", "storm_staff", "ice_staff", "wind_staff", "fire_staff", "wick_rope", "bookmark", "paper_wings", "book_armor", "quill") var holds := "lucky_button"
+@export_enum("lucky_button", "thimble", "moth_ribbon", "jelly_bell", "petal_shoes", "gear_claws", "tool_belt", "warm_coal", "ember_ring", "storm_staff", "ice_staff", "wind_staff", "fire_staff", "wick_rope", "bookmark", "paper_wings", "book_armor", "quill", "air_bubble", "fish_fin", "pearl", "shell_armor", "trident") var holds := "lucky_button"
 
 ## If this is set, it stays hidden until that is done in this room, like "boss".
 @export var waits_for := ""

@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://world/block.gd" id="block"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="back"]
+[ext_resource type="Script" path="res://world/water.gd" id="water"]
+[ext_resource type="Script" path="res://world/gate.gd" id="gate"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://world/lantern.tscn" id="lantern"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+[ext_resource type="PackedScene" path="res://enemies/big_angler.tscn" id="big_angler"]
+
+[node name="city_3" type="Node2D"]
+script = ExtResource("room")
+title = "The Bell Tower"
+room_size = Vector2(2200, 1300)
+theme = "drowned"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.6, 0.68, 0.76, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("back")
+room_size = Vector2(2200, 1300)
+distance = 0.6
+color = Color(0.050, 0.095, 0.135, 1)
+pattern = 810
+city = true
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("back")
+room_size = Vector2(2200, 1300)
+distance = 0.35
+color = Color(0.070, 0.135, 0.170, 1)
+pattern = 800
+city = true
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("back")
+room_size = Vector2(2200, 1300)
+distance = 0.15
+color = Color(0.095, 0.175, 0.200, 1)
+pattern = 790
+city = true
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(2200, 70)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 290)
+waxy_top = false
+
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(2140, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 290)
+waxy_top = false
+
+[node name="PrizeShore" type="StaticBody2D" parent="."]
+position = Vector2(0, 540)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(400, 760)
+
+[node name="Shore" type="StaticBody2D" parent="."]
+position = Vector2(1800, 540)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(400, 760)
+
+[node name="Seabed" type="StaticBody2D" parent="."]
+position = Vector2(400, 1240)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(1400, 60)
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(400, 640)
+script = ExtResource("water")
+size = Vector2(1400, 600)
+clear = true
+
+[node name="Gate1" type="StaticBody2D" parent="."]
+position = Vector2(1800, 70)
+collision_mask = 0
+script = ExtResource("gate")
+size = Vector2(40, 470)
+waits_for = "boss"
+starts_open = true
+
+[node name="Gate2" type="StaticBody2D" parent="."]
+position = Vector2(360, 70)
+collision_mask = 0
+script = ExtResource("gate")
+size = Vector2(40, 470)
+waits_for = "boss"
+starts_open = true
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(2170, 360)
+script = ExtResource("door")
+goes_to = "res://rooms/city_2.tscn"
+arrive_at = "FromTower"
+
+[node name="FromStreets" type="Marker2D" parent="."]
+position = Vector2(2090, 540)
+
+[node name="DoorOut" type="Area2D" parent="."]
+position = Vector2(-10, 360)
+script = ExtResource("door")
+goes_to = "res://rooms/crossroads.tscn"
+arrive_at = "FromHeartTree"
+
+[node name="Lantern" parent="." instance=ExtResource("lantern")]
+position = Vector2(1960, 540)
+message = "Far below, a second light answers."
+
+[node name="Treasure1" parent="." instance=ExtResource("treasure")]
+position = Vector2(230, 540)
+holds = "trident"
+waits_for = "boss"
+
+[node name="Candle1" parent="." instance=ExtResource("candle")]
+position = Vector2(1840, 540)
+
+[node name="Candle2" parent="." instance=ExtResource("candle")]
+position = Vector2(330, 540)
+
+[node name="BigAngler1" parent="." instance=ExtResource("big_angler")]
+position = Vector2(800, 960)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 1840.0
+offset_top = 330.0
+offset_right = 2140.0
+offset_bottom = 390.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "A big light is waiting down there."
+horizontal_alignment = 1

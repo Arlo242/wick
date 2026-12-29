@@ -17,6 +17,7 @@ const THEMES := {
 	"garden": [["flower", "flower", "fern", "grass", "grass", "mushroom"], ["vine", "vine", "vine", "roots"], Color(0.42, 0.66, 0.38), Color(1.0, 0.6, 0.72)],
 	"mountain": [["pine", "snow", "snow", "stones", "scrap", "pine"], ["icicle", "icicle", "chain", "spike"], Color(0.8, 0.88, 0.98), Color(0.6, 0.85, 1.0)],
 	"library": [["books", "books", "books", "inkpot", "scrolls", "stub"], ["papers", "papers", "chain", "web"], Color(0.62, 0.55, 0.5), Color(1.0, 0.78, 0.42)],
+	"drowned": [["seaweed", "seaweed", "coral", "shell", "ruin", "stones"], ["roots", "chain", "vine"], Color(0.28, 0.5, 0.5), Color(0.55, 0.95, 0.9)],
 	"silk": [["web", "cocoon", "stones", "stub", "flower"], ["web", "silk", "silk", "spike"], Color(0.66, 0.6, 0.76), Color(0.9, 0.72, 1.0)],
 }
 
@@ -251,6 +252,19 @@ func _papers(on: CanvasItem, glowing: bool, _main: Color, _accent: Color) -> voi
 		for line in 3:
 			on.draw_line(Vector2(x - 6, y + 6 + line * 5), Vector2(x + 5 - line * 2, y + 6 + line * 5), Color(0.4, 0.36, 0.44), 1.3)
 		on.draw_line(Vector2(x, y - 3), Vector2(x, y + 3), Color(0.75, 0.5, 0.35), 3.0)
+
+
+func _ruin(on: CanvasItem, glowing: bool, _main: Color, _accent: Color) -> void:
+	# A broken pillar from the old city
+	if glowing:
+		return
+	var tall := dice.randf_range(34, 96)
+	var stone := Color(0.42, 0.5, 0.58)
+	on.draw_rect(Rect2(-20, -9, 40, 9), stone.darkened(0.2))
+	on.draw_colored_polygon(PackedVector2Array([Vector2(-14, -9), Vector2(-14, -tall), Vector2(-5, -tall - 9), Vector2(3, -tall + 4), Vector2(14, -tall - 3), Vector2(14, -9)]), stone)
+	for x in [-8.0, 0.0, 8.0]:
+		on.draw_line(Vector2(x, -10), Vector2(x, -tall + 7), stone.darkened(0.28), 2.5)
+	on.draw_line(Vector2(-13, -10), Vector2(-13, -tall), stone.lightened(0.25), 2.0)
 
 
 func _stub(on: CanvasItem, glowing: bool, _main: Color, _accent: Color) -> void:
