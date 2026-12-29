@@ -37,6 +37,7 @@ const ROOMS := {
 	"library_3": Vector2(12545, 50),
 	"volcano_1": Vector2(37075, -600),
 	"volcano_2": Vector2(40175, -600),
+	"worm_den": Vector2(35200, 100),
 	"emberhold": Vector2(43275, -920),
 	"volcano_3": Vector2(47975, -2240),
 	"city_1": Vector2(9665, 310),

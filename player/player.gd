@@ -31,6 +31,12 @@ signal died
 @export var dash_seconds := 0.18
 @export var dash_wait := 0.45
 
+@export_group("Magma Slam")
+@export var can_slam := 0  # 1 once Wick has beaten the Magma Worm
+@export var slam_speed := 1500.0
+@export var slam_damage := 3
+@export var slam_reach := 130.0
+
 @export_group("Fighting")
 @export var max_health := 5
 @export var attack_damage := 1
@@ -112,6 +118,9 @@ var dash_cooldown := 0.0
 var dash_ready := true      # one dash per jump, back when you land
 var air_jump_ready := true  # one extra jump, back when you land or bounce
 var flare_cooldown := 0.0
+var slamming := false
+var slam_hang := 0.0        # Wick stops in the air for a moment first
+var slam_cooldown := 0.0
 var storm := 0              # hits since the staff last did its trick
 var breathing := false
 var breath_time := 0.0      # how much longer the last ember burns
@@ -161,6 +170,7 @@ func _physics_process(delta: float) -> void:
 	dash_left = maxf(dash_left - delta, 0.0)
 	dash_cooldown = maxf(dash_cooldown - delta, 0.0)
 	flare_cooldown = maxf(flare_cooldown - delta, 0.0)
+	slam_cooldown = maxf(slam_cooldown - delta, 0.0)
 	safe_left = maxf(safe_left - delta, 0.0)
 	knocked_left = maxf(knocked_left - delta, 0.0)
 	wall_left = maxf(wall_left - delta, 0.0)
@@ -172,6 +182,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		heal_time = 0.0
 		breathing = false
+		slamming = false
 		hook = null
 		return
 
@@ -183,6 +194,8 @@ func _physics_process(delta: float) -> void:
 	if hook:
 		_swing(delta)
 		_attack()
+	elif slamming or _wants_slam():
+		_slam(delta)
 	elif heal_time > 0.0:
 		velocity.x = 0.0  # Wick stands still while healing
 		if swimming():
@@ -208,6 +221,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if hook:
 		_pull_rope_tight()
+	if slamming and is_on_floor():
+		_land_slam()
 
 	if is_on_floor():
 		coyote_left = 0.1
@@ -269,6 +284,65 @@ func _dash() -> void:
 		dash_ready = false
 		attack_left = 0.0
 		Sfx.play("dash")
+
+
+## Down and dash together, in the air.
+func _wants_slam() -> bool:
+	if can_slam < 1 or slam_cooldown > 0.0 or is_on_floor() or swimming() or knocked_left > 0.0 or dash_left > 0.0:
+		return false
+	if not Input.is_action_just_pressed("dash") or not Input.is_action_pressed("aim_down"):
+		return false
+	slamming = true
+	slam_hang = 0.1
+	velocity = Vector2.ZERO
+	attack_left = 0.0
+	flung = false
+	Sfx.play("breath")
+	return true
+
+
+func _slam(delta: float) -> void:
+	# Springy mushrooms and warm winds throw Wick up again, and that ends it
+	if swimming() or slam_hang <= 0.0 and velocity.y < 0.0:
+		slamming = false
+		return
+	slam_hang -= delta
+	safe_left = maxf(safe_left, 0.08)
+	velocity = Vector2(0.0, -30.0) if slam_hang > 0.0 else Vector2(0.0, slam_speed)
+
+
+## Fire bursts out where Wick lands. It hurts enemies and breaks weak floors.
+func _land_slam() -> void:
+	slamming = false
+	slam_cooldown = 0.3
+	safe_left = maxf(safe_left, 0.35)
+	Sfx.play("thud")
+	Sfx.play("flare")
+	get_tree().call_group("main", "add_shake", 9.0)
+	var burst := Node2D.new()
+	burst.set_script(preload("res://player/slam_burst.gd"))
+	burst.position = position
+	burst.reach = slam_reach
+	get_tree().call_group("main", "add_to_room", burst)
+	for weak in get_tree().get_nodes_in_group("weak_floors"):
+		if weak.is_under(global_position):
+			weak.slam_hit()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(slam_reach * 2.0, 90.0)
+	var search := PhysicsShapeQueryParameters2D.new()
+	search.shape = box
+	search.transform = Transform2D(0.0, global_position + Vector2(0, -35))
+	search.collision_mask = 4  # the "enemies" layer
+	search.collide_with_areas = true
+	var struck: Array = []
+	for found in get_world_2d().direct_space_state.intersect_shape(search):
+		var target: Node2D = found.collider
+		if target in struck or not target.has_method("take_hit"):
+			continue
+		struck.append(target)
+		if struck.size() == 1 and "embers_per_hit" in target:
+			_collect_embers(target)
+		target.take_hit(slam_damage, Vector2(signf(target.global_position.x - global_position.x), -0.4))
 
 
 ## Hold the heal button on the ground to turn embers into one flame.
@@ -729,6 +803,7 @@ func take_damage(knockback: Vector2) -> void:
 	health_changed.emit(health, max_health)
 	safe_left = safe_seconds_after_hurt
 	knocked_left = 0.22
+	slamming = false
 	heal_time = 0.0
 	dash_left = 0.0
 	hook = null
@@ -748,6 +823,10 @@ func enter_water(water: Node2D) -> void:
 	if can_swim < 1:
 		fell_in_water()
 		return
+	dive_in(water)
+
+
+func dive_in(water: Node2D) -> void:
 	if waters.is_empty():
 		Sfx.play("splash")
 		velocity.y *= 0.4
@@ -762,7 +841,7 @@ func leave_water(water: Node2D) -> void:
 
 func swimming() -> bool:
 	waters = waters.filter(func(water: Variant) -> bool: return is_instance_valid(water) and water.is_inside_tree())
-	return can_swim > 0 and not waters.is_empty()
+	return not waters.is_empty()
 
 
 ## In water Wick can go any way. Jump is a quick kick upwards, or a big leap
@@ -947,6 +1026,7 @@ func place_at(spot: Vector2) -> void:
 	dash_left = 0.0
 	safe_left = 0.6
 	knocked_left = 0.0
+	slamming = false
 	was_on_floor = true
 
 

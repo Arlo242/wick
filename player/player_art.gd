@@ -36,6 +36,13 @@ func _draw() -> void:
 		var fade := (i + 1.0) / trail.size()
 		draw_circle(spot, 6.0 + 14.0 * fade, Color(1.0, 0.55, 0.18, 0.28 * fade))
 
+	if player.slamming:
+		# A falling ball of fire
+		for i in 5:
+			var x := (i - 2) * 11.0
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 9, -18), Vector2(x * 0.5 + sin(time * 30.0 + i) * 4.0, -104 + absf(i - 2) * 16.0), Vector2(x + 9, -18)]), Color(1.0, 0.42, 0.1, 0.75))
+		draw_circle(Vector2(0, -22), 31.0, Color(1.0, 0.5, 0.14, 0.7))
+		draw_circle(Vector2(0, -16), 21.0, Color(1.0, 0.85, 0.4, 0.8))
 	var on_floor: bool = player.was_on_floor
 	var moving := on_floor and absf(player.velocity.x) > 40.0
 	var bob := absf(sin(steps)) * 3.0 if moving else sin(time * 2.5) * 1.0
@@ -90,6 +97,10 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(-18, top + 25), Vector2(18, top + 25), Vector2(13, top + 40), Vector2(-13, top + 40)]), Color(0.2, 0.13, 0.3))
 		draw_line(Vector2(-18, top + 25), Vector2(18, top + 25), Color(0.68, 0.52, 0.95), 2.5)
 		draw_polyline(PackedVector2Array([Vector2(-5, top + 28), Vector2(0, top + 32), Vector2(-2, top + 38)]), Color(1.0, 0.55, 0.2), 2.0)
+	if player.worn.has("moss_cloak"):
+		draw_colored_polygon(PackedVector2Array([Vector2(-12, top + 24), Vector2(12, top + 24), Vector2(17, top + 41), Vector2(6, top + 37), Vector2(-5, top + 42), Vector2(-17, top + 38)]), Color(0.3, 0.5, 0.32))
+		for leaf in [Vector2(-7, 29), Vector2(3, 31), Vector2(10, 35), Vector2(-11, 36)]:
+			draw_circle(leaf + Vector2(0, top), 3.0, Color(0.5, 0.72, 0.4))
 	if player.worn.has("ash_cloak"):
 		draw_colored_polygon(PackedVector2Array([Vector2(-12, top + 24), Vector2(12, top + 24), Vector2(17, top + 41), Vector2(6, top + 37), Vector2(-5, top + 42), Vector2(-17, top + 38)]), Color(0.42, 0.4, 0.46))
 		draw_line(Vector2(-12, top + 24), Vector2(12, top + 24), Color(1.0, 0.6, 0.25), 3.0)

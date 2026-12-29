@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://world/weak_floor.gd" id="weakfloor"]
 [ext_resource type="Script" path="res://rooms/room.gd" id="1"]
 [ext_resource type="Script" path="res://world/block.gd" id="2"]
 [ext_resource type="Script" path="res://world/water.gd" id="3"]
@@ -11,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://enemies/crystal_spider.tscn" id="24"]
 [ext_resource type="Script" path="res://world/singing_crystal.gd" id="25"]
 [ext_resource type="Script" path="res://world/crystal_bridge.gd" id="26"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
 
 [node name="crystal_2" type="Node2D"]
 script = ExtResource("1")
@@ -90,8 +92,52 @@ size = Vector2(200, 520)
 position = Vector2(2400, 560)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(600, 640)
+size = Vector2(200, 640)
 
+[node name="FloorBEnd" type="StaticBody2D" parent="."]
+position = Vector2(2800, 560)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(200, 640)
+
+[node name="SecretBottom" type="StaticBody2D" parent="."]
+position = Vector2(2600, 860)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(200, 340)
+
+[node name="SecretStep1" type="StaticBody2D" parent="."]
+position = Vector2(2600, 760)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(70, 24)
+
+[node name="SecretStep2" type="StaticBody2D" parent="."]
+position = Vector2(2730, 660)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(70, 24)
+
+[node name="SecretBack" type="ColorRect" parent="."]
+z_index = -5
+offset_left = 2600.0
+offset_top = 560.0
+offset_right = 2800.0
+offset_bottom = 860.0
+mouse_filter = 2
+color = Color(0.09, 0.07, 0.13, 1)
+
+[node name="SecretPrize" parent="." instance=ExtResource("treasure")]
+position = Vector2(2700, 860)
+holds = "echo_crystal"
+
+[node name="WeakFloor" type="StaticBody2D" parent="."]
+position = Vector2(2600, 560)
+script = ExtResource("weakfloor")
+size = Vector2(200, 34)
+cover_from = Vector2(2600, 560)
+cover_size = Vector2(200, 344)
+cover_waxy_top = true
 [node name="RightWall" type="StaticBody2D" parent="."]
 position = Vector2(2940, 70)
 collision_mask = 0

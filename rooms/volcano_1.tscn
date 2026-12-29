@@ -72,7 +72,20 @@ waxy_top = false
 position = Vector2(0, 420)
 collision_mask = 0
 script = ExtResource("block")
-size = Vector2(480, 880)
+size = Vector2(480, 330)
+
+[node name="CliffBack" type="StaticBody2D" parent="."]
+position = Vector2(0, 750)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(240, 180)
+waxy_top = false
+
+[node name="CliffLow" type="StaticBody2D" parent="."]
+position = Vector2(0, 930)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(480, 370)
 
 [node name="Ledge1" type="StaticBody2D" parent="."]
 position = Vector2(610, 530)
@@ -91,6 +104,7 @@ position = Vector2(480, 1080)
 script = ExtResource("water")
 size = Vector2(620, 220)
 lava = true
+leap_height = 340.0
 
 [node name="Rock" type="StaticBody2D" parent="."]
 position = Vector2(1100, 780)
@@ -121,6 +135,11 @@ position = Vector2(530, 930)
 script = ExtResource("piece")
 kind = "obsidian"
 
+[node name="Magma1" type="Area2D" parent="."]
+position = Vector2(650, 1290)
+script = ExtResource("piece")
+kind = "magma"
+
 [node name="Ledge6" type="StaticBody2D" parent="."]
 position = Vector2(1200, 650)
 collision_mask = 0
@@ -138,11 +157,17 @@ position = Vector2(1485, 540)
 script = ExtResource("piece")
 kind = "obsidian"
 
+[node name="Magma2" type="Area2D" parent="."]
+position = Vector2(2335, 1290)
+script = ExtResource("piece")
+kind = "magma"
+
 [node name="Water2" type="Area2D" parent="."]
 position = Vector2(1660, 1080)
 script = ExtResource("water")
 size = Vector2(720, 220)
 lava = true
+leap_height = 340.0
 
 [node name="Melting1" type="StaticBody2D" parent="."]
 position = Vector2(1770, 740)
@@ -155,7 +180,7 @@ script = ExtResource("melt")
 size = Vector2(120, 24)
 
 [node name="Melting3" type="StaticBody2D" parent="."]
-position = Vector2(2200, 740)
+position = Vector2(2170, 740)
 script = ExtResource("melt")
 size = Vector2(120, 24)
 
@@ -173,6 +198,27 @@ arrive_at = "FromVolcano"
 
 [node name="FromCliffs" type="Marker2D" parent="."]
 position = Vector2(110, 420)
+
+[node name="DoorToWorm" type="Area2D" parent="."]
+position = Vector2(225, 750)
+script = ExtResource("door")
+goes_to = "res://rooms/worm_den.tscn"
+arrive_at = "FromThroat"
+
+[node name="FromWorm" type="Marker2D" parent="."]
+position = Vector2(330, 930)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 250.0
+offset_top = 770.0
+offset_right = 470.0
+offset_bottom = 830.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Something growls."
+horizontal_alignment = 1
 
 [node name="DoorOn" type="Area2D" parent="."]
 position = Vector2(2770, 600)
@@ -207,7 +253,7 @@ leap_height = 520.0
 position = Vector2(2160, 1150)
 leap_height = 520.0
 
-[node name="Hint1" type="Label" parent="."]
+[node name="Hint2" type="Label" parent="."]
 offset_left = 130.0
 offset_top = 220.0
 offset_right = 450.0
@@ -219,7 +265,7 @@ theme_override_font_sizes/font_size = 20
 text = "Never touch the lava!"
 horizontal_alignment = 1
 
-[node name="Hint2" type="Label" parent="."]
+[node name="Hint3" type="Label" parent="."]
 offset_left = 1700.0
 offset_top = 560.0
 offset_right = 2120.0

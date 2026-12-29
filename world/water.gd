@@ -11,13 +11,15 @@ extends Area2D
 
 ## Black ink instead of water. Just as bad for candles!
 @export var ink := false
-## Glowing lava instead of water. Wick can never swim in it.
+## Glowing lava instead of water. Wick can only swim in it with Obsidian Armor.
 @export var lava := false
 ## How high Wick can leap out of it. Make it bigger where the walls are high.
 @export var leap_height := 200.0
 ## Easier to see through, for places where Wick swims a lot.
 @export var clear := false
 
+## The rising lava turns this off: nobody swims in that.
+var calm := true
 var shape_node: CollisionShape2D
 var time := 0.0
 
@@ -31,7 +33,9 @@ func _ready() -> void:
 	_update_shape()
 	if not Engine.is_editor_hint():
 		body_entered.connect(func(body: Node2D) -> void:
-			if ink or lava:
+			if lava and calm and body.lava_proof > 0:
+				body.dive_in(self)
+			elif ink or lava:
 				body.fell_in_water()
 			else:
 				body.enter_water(self))

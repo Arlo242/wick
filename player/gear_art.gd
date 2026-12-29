@@ -57,6 +57,23 @@ static func draw_weapon(on: CanvasItem, id: String, hand: Vector2, angle: float,
 	if id == "bomb":
 		draw_bomb(on, hand + along * 12.0, time)
 		return
+	if id == "magma_scythe":
+		var side := along.orthogonal()
+		var end := hand + along * 46.0
+		on.draw_line(hand - along * 24.0, end, INK, 7.0)
+		on.draw_line(hand - along * 23.0, end, Color(0.38, 0.22, 0.24), 4.5)
+		# A curved blade of glowing magma
+		var blade := PackedVector2Array()
+		for i in 9:
+			var t := i / 8.0
+			blade.append(end + side * (6.0 - 44.0 * t) + along * (9.0 * sin(t * PI) - 20.0 * t * t + 5.0))
+		for i in range(8, -1, -1):
+			var t := i / 8.0
+			blade.append(end + side * (6.0 - 44.0 * t) + along * (9.0 * sin(t * PI) - 20.0 * t * t - 8.0 * (1.0 - t)))
+		on.draw_colored_polygon(blade, Color(1.0, 0.42 + 0.08 * sin(time * 5.0), 0.1))
+		on.draw_polyline(blade.slice(0, 9), Color(1.0, 0.9, 0.5), 3.0)
+		on.draw_circle(end, 5.0, Color(0.27, 0.13, 0.16))
+		return
 	if id == "obsidian_dagger":
 		var side := along.orthogonal()
 		var tip := hand + along * 38.0
@@ -172,6 +189,8 @@ static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) 
 			draw_weapon(on, id, middle + Vector2(-17, 17), -PI / 4.0, time)
 		"needle":
 			draw_weapon(on, id, middle + Vector2(-6, 6), -PI / 4.0, time)
+		"magma_scythe":
+			draw_weapon(on, id, middle + Vector2(-11, 16), -PI / 3.0, time)
 		"obsidian_dagger":
 			draw_weapon(on, id, middle + Vector2(-10, 10), -PI / 4.0, time)
 		"bomb":
@@ -341,6 +360,32 @@ static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) 
 			for x in [-17.0, 17.0]:
 				on.draw_rect(Rect2(middle + Vector2(x - 6, 0), Vector2(12, 15)), leather.darkened(0.2))
 				on.draw_line(middle + Vector2(x, 2), middle + Vector2(x, -13), Color(0.8, 0.84, 0.94), 3.0)
+		"magma_slam":
+			for i in 5:
+				var x := (i - 2) * 9.0
+				var tall := 20.0 - absf(i - 2) * 5.0 + sin(time * 8.0 + i) * 2.0
+				on.draw_colored_polygon(PackedVector2Array([middle + Vector2(x - 6, 15), middle + Vector2(x * 1.3, 13 - tall), middle + Vector2(x + 6, 15)]), Color(1.0, 0.45, 0.12))
+			on.draw_line(middle + Vector2(0, -20), middle + Vector2(0, 2), Color(1.0, 0.9, 0.5), 6.0)
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-11, -2), middle + Vector2(11, -2), middle + Vector2(0, 13)]), Color(1.0, 0.9, 0.5))
+			on.draw_line(middle + Vector2(-20, 16), middle + Vector2(20, 16), Color(0.4, 0.24, 0.26), 4.0)
+		"heavy_boots":
+			for foot in [Vector2(-10, -2), Vector2(8, 2)]:
+				var at: Vector2 = middle + foot
+				on.draw_line(at + Vector2(-2, -13), at + Vector2(-2, 5), Color(0.42, 0.36, 0.44), 11.0)
+				on.draw_line(at + Vector2(-7, 9), at + Vector2(10, 9), Color(0.3, 0.26, 0.33), 9.0)
+				on.draw_line(at + Vector2(-8, 14), at + Vector2(11, 14), Color(1.0, 0.55, 0.2), 3.0)
+				on.draw_line(at + Vector2(-7, -8), at + Vector2(3, -8), Color(0.72, 0.68, 0.78), 3.0)
+		"moss_cloak":
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-8, -17), middle + Vector2(8, -17), middle + Vector2(18, 15), middle + Vector2(9, 11), middle + Vector2(0, 18), middle + Vector2(-9, 12), middle + Vector2(-18, 16)]), Color(0.3, 0.5, 0.32))
+			for leaf in [Vector2(-6, -6), Vector2(5, -3), Vector2(-9, 5), Vector2(1, 7), Vector2(10, 7)]:
+				on.draw_circle(middle + leaf, 3.6, Color(0.5, 0.72, 0.4))
+			on.draw_line(middle + Vector2(-9, -16), middle + Vector2(9, -16), Color(0.95, 0.75, 0.85), 4.0)
+		"echo_crystal":
+			for ring in 2:
+				var wide := fmod(time * 14.0 + ring * 11.0, 22.0)
+				on.draw_arc(middle, wide, 0.0, TAU, 24, Color(0.75, 0.6, 1.0, 1.0 - wide / 22.0), 2.0)
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(0, -19), middle + Vector2(9, -5), middle + Vector2(5, 16), middle + Vector2(-5, 16), middle + Vector2(-9, -5)]), Color(0.66, 0.5, 0.98))
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(0, -19), middle + Vector2(2, -4), middle + Vector2(-2, 16), middle + Vector2(-5, 16), middle + Vector2(-9, -5)]), Color(0.86, 0.76, 1.0))
 		"warm_coal":
 			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-18, 6), middle + Vector2(-11, -12), middle + Vector2(5, -17),
 				middle + Vector2(18, -4), middle + Vector2(13, 13), middle + Vector2(-8, 16)]), Color(0.24, 0.18, 0.22))

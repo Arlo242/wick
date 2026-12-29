@@ -1,0 +1,191 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://world/block.gd" id="block"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="back"]
+[ext_resource type="Script" path="res://world/water.gd" id="water"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://enemies/magma_worm.tscn" id="magma_worm"]
+[ext_resource type="Script" path="res://world/piece.gd" id="piece"]
+[ext_resource type="Script" path="res://world/gate.gd" id="gate"]
+[ext_resource type="Script" path="res://world/weak_floor.gd" id="weakfloor"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+
+[node name="worm_den" type="Node2D"]
+script = ExtResource("room")
+title = "The Worm's Nest"
+room_size = Vector2(1560, 1240)
+theme = "volcano"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.8, 0.62, 0.6, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("back")
+room_size = Vector2(1560, 1240)
+distance = 0.6
+color = Color(0.115, 0.045, 0.060, 1)
+pattern = 880
+volcano = true
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("back")
+room_size = Vector2(1560, 1240)
+distance = 0.35
+color = Color(0.165, 0.065, 0.075, 1)
+pattern = 870
+volcano = true
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("back")
+room_size = Vector2(1560, 1240)
+distance = 0.15
+color = Color(0.215, 0.090, 0.090, 1)
+pattern = 860
+volcano = true
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(1560, 70)
+waxy_top = false
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 410)
+waxy_top = false
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1500, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 590)
+waxy_top = false
+
+[node name="FloorLeft" type="StaticBody2D" parent="."]
+position = Vector2(0, 660)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(470, 580)
+
+[node name="FloorRight" type="StaticBody2D" parent="."]
+position = Vector2(1090, 660)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(470, 580)
+
+[node name="MiddleLeft" type="StaticBody2D" parent="."]
+position = Vector2(640, 660)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(40, 580)
+waxy_top = false
+
+[node name="MiddleRight" type="StaticBody2D" parent="."]
+position = Vector2(880, 660)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(40, 580)
+waxy_top = false
+
+[node name="CaveFloor" type="StaticBody2D" parent="."]
+position = Vector2(680, 990)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(200, 250)
+
+[node name="PitLeft" type="StaticBody2D" parent="."]
+position = Vector2(470, 1000)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(170, 240)
+waxy_top = false
+
+[node name="PitRight" type="StaticBody2D" parent="."]
+position = Vector2(920, 1000)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(170, 240)
+waxy_top = false
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(470, 760)
+script = ExtResource("water")
+size = Vector2(170, 240)
+lava = true
+leap_height = 340.0
+
+[node name="Water2" type="Area2D" parent="."]
+position = Vector2(920, 760)
+script = ExtResource("water")
+size = Vector2(170, 240)
+lava = true
+leap_height = 340.0
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(-10, 480)
+script = ExtResource("door")
+goes_to = "res://rooms/volcano_1.tscn"
+arrive_at = "FromWorm"
+
+[node name="FromThroat" type="Marker2D" parent="."]
+position = Vector2(110, 660)
+
+[node name="DoorDown" type="Area2D" parent="."]
+position = Vector2(862, 810)
+script = ExtResource("door")
+goes_to = "res://rooms/volcano_1.tscn"
+arrive_at = "FromWorm"
+
+[node name="MagmaWorm1" parent="." instance=ExtResource("magma_worm")]
+position = Vector2(555, 950)
+
+[node name="Magma1" type="Area2D" parent="."]
+position = Vector2(500, 990)
+script = ExtResource("piece")
+kind = "magma"
+
+[node name="Magma2" type="Area2D" parent="."]
+position = Vector2(1060, 990)
+script = ExtResource("piece")
+kind = "magma"
+
+[node name="GateBehind" type="StaticBody2D" parent="."]
+position = Vector2(20, 480)
+collision_mask = 0
+script = ExtResource("gate")
+size = Vector2(40, 180)
+waits_for = "boss"
+starts_open = true
+
+[node name="WeakFloor" type="StaticBody2D" parent="."]
+position = Vector2(680, 660)
+script = ExtResource("weakfloor")
+size = Vector2(200, 34)
+cover_from = Vector2(680, 660)
+cover_size = Vector2(200, 374)
+cover_waxy_top = true
+
+[node name="Treasure1" parent="." instance=ExtResource("treasure")]
+position = Vector2(1300, 660)
+holds = "magma_slam"
+waits_for = "boss"
+
+[node name="Candle1" parent="." instance=ExtResource("candle")]
+position = Vector2(200, 660)
+
+[node name="Candle2" parent="." instance=ExtResource("candle")]
+position = Vector2(400, 660)
+
+[node name="Candle3" parent="." instance=ExtResource("candle")]
+position = Vector2(1180, 660)
+
+[node name="Candle4" parent="." instance=ExtResource("candle")]
+position = Vector2(1440, 660)

@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://world/gate.gd" id="9"]
 [ext_resource type="PackedScene" path="res://enemies/thunder_golem.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://world/brazier.tscn" id="16"]
-[ext_resource type="Script" path="res://world/owl.gd" id="20"]
+[ext_resource type="Script" path="res://world/fox.gd" id="20"]
 [ext_resource type="Script" path="res://world/glow.gd" id="21"]
 [ext_resource type="Script" path="res://world/sky.gd" id="27"]
 [ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
@@ -130,20 +130,21 @@ position = Vector2(1050, 720)
 [node name="Brazier" parent="." instance=ExtResource("16")]
 position = Vector2(1780, 720)
 
-[node name="OwlGlow" type="PointLight2D" parent="."]
+[node name="FoxGlow" type="PointLight2D" parent="."]
 position = Vector2(1930, 660)
 color = Color(1, 0.72, 0.4, 1)
 energy = 0.4
 script = ExtResource("21")
 radius = 320
 
-[node name="Hush" type="Node2D" parent="."]
+[node name="Rowan" type="Node2D" parent="."]
 z_index = 2
 position = Vector2(1930, 720)
 script = ExtResource("20")
-villager_name = "Hush the Shaman Owl"
-lines = PackedStringArray("Hoo. The thunder has stopped, and a candle walks in. So it was you.", "That golem sat on my doorstep for a hundred winters. Nobody could visit. I got very good at talking to myself.", "Take my oldest spell as thanks. Breathe in, think of summer, and breathe OUT. You know Fire Breath now!", "Hold G to use it. It burns everything close to you and melts ice, but it eats your embers, so watch them.")
-later_lines = PackedStringArray("Hold G to breathe fire, little candle. Breathe in first. Everybody forgets that part.")
+villager_name = "Rowan the Shaman Fox"
+lines = PackedStringArray("Sniff, sniff. A candle, all the way up here? So it was you who quieted the thunder.", "I climb this mountain when I need to think. Then that golem sat down on my path, and I have been thinking for a very long time.", "Take an old spell as thanks. Breathe in, think of summer, and breathe OUT. You know Fire Breath now!", "Hold G to use it. It burns everything close to you and melts ice, but it eats your embers, so watch them.")
+later_lines = PackedStringArray("Hold G to breathe fire, little candle. Breathe in first. Everybody forgets that part.", "How do I get from my den to up here? Foxes never tell.")
+teaches = "fire_breath"
 
 [node name="CaveBack" type="ColorRect" parent="."]
 z_index = -5

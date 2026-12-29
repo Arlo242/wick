@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://world/weak_floor.gd" id="weakfloor"]
 [ext_resource type="Script" path="res://rooms/room.gd" id="1"]
 [ext_resource type="Script" path="res://world/block.gd" id="2"]
 [ext_resource type="Script" path="res://world/water.gd" id="3"]
@@ -94,8 +95,46 @@ size = Vector2(210, 30)
 position = Vector2(2000, 640)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(800, 260)
+size = Vector2(130, 260)
 
+[node name="FloorCEnd" type="StaticBody2D" parent="."]
+position = Vector2(2370, 640)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(430, 260)
+
+[node name="SecretBottom" type="StaticBody2D" parent="."]
+position = Vector2(2130, 840)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(240, 60)
+
+[node name="SecretStep1" type="StaticBody2D" parent="."]
+position = Vector2(2280, 740)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(90, 24)
+
+[node name="SecretBack" type="ColorRect" parent="."]
+z_index = -5
+offset_left = 2130.0
+offset_top = 640.0
+offset_right = 2370.0
+offset_bottom = 840.0
+mouse_filter = 2
+color = Color(0.09, 0.07, 0.13, 1)
+
+[node name="SecretPrize" parent="." instance=ExtResource("treasure")]
+position = Vector2(2250, 840)
+holds = "heavy_boots"
+
+[node name="WeakFloor" type="StaticBody2D" parent="."]
+position = Vector2(2130, 640)
+script = ExtResource("weakfloor")
+size = Vector2(240, 34)
+cover_from = Vector2(2130, 640)
+cover_size = Vector2(240, 244)
+cover_waxy_top = true
 [node name="RightWall" type="StaticBody2D" parent="."]
 position = Vector2(2740, 70)
 collision_mask = 0

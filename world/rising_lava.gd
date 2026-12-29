@@ -24,6 +24,7 @@ func _ready() -> void:
 	lava = Area2D.new()
 	lava.set_script(Water)
 	lava.lava = true
+	lava.calm = false
 	lava.size = size
 	add_child(lava)
 	lava.body_entered.connect(_on_caught)

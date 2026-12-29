@@ -173,10 +173,18 @@ const ITEMS := [
 	},
 	{
 		"id": "obsidian_armor", "seller": "forge", "name": "Obsidian Armor", "price": 0, "slot": "armor",
-		"about": "Two more flames, and falling into lava, ink or water costs none.",
+		"about": "Two more flames, and you can swim in lava!",
 		"made_of": "obsidian", "pieces": 5, "found_in": "the volcano",
 		"thanks": "Still warm! Put it on at a lit lantern.",
 		"adds": {"max_health": 2, "lava_proof": 1},
+	},
+	# Slag in Emberhold makes this one out of magma chunks.
+	{
+		"id": "magma_scythe", "seller": "forge", "name": "Magma Scythe", "price": 0, "slot": "main",
+		"about": "A big sweep that does 2 damage and sets enemies on fire.",
+		"made_of": "magma", "pieces": 5, "found_in": "the lava pools of the volcano",
+		"thanks": "Hold it by the cool end! Put it on at a lit lantern.",
+		"adds": {"attack_damage": 1, "attack_wait": 0.1, "attack_reach": 24.0, "burns": 1},
 	},
 	# From the shops in Emberhold, the village in the volcano.
 	{
@@ -211,6 +219,28 @@ const ITEMS := [
 		"adds": {"burns": 1},
 	},
 	# Nobody sells these. They are hidden around the cave (world/treasure.tscn).
+	{
+		"id": "magma_slam", "seller": "nobody", "name": "Magma Slam", "price": 0,
+		"about": "In the air, hold down and press dash to crash to the ground!\nIt can break cracked floors.",
+		"always_on": true,
+		"adds": {"can_slam": 1},
+	},
+	# Hidden under cracked floors.
+	{
+		"id": "heavy_boots", "seller": "nobody", "name": "Heavy Boots", "price": 0, "slot": "accessory",
+		"about": "Your Magma Slam hits harder and reaches further.",
+		"adds": {"slam_damage": 2, "slam_reach": 50.0},
+	},
+	{
+		"id": "moss_cloak", "seller": "nobody", "name": "Moss Cloak", "price": 0, "slot": "armor",
+		"about": "One more flame, and healing costs one ember less.",
+		"adds": {"max_health": 1, "embers_to_heal": -1},
+	},
+	{
+		"id": "echo_crystal", "seller": "nobody", "name": "Echo Crystal", "price": 0, "slot": "accessory",
+		"about": "Your Flare hits harder.",
+		"adds": {"flare_damage": 2},
+	},
 	{
 		"id": "lucky_button", "seller": "nobody", "name": "Lucky Button", "price": 0, "slot": "accessory",
 		"about": "Every enemy you beat drops one more bead.",

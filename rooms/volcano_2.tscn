@@ -81,6 +81,7 @@ position = Vector2(1700, 1000)
 script = ExtResource("water")
 size = Vector2(700, 200)
 lava = true
+leap_height = 340.0
 
 [node name="FarFloor" type="StaticBody2D" parent="."]
 position = Vector2(2400, 780)
@@ -122,6 +123,11 @@ size = Vector2(150, 30)
 position = Vector2(1255, 540)
 script = ExtResource("piece")
 kind = "obsidian"
+
+[node name="Magma1" type="Area2D" parent="."]
+position = Vector2(2310, 1190)
+script = ExtResource("piece")
+kind = "magma"
 
 [node name="Lift1" type="Node2D" parent="."]
 position = Vector2(1800, 770)
