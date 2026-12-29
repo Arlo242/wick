@@ -32,6 +32,9 @@ const ROOMS := {
 	"ice_den": Vector2(26965, -3420),
 	"wind_den": Vector2(38915, -5400),
 	"fire_den": Vector2(50575, -5480),
+	"library_1": Vector2(17905, -400),
+	"library_2": Vector2(15425, -200),
+	"library_3": Vector2(12545, 50),
 }
 ## Rooms that stay secret: no "?" gives them away.
 const SECRET := ["room_9"]
@@ -42,6 +45,7 @@ const COLORS := {
 	"glow": Color(0.3, 0.72, 0.66), "coral": Color(0.85, 0.5, 0.72), "stone": Color(0.6, 0.62, 0.72),
 	"village": Color(0.95, 0.65, 0.45), "frost": Color(0.55, 0.82, 0.98), "spirit": Color(0.72, 0.5, 0.95),
 	"ember": Color(0.95, 0.52, 0.32), "garden": Color(0.45, 0.8, 0.45), "mountain": Color(0.78, 0.84, 1.0),
+	"library": Color(0.82, 0.62, 0.42),
 }
 const CLOSE := 0.078       # how big rooms are drawn
 const MOST_PINS := 30

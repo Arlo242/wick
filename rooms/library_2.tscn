@@ -1,0 +1,249 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://world/block.gd" id="block"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="back"]
+[ext_resource type="Script" path="res://world/hook.gd" id="hook"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+[ext_resource type="PackedScene" path="res://enemies/ink_blot.tscn" id="ink_blot"]
+[ext_resource type="PackedScene" path="res://enemies/biting_book.tscn" id="biting_book"]
+[ext_resource type="PackedScene" path="res://enemies/page_bat.tscn" id="page_bat"]
+
+[node name="library_2" type="Node2D"]
+script = ExtResource("room")
+title = "The Endless Shelves"
+room_size = Vector2(2200, 1700)
+theme = "library"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.72, 0.64, 0.66, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("back")
+room_size = Vector2(2200, 1700)
+distance = 0.6
+color = Color(0.085, 0.068, 0.100, 1)
+pattern = 750
+shelves = true
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("back")
+room_size = Vector2(2200, 1700)
+distance = 0.35
+color = Color(0.125, 0.095, 0.120, 1)
+pattern = 740
+shelves = true
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("back")
+room_size = Vector2(2200, 1700)
+distance = 0.15
+color = Color(0.165, 0.120, 0.135, 1)
+pattern = 730
+shelves = true
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(2200, 70)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 250)
+waxy_top = false
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 500)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 1000)
+waxy_top = false
+
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(2140, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 1250)
+waxy_top = false
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(0, 1500)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(2200, 200)
+
+[node name="Ledge1" type="StaticBody2D" parent="."]
+position = Vector2(300, 1370)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(260, 30)
+
+[node name="Ledge2" type="StaticBody2D" parent="."]
+position = Vector2(680, 1240)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(220, 30)
+
+[node name="Hook1" type="Node2D" parent="."]
+position = Vector2(1140, 1010)
+script = ExtResource("hook")
+chain = 90
+
+[node name="Ledge3" type="StaticBody2D" parent="."]
+position = Vector2(1320, 1120)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(240, 30)
+
+[node name="Ledge4" type="StaticBody2D" parent="."]
+position = Vector2(1670, 990)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(200, 30)
+
+[node name="Ledge5" type="StaticBody2D" parent="."]
+position = Vector2(1940, 860)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(200, 30)
+
+[node name="Hook2" type="Node2D" parent="."]
+position = Vector2(1680, 640)
+script = ExtResource("hook")
+chain = 90
+
+[node name="Ledge6" type="StaticBody2D" parent="."]
+position = Vector2(1140, 740)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(300, 30)
+
+[node name="Ledge7" type="StaticBody2D" parent="."]
+position = Vector2(800, 610)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(240, 30)
+
+[node name="Hook3" type="Node2D" parent="."]
+position = Vector2(575, 400)
+script = ExtResource("hook")
+chain = 90
+
+[node name="TopShelf" type="StaticBody2D" parent="."]
+position = Vector2(60, 500)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(280, 30)
+
+[node name="NookShelf" type="StaticBody2D" parent="."]
+position = Vector2(1840, 1240)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(300, 30)
+
+[node name="Treasure1" parent="." instance=ExtResource("treasure")]
+position = Vector2(2050, 1240)
+holds = "quill"
+
+[node name="ArmorShelf" type="StaticBody2D" parent="."]
+position = Vector2(1560, 420)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(260, 30)
+
+[node name="Hook4" type="Node2D" parent="."]
+position = Vector2(1290, 350)
+script = ExtResource("hook")
+chain = 60
+
+[node name="Treasure2" parent="." instance=ExtResource("treasure")]
+position = Vector2(1700, 420)
+holds = "book_armor"
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(2170, 1320)
+script = ExtResource("door")
+goes_to = "res://rooms/library_1.tscn"
+arrive_at = "FromLibrary2"
+
+[node name="FromLibrary1" type="Marker2D" parent="."]
+position = Vector2(2090, 1500)
+
+[node name="DoorOn" type="Area2D" parent="."]
+position = Vector2(-10, 320)
+script = ExtResource("door")
+goes_to = "res://rooms/library_3.tscn"
+arrive_at = "FromLibrary2"
+
+[node name="FromLibrary3" type="Marker2D" parent="."]
+position = Vector2(110, 500)
+
+[node name="Candle1" parent="." instance=ExtResource("candle")]
+position = Vector2(1960, 1500)
+
+[node name="Candle2" parent="." instance=ExtResource("candle")]
+position = Vector2(1200, 1500)
+
+[node name="Candle3" parent="." instance=ExtResource("candle")]
+position = Vector2(330, 1370)
+tall = 24.0
+
+[node name="Candle4" parent="." instance=ExtResource("candle")]
+position = Vector2(860, 1240)
+tall = 26.0
+
+[node name="Candle5" parent="." instance=ExtResource("candle")]
+position = Vector2(1530, 1120)
+tall = 22.0
+
+[node name="Candle6" parent="." instance=ExtResource("candle")]
+position = Vector2(2080, 860)
+tall = 28.0
+
+[node name="Candle7" parent="." instance=ExtResource("candle")]
+position = Vector2(1170, 740)
+tall = 24.0
+
+[node name="Candle8" parent="." instance=ExtResource("candle")]
+position = Vector2(1000, 610)
+tall = 22.0
+
+[node name="Candle9" parent="." instance=ExtResource("candle")]
+position = Vector2(220, 500)
+tall = 26.0
+
+[node name="InkBlot1" parent="." instance=ExtResource("ink_blot")]
+position = Vector2(1450, 1500)
+
+[node name="BitingBook1" parent="." instance=ExtResource("biting_book")]
+position = Vector2(480, 1500)
+
+[node name="PageBat1" parent="." instance=ExtResource("page_bat")]
+position = Vector2(1000, 900)
+
+[node name="PageBat2" parent="." instance=ExtResource("page_bat")]
+position = Vector2(1500, 560)
+
+[node name="BitingBook2" parent="." instance=ExtResource("biting_book")]
+position = Vector2(1290, 740)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 960.0
+offset_top = 1390.0
+offset_right = 1260.0
+offset_bottom = 1450.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Hit the ink when it stands up."
+horizontal_alignment = 1

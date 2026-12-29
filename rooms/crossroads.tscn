@@ -73,7 +73,7 @@ size = Vector2(1130, 80)
 position = Vector2(0, 760)
 collision_mask = 0
 script = ExtResource("2")
-size = Vector2(60, 320)
+size = Vector2(60, 140)
 waxy_top = false
 
 [node name="LowFloor" type="StaticBody2D" parent="."]
@@ -166,3 +166,22 @@ tall = 32.0
 [node name="Lantern" parent="." instance=ExtResource("8")]
 position = Vector2(440, 680)
 message = "Light shines on both roads."
+
+[node name="DoorToLibrary" type="Area2D" parent="."]
+position = Vector2(-10, 900)
+script = ExtResource("4")
+goes_to = "res://rooms/library_1.tscn"
+arrive_at = "FromCrossroads"
+
+[node name="FromLibrary" type="Marker2D" parent="."]
+position = Vector2(110, 1080)
+
+[node name="HintLibrary" type="Label" parent="."]
+offset_left = 70.0
+offset_top = 900.0
+offset_right = 330.0
+offset_bottom = 930.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "It smells like old books."
+horizontal_alignment = 1

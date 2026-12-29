@@ -66,6 +66,18 @@ signal died
 @export var breath_every := 0.24
 @export var breath_per_ember := 0.45
 
+@export_group("Wick rope")
+@export var can_rope := 0  # 1 once Wick has found the rope in the library
+@export var rope_reach := 360.0
+## The rope pulls Wick in until it is this long, then he swings.
+@export var rope_length := 170.0
+@export var swing_push := 1000.0
+@export var swing_top_speed := 680.0
+
+@export_group("Gliding")
+@export var glides := 0  # 1 while Wick wears the Paper Wings
+@export var glide_speed := 130.0
+
 @export_group("Healing")
 @export var max_embers := 9
 @export var embers_to_heal := 3
@@ -100,6 +112,14 @@ var burn_wait := 0.0
 var wall_left := 0.0        # you can still jump just after letting go of a wall
 var wall_side := 0.0        # which way is away from that wall
 var push_left := 0.0        # no steering just after a wall jump
+var hook: Node2D            # the hook Wick is hanging from
+var last_hook: Node2D       # so the next throw picks another one
+var next_hook: Node2D       # the hook a throw would reach now. It glows
+var rope_now := 0.0         # how long the rope is at this moment
+var rope_wish_left := 0.0   # remembers a throw pressed a bit too early
+var same_hook_wait := 0.0
+var flung := false          # let go of a rope, and still flying
+var gliding := false
 var thrown: Node2D          # the boomerang, while it is in the air
 var safe_left := 0.0        # can't be hurt while this is above 0
 var knocked_left := 0.0     # no steering while this is above 0
@@ -143,11 +163,16 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		heal_time = 0.0
 		breathing = false
+		hook = null
 		return
 
 	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	_heal(delta)
-	if heal_time > 0.0:
+	_throw_rope(delta)
+	if hook:
+		_swing(delta)
+		_attack()
+	elif heal_time > 0.0:
 		velocity.x = 0.0  # Wick stands still while healing
 	else:
 		_dash()
@@ -157,14 +182,19 @@ func _physics_process(delta: float) -> void:
 			_run(delta)
 			_hold_wall()
 			_jump()
+			_glide()
 			_switch_weapon()
 			_attack()
 			_cast_flare()
 		_breathe(delta)
 	move_and_slide()
+	if hook:
+		_pull_rope_tight()
 
 	if is_on_floor():
 		coyote_left = 0.1
+		flung = false
+		last_hook = null
 		dash_ready = true
 		air_jump_ready = true
 		if not was_on_floor:
@@ -191,7 +221,10 @@ func _run(delta: float) -> void:
 	if absf(direction) > 0.1 and attack_left <= 0.0 and not breathing:
 		facing = signf(direction)
 	var top_speed := run_speed * (0.45 if breathing else 1.0)
-	velocity.x = move_toward(velocity.x, direction * top_speed, 3600.0 * delta)
+	var change := 3600.0
+	if flung and absf(velocity.x) > top_speed and direction * velocity.x >= 0.0:
+		change = 380.0  # keeps the speed from the swing for a while
+	velocity.x = move_toward(velocity.x, direction * top_speed, change * delta)
 
 
 ## With the Clockwork Claws, pushing against a wall makes Wick slide slowly.
@@ -276,10 +309,116 @@ func _jump() -> void:
 		velocity.y = -250.0
 
 
+## Holding jump while falling opens the Paper Wings.
+func _glide() -> void:
+	gliding = glides > 0 and Input.is_action_pressed("jump") and velocity.y > 0.0 and not is_on_floor() and wall_left <= 0.0
+	if gliding:
+		velocity.y = minf(velocity.y, glide_speed)
+
+
+# --- The rope ---
+
+## Hold the rope button to hang from the nearest hook. Letting go flings Wick
+## off, and so does jumping, which also goes higher.
+func _throw_rope(delta: float) -> void:
+	rope_wish_left = maxf(rope_wish_left - delta, 0.0)
+	same_hook_wait = maxf(same_hook_wait - delta, 0.0)
+	next_hook = null
+	if can_rope < 1 or hook:
+		return
+	next_hook = _best_hook()
+	if Input.is_action_just_pressed("rope"):
+		rope_wish_left = 0.3
+	if rope_wish_left <= 0.0 or not Input.is_action_pressed("rope") or knocked_left > 0.0 or next_hook == null:
+		return
+	hook = next_hook
+	next_hook = null
+	rope_wish_left = 0.0
+	rope_now = maxf(_rope_hand().distance_to(hook.global_position), rope_length)
+	attack_left = 0.0
+	dash_left = 0.0
+	heal_time = 0.0
+	dash_ready = true
+	air_jump_ready = true
+	flung = false
+	Sfx.play("rope")
+
+
+func _rope_hand() -> Vector2:
+	return global_position + Vector2(0, -34)
+
+
+## The closest hook in reach, but it likes hooks in the direction Wick goes.
+## Holding up makes it pick a high one.
+func _best_hook() -> Node2D:
+	var hand := _rope_hand()
+	var direction := Input.get_axis("move_left", "move_right")
+	var way := signf(direction) if absf(direction) > 0.1 else facing
+	var best: Node2D = null
+	var best_score := INF
+	for one: Node2D in get_tree().get_nodes_in_group("hooks"):
+		var gap := one.global_position - hand
+		if gap.length() > rope_reach or gap.y > 10.0 or one == last_hook and same_hook_wait > 0.0:
+			continue
+		var score := gap.length() - way * clampf(gap.x, -200.0, 200.0) * 0.9 + (150.0 if one == last_hook else 0.0)
+		if Input.is_action_pressed("aim_up"):
+			score += gap.y * 1.5
+		if score >= best_score:
+			continue
+		var ray := PhysicsRayQueryParameters2D.create(hand, one.global_position, 1)
+		if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+			best = one
+			best_score = score
+	return best
+
+
+func _swing(delta: float) -> void:
+	var jumped := Input.is_action_just_pressed("jump")
+	if jumped or not Input.is_action_pressed("rope") or knocked_left > 0.0:
+		_let_go(jumped)
+		return
+	var direction := Input.get_axis("move_left", "move_right")
+	if absf(direction) > 0.1:
+		facing = signf(direction)
+	velocity.x += direction * swing_push * delta
+	velocity = velocity.limit_length(swing_top_speed)
+	rope_now = move_toward(rope_now, rope_length, 650.0 * delta)
+
+
+func _let_go(jumped: bool) -> void:
+	last_hook = hook
+	same_hook_wait = 0.45
+	hook = null
+	if knocked_left > 0.0:
+		return
+	flung = true
+	can_cut_jump = false
+	velocity.x *= 1.1
+	velocity.y = minf(velocity.y, 0.0) * 0.6 - (jump_speed * 0.92 if jumped else 420.0)
+	velocity.y = maxf(velocity.y, -jump_speed * 1.12)
+	jump_wish_left = 0.0
+	if not jumped:
+		coyote_left = 0.12  # jumping just after letting go still counts
+	Sfx.play("jump")
+
+
+## Keeps Wick at the end of the rope, so gravity turns into a swing.
+func _pull_rope_tight() -> void:
+	var away := _rope_hand() - hook.global_position
+	if away.length() <= rope_now:
+		return
+	var out := away.normalized()
+	move_and_collide(out * (rope_now - away.length()))
+	velocity -= out * maxf(velocity.dot(out), 0.0)
+	if (_rope_hand() - hook.global_position).length() > rope_reach + 90.0:
+		hook = null  # caught behind something
+
+
 ## Springy mushrooms call this. It always goes to full height.
 func bounce(speed: float) -> void:
 	if frozen or dead:
 		return
+	hook = null
 	velocity.y = -speed
 	can_cut_jump = false
 	coyote_left = 0.0
@@ -340,10 +479,20 @@ func throws() -> bool:
 
 
 func _throw() -> void:
+	if weapon() == "quill":
+		# Three quills at once, spread out like a fan
+		for turn in [-0.2, 0.0, 0.2]:
+			_throw_one(attack_direction.rotated(turn), turn == 0.0)  # only one gives embers
+	else:
+		_throw_one(attack_direction)
+
+
+func _throw_one(direction: Vector2, earns := true) -> void:
 	var thing := Node2D.new()
 	thing.set_script(preload("res://player/thrown.gd"))
 	thing.kind = weapon()
-	thing.direction = attack_direction
+	thing.direction = direction
+	thing.earns = earns
 	thing.player = self
 	thing.position = position + Vector2(0, -28) + attack_direction * 22.0
 	get_tree().call_group("main", "add_to_room", thing)
@@ -352,8 +501,8 @@ func _throw() -> void:
 
 
 ## Hurts one thing. Swings, arrows and the boomerang all use this.
-func strike(target: Node, direction: Vector2) -> void:
-	if "embers_per_hit" in target:
+func strike(target: Node, direction: Vector2, earns := true) -> void:
+	if earns and "embers_per_hit" in target:
 		_collect_embers(target)
 	target.take_hit(attack_damage, direction * (1.0 + blow_back))
 	if target.is_in_group("zappable"):
@@ -562,6 +711,7 @@ func take_damage(knockback: Vector2) -> void:
 	knocked_left = 0.22
 	heal_time = 0.0
 	dash_left = 0.0
+	hook = null
 	velocity = knockback
 	Sfx.play("hurt")
 	get_tree().call_group("main", "add_shake", 7.0)
@@ -703,6 +853,10 @@ func place_at(spot: Vector2) -> void:
 	position = spot
 	last_safe_spot = spot
 	velocity = Vector2.ZERO
+	hook = null
+	last_hook = null
+	flung = false
+	gliding = false
 	attack_left = 0.0
 	dash_left = 0.0
 	safe_left = 0.6

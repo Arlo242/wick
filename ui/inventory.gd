@@ -8,12 +8,14 @@ const GearArt := preload("res://player/gear_art.gd")
 const GOLD := Color(1, 0.76, 0.4)
 const CREAM := Color(1, 0.95, 0.86)
 const GREY := Color(0.72, 0.66, 0.76)
+const MOST_ROWS := 8
 const BOX := Rect2(170, 50, 940, 580)
 
 var player: Node2D
 var spots: Array = []     # every slot, as [kind, number]
 var spot := 0             # the slot that is picked
 var choosing := false     # true while picking what goes in it
+var top := 0             # the first row in sight, when the list scrolls
 var things: Array = []    # what could go in the picked slot, "" for nothing
 var choice := 0
 var remark := ""
@@ -101,6 +103,7 @@ func _move(step: int) -> void:
 	remark = ""
 	if choosing:
 		choice = posmod(choice + step, things.size())
+		_scroll()
 	else:
 		spot = posmod(spot + step, spots.size())
 		_find_things()
@@ -128,6 +131,13 @@ func _find_things() -> void:
 	if spots[spot][0] != "main":
 		things.append("")  # Wick always keeps a main weapon
 	choice = maxi(things.find(_inside(spot)), 0) if _inside(spot) != "" else 0
+	top = 0
+	_scroll()
+
+
+## Keeps the chosen thing in sight.
+func _scroll() -> void:
+	top = clampi(top, choice - MOST_ROWS + 1, choice)
 
 
 func _inside(i: int) -> String:
@@ -176,10 +186,12 @@ func _slot_box(i: int) -> Rect2:
 	return Rect2(BOX.position + Vector2(36, 92 + i * high), Vector2(400, high - 8.0))
 
 
-## The rows get thinner when there are a lot of things to show.
+## The rows get thinner when there are more things, and a long list scrolls.
 func _thing_box(i: int) -> Rect2:
-	var high := minf(66.0, 344.0 / things.size())
-	return Rect2(BOX.position + Vector2(480, 120 + i * high), Vector2(424, high - 4.0))
+	if i < top or i >= top + MOST_ROWS:
+		return Rect2()  # scrolled out of sight
+	var high := minf(66.0, 344.0 / mini(things.size(), MOST_ROWS))
+	return Rect2(BOX.position + Vector2(480, 120 + (i - top) * high), Vector2(424, high - 4.0))
 
 
 func _draw() -> void:
@@ -190,8 +202,10 @@ func _draw() -> void:
 	for i in spots.size():
 		_draw_slot(i)
 	_write("What goes here?" if choosing else "You have:", BOX.position + Vector2(480, 106), 18, GREY)
-	for i in things.size():
+	for i in range(top, mini(top + MOST_ROWS, things.size())):
 		_draw_thing(i)
+	if things.size() > MOST_ROWS:
+		_write("%d of %d" % [choice + 1, things.size()] if choosing else "%d things" % (things.size() - 1), BOX.position + Vector2(820, 106), 16, GREY)
 	var id: String = things[choice] if choosing else _inside(spot)
 	var about: String = Gear.find(id).about if id != "" else "Nothing in this slot."
 	_write(remark if remark != "" else about, BOX.position + Vector2(36, 506), 21, CREAM)
@@ -256,6 +270,8 @@ func _found() -> String:
 		found.append("Double jump")
 	if player.can_cast:
 		found.append("Fox Fire" if player.gear.has("fox_fire") else "Blue Fire" if player.gear.has("blue_fire") else "Flare")
+	if player.can_rope > 0:
+		found.append("Wick Rope")
 	if player.can_breathe > 0:
 		found.append("Fire Breath")
 	var flames := 0

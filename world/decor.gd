@@ -16,6 +16,7 @@ const THEMES := {
 	"crystal": [["geode", "geode", "crystal", "stones", "crystal"], ["shards", "shards", "shards", "spike"], Color(0.45, 0.4, 0.7), Color(0.6, 0.8, 1.0)],
 	"garden": [["flower", "flower", "fern", "grass", "grass", "mushroom"], ["vine", "vine", "vine", "roots"], Color(0.42, 0.66, 0.38), Color(1.0, 0.6, 0.72)],
 	"mountain": [["pine", "snow", "snow", "stones", "scrap", "pine"], ["icicle", "icicle", "chain", "spike"], Color(0.8, 0.88, 0.98), Color(0.6, 0.85, 1.0)],
+	"library": [["books", "books", "books", "inkpot", "scrolls", "stub"], ["papers", "papers", "chain", "web"], Color(0.62, 0.55, 0.5), Color(1.0, 0.78, 0.42)],
 	"silk": [["web", "cocoon", "stones", "stub", "flower"], ["web", "silk", "silk", "spike"], Color(0.66, 0.6, 0.76), Color(0.9, 0.72, 1.0)],
 }
 
@@ -195,6 +196,61 @@ func _grow_crystals(on: CanvasItem, glowing: bool, down: float, count: int, shor
 			continue
 		on.draw_colored_polygon(PackedVector2Array([foot - side, foot - side + up * 0.75, foot + up, foot]), color.darkened(0.15))
 		on.draw_colored_polygon(PackedVector2Array([foot, foot + up, foot + side + up * 0.7, foot + side]), color.darkened(0.45))
+
+
+func _books(on: CanvasItem, glowing: bool, _main: Color, accent: Color) -> void:
+	# An untidy pile, and sometimes one more leaning on it
+	var y := 0.0
+	for i in dice.randi_range(2, 6):
+		var color := Color.from_hsv([0.98, 0.58, 0.36, 0.08, 0.75][dice.randi() % 5], 0.45, dice.randf_range(0.34, 0.56))
+		var wide := dice.randf_range(34, 50)
+		var thick := dice.randf_range(6, 11)
+		var x := dice.randf_range(-5, 5) - wide / 2.0
+		if not glowing:
+			on.draw_rect(Rect2(x, y - thick, wide, thick), color)
+			on.draw_rect(Rect2(x + wide - 5, y - thick + 1.5, 4, thick - 3), Color(0.82, 0.76, 0.64))
+			on.draw_line(Vector2(x, y - thick), Vector2(x + wide, y - thick), color.lightened(0.25), 1.5)
+			on.draw_line(Vector2(x + 7, y - thick), Vector2(x + 7, y), accent.darkened(0.25), 2.0)
+		y -= thick
+
+
+func _inkpot(on: CanvasItem, glowing: bool, _main: Color, _accent: Color) -> void:
+	if glowing:
+		return
+	on.draw_colored_polygon(PackedVector2Array([Vector2(-14, 0), Vector2(-14, -12), Vector2(-6, -19), Vector2(6, -19), Vector2(14, -12), Vector2(14, 0)]), Color(0.24, 0.2, 0.42))
+	on.draw_rect(Rect2(-8, -24, 16, 6), Color(0.5, 0.45, 0.66))
+	on.draw_line(Vector2(-10, -11), Vector2(-10, -3), Color(0.6, 0.55, 0.85), 2.5)
+	var tip := Vector2(dice.randf_range(12, 24), -58)
+	on.draw_line(Vector2(0, -20), tip, Color(0.8, 0.76, 0.7), 2.0)
+	on.draw_colored_polygon(PackedVector2Array([Vector2(3, -30), tip + Vector2(-8, 4), tip, tip + Vector2(3, 12)]), Color(0.86, 0.84, 0.9))
+
+
+func _scrolls(on: CanvasItem, glowing: bool, _main: Color, _accent: Color) -> void:
+	if glowing:
+		return
+	for spot in [Vector2(-11, -6), Vector2(9, -6), Vector2(-1, -16)]:
+		var long := dice.randf_range(12, 17)
+		on.draw_line(spot - Vector2(long, 0), spot + Vector2(long, 0), Color(0.82, 0.74, 0.58), 11.0)
+		on.draw_line(spot - Vector2(long, 3), spot + Vector2(long, -3), Color(0.94, 0.88, 0.74), 2.5)
+		on.draw_circle(spot + Vector2(long, 0), 5.5, Color(0.68, 0.58, 0.45))
+		on.draw_arc(spot + Vector2(long, 0), 2.8, 0.0, TAU, 9, Color(0.4, 0.32, 0.28), 1.2)
+		on.draw_line(spot + Vector2(-3, -5.5), spot + Vector2(-3, 5.5), Color(0.75, 0.25, 0.3), 3.0)
+
+
+func _papers(on: CanvasItem, glowing: bool, _main: Color, _accent: Color) -> void:
+	# Pages hung up to dry on a string, and forgotten
+	if glowing:
+		return
+	on.draw_arc(Vector2(0, -30), 58.0, 0.62, PI - 0.62, 14, Color(0.4, 0.36, 0.42), 2.0)
+	for i in 3:
+		var x := (i - 1) * 27.0
+		var y := 24.0 - absf(i - 1.0) * 8.0
+		var tilt := dice.randf_range(-3, 3)
+		var long := dice.randf_range(20, 32)
+		on.draw_colored_polygon(PackedVector2Array([Vector2(x - 9, y), Vector2(x + 9, y), Vector2(x + 9 + tilt, y + long), Vector2(x - 9 + tilt, y + long - 3)]), Color(0.72, 0.67, 0.6))
+		for line in 3:
+			on.draw_line(Vector2(x - 6, y + 6 + line * 5), Vector2(x + 5 - line * 2, y + 6 + line * 5), Color(0.4, 0.36, 0.44), 1.3)
+		on.draw_line(Vector2(x, y - 3), Vector2(x, y + 3), Color(0.75, 0.5, 0.35), 3.0)
 
 
 func _stub(on: CanvasItem, glowing: bool, _main: Color, _accent: Color) -> void:

@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://world/block.gd" id="block"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="back"]
+[ext_resource type="Script" path="res://world/water.gd" id="water"]
+[ext_resource type="Script" path="res://world/hook.gd" id="hook"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://world/lantern.tscn" id="lantern"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+[ext_resource type="PackedScene" path="res://enemies/ink_blot.tscn" id="ink_blot"]
+[ext_resource type="PackedScene" path="res://enemies/page_bat.tscn" id="page_bat"]
+
+[node name="library_3" type="Node2D"]
+script = ExtResource("room")
+title = "The Reading Room"
+room_size = Vector2(2600, 1000)
+theme = "library"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.72, 0.64, 0.66, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("back")
+room_size = Vector2(2600, 1000)
+distance = 0.6
+color = Color(0.085, 0.068, 0.100, 1)
+pattern = 760
+shelves = true
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("back")
+room_size = Vector2(2600, 1000)
+distance = 0.35
+color = Color(0.125, 0.095, 0.120, 1)
+pattern = 750
+shelves = true
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("back")
+room_size = Vector2(2600, 1000)
+distance = 0.15
+color = Color(0.165, 0.120, 0.135, 1)
+pattern = 740
+shelves = true
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(2600, 70)
+waxy_top = false
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 690)
+waxy_top = false
+
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(2540, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 510)
+waxy_top = false
+
+[node name="FloorA" type="StaticBody2D" parent="."]
+position = Vector2(1900, 760)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(700, 240)
+
+[node name="FloorB" type="StaticBody2D" parent="."]
+position = Vector2(0, 760)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(900, 240)
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(900, 850)
+script = ExtResource("water")
+size = Vector2(1000, 150)
+ink = true
+
+[node name="Ledge1" type="StaticBody2D" parent="."]
+position = Vector2(1330, 700)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(180, 30)
+
+[node name="Hook1" type="Node2D" parent="."]
+position = Vector2(1715, 480)
+script = ExtResource("hook")
+chain = 110
+
+[node name="Hook2" type="Node2D" parent="."]
+position = Vector2(1120, 480)
+script = ExtResource("hook")
+chain = 110
+
+[node name="WingShelf" type="StaticBody2D" parent="."]
+position = Vector2(60, 630)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(200, 30)
+
+[node name="Treasure1" parent="." instance=ExtResource("treasure")]
+position = Vector2(140, 630)
+holds = "paper_wings"
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(2570, 580)
+script = ExtResource("door")
+goes_to = "res://rooms/library_2.tscn"
+arrive_at = "FromLibrary3"
+
+[node name="FromLibrary2" type="Marker2D" parent="."]
+position = Vector2(2490, 760)
+
+[node name="Lantern" parent="." instance=ExtResource("lantern")]
+position = Vector2(620, 760)
+message = "The old books read by candlelight again."
+
+[node name="Candle1" parent="." instance=ExtResource("candle")]
+position = Vector2(2360, 760)
+
+[node name="Candle2" parent="." instance=ExtResource("candle")]
+position = Vector2(1940, 760)
+
+[node name="Candle3" parent="." instance=ExtResource("candle")]
+position = Vector2(1420, 700)
+tall = 24.0
+
+[node name="Candle4" parent="." instance=ExtResource("candle")]
+position = Vector2(860, 760)
+
+[node name="Candle5" parent="." instance=ExtResource("candle")]
+position = Vector2(330, 760)
+
+[node name="InkBlot1" parent="." instance=ExtResource("ink_blot")]
+position = Vector2(2150, 760)
+
+[node name="PageBat1" parent="." instance=ExtResource("page_bat")]
+position = Vector2(1500, 430)
+
+[node name="PageBat2" parent="." instance=ExtResource("page_bat")]
+position = Vector2(1000, 430)
+
+[node name="InkBlot2" parent="." instance=ExtResource("ink_blot")]
+position = Vector2(420, 760)

@@ -1,0 +1,228 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://world/block.gd" id="block"]
+[ext_resource type="Script" path="res://world/backdrop.gd" id="back"]
+[ext_resource type="Script" path="res://world/water.gd" id="water"]
+[ext_resource type="Script" path="res://world/hook.gd" id="hook"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+[ext_resource type="PackedScene" path="res://enemies/biting_book.tscn" id="biting_book"]
+[ext_resource type="PackedScene" path="res://enemies/page_bat.tscn" id="page_bat"]
+
+[node name="library_1" type="Node2D"]
+script = ExtResource("room")
+title = "The Forgotten Library"
+room_size = Vector2(3000, 1100)
+theme = "library"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.72, 0.64, 0.66, 1)
+
+[node name="BackdropFar" type="Node2D" parent="."]
+z_index = -30
+script = ExtResource("back")
+room_size = Vector2(3000, 1100)
+distance = 0.6
+color = Color(0.085, 0.068, 0.100, 1)
+pattern = 740
+shelves = true
+
+[node name="BackdropMiddle" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("back")
+room_size = Vector2(3000, 1100)
+distance = 0.35
+color = Color(0.125, 0.095, 0.120, 1)
+pattern = 730
+shelves = true
+
+[node name="BackdropNear" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("back")
+room_size = Vector2(3000, 1100)
+distance = 0.15
+color = Color(0.165, 0.120, 0.135, 1)
+pattern = 720
+shelves = true
+
+[node name="Ceiling" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(3000, 70)
+waxy_top = false
+
+[node name="LeftWallTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 650)
+waxy_top = false
+
+[node name="RightWallTop" type="StaticBody2D" parent="."]
+position = Vector2(2940, 70)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 650)
+waxy_top = false
+
+[node name="FloorA" type="StaticBody2D" parent="."]
+position = Vector2(1900, 900)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(1100, 200)
+
+[node name="FloorC" type="StaticBody2D" parent="."]
+position = Vector2(0, 900)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(800, 200)
+
+[node name="Water1" type="Area2D" parent="."]
+position = Vector2(800, 980)
+script = ExtResource("water")
+size = Vector2(1100, 120)
+ink = true
+
+[node name="InkBottom" type="StaticBody2D" parent="."]
+position = Vector2(800, 1080)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(1100, 20)
+waxy_top = false
+
+[node name="Ledge1" type="StaticBody2D" parent="."]
+position = Vector2(2560, 770)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(180, 30)
+
+[node name="Ledge2" type="StaticBody2D" parent="."]
+position = Vector2(330, 770)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(170, 30)
+
+[node name="Hook1" type="Node2D" parent="."]
+position = Vector2(1700, 610)
+script = ExtResource("hook")
+chain = 110
+
+[node name="Hook2" type="Node2D" parent="."]
+position = Vector2(1375, 600)
+script = ExtResource("hook")
+chain = 150
+
+[node name="Hook3" type="Node2D" parent="."]
+position = Vector2(1030, 610)
+script = ExtResource("hook")
+chain = 110
+
+[node name="Hook4" type="Node2D" parent="."]
+position = Vector2(1235, 345)
+script = ExtResource("hook")
+chain = 130
+
+[node name="HighShelf" type="StaticBody2D" parent="."]
+position = Vector2(830, 430)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(230, 30)
+
+[node name="Treasure1" parent="." instance=ExtResource("treasure")]
+position = Vector2(2010, 900)
+holds = "wick_rope"
+
+[node name="Treasure2" parent="." instance=ExtResource("treasure")]
+position = Vector2(930, 430)
+holds = "bookmark"
+
+[node name="DoorBack" type="Area2D" parent="."]
+position = Vector2(2970, 720)
+script = ExtResource("door")
+goes_to = "res://rooms/crossroads.tscn"
+arrive_at = "FromLibrary"
+
+[node name="FromCrossroads" type="Marker2D" parent="."]
+position = Vector2(2890, 900)
+
+[node name="DoorOn" type="Area2D" parent="."]
+position = Vector2(-10, 720)
+script = ExtResource("door")
+goes_to = "res://rooms/library_2.tscn"
+arrive_at = "FromLibrary1"
+
+[node name="FromLibrary2" type="Marker2D" parent="."]
+position = Vector2(110, 900)
+
+[node name="Candle1" parent="." instance=ExtResource("candle")]
+position = Vector2(2800, 900)
+
+[node name="Candle2" parent="." instance=ExtResource("candle")]
+position = Vector2(2650, 770)
+tall = 24.0
+
+[node name="Candle3" parent="." instance=ExtResource("candle")]
+position = Vector2(1935, 900)
+
+[node name="Candle4" parent="." instance=ExtResource("candle")]
+position = Vector2(740, 900)
+
+[node name="Candle5" parent="." instance=ExtResource("candle")]
+position = Vector2(400, 770)
+tall = 26.0
+
+[node name="Candle6" parent="." instance=ExtResource("candle")]
+position = Vector2(1010, 430)
+tall = 22.0
+
+[node name="BitingBook1" parent="." instance=ExtResource("biting_book")]
+position = Vector2(2330, 900)
+
+[node name="PageBat1" parent="." instance=ExtResource("page_bat")]
+position = Vector2(2150, 560)
+
+[node name="BitingBook2" parent="." instance=ExtResource("biting_book")]
+position = Vector2(420, 900)
+
+[node name="PageBat2" parent="." instance=ExtResource("page_bat")]
+position = Vector2(560, 560)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 1790.0
+offset_top = 690.0
+offset_right = 2090.0
+offset_bottom = 750.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Hold R under a brass hook.
+Let go to fly!"
+horizontal_alignment = 1
+
+[node name="Hint2" type="Label" parent="."]
+offset_left = 1080.0
+offset_top = 470.0
+offset_right = 1380.0
+offset_bottom = 530.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Hold up to pick a higher hook."
+horizontal_alignment = 1
+
+[node name="Hint3" type="Label" parent="."]
+offset_left = 2380.0
+offset_top = 640.0
+offset_right = 2680.0
+offset_bottom = 700.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Some of these books bite."
+horizontal_alignment = 1

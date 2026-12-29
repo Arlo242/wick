@@ -15,6 +15,7 @@ const KINDS := {
 	"crystal": [Color(0.8, 0.85, 1.0, 0.6), Vector2(4, -6), 1.9],
 	"garden": [Color(1.0, 0.95, 0.55, 0.65), Vector2(9, -7), 2.0],
 	"mountain": [Color(0.95, 0.98, 1.0, 0.8), Vector2(-46, 58), 2.3],
+	"library": [Color(1.0, 0.88, 0.62, 0.5), Vector2(5, 7), 1.7],
 	"silk": [Color(0.92, 0.85, 1.0, 0.4), Vector2(9, 7), 1.7],
 }
 const HOW_MANY := 42

@@ -53,6 +53,24 @@ static func draw_weapon(on: CanvasItem, id: String, hand: Vector2, angle: float,
 			var spot := gem + Vector2.from_angle(a) * 12.0
 			on.draw_polyline(PackedVector2Array([spot, spot + Vector2.from_angle(a + 0.7) * 6.0, spot + Vector2.from_angle(a) * 11.0]), look[2], 1.8)
 		return
+	if id == "hammer":
+		# A matchbox on a stick
+		var side := along.orthogonal()
+		on.draw_line(hand - along * 16.0, hand + along * 34.0, INK, 8.0)
+		on.draw_line(hand - along * 15.0, hand + along * 33.0, Color(0.86, 0.68, 0.42), 5.0)
+		var head := hand + along * 40.0
+		for layer in [[15.0, 23.0, INK], [12.5, 20.5, Color(0.85, 0.3, 0.25)], [12.5, 12.0, Color(0.98, 0.86, 0.6)]]:
+			var a: Vector2 = along * layer[0]
+			var b: Vector2 = side * layer[1]
+			on.draw_colored_polygon(PackedVector2Array([head - a - b, head + a - b, head + a + b, head - a + b]), layer[2])
+		for way in [-1.0, 1.0]:
+			on.draw_line(head + side * way * 21.0 - along * 11.0, head + side * way * 21.0 + along * 11.0, Color(0.35, 0.22, 0.24), 4.0)
+		on.draw_circle(head, 5.0, Color(1.0, 0.5, 0.2))
+		return
+	if id == "quill":
+		for turn in [-0.35, 0.0, 0.35]:
+			draw_quill(on, hand + Vector2.from_angle(angle + turn) * 16.0, angle + turn)
+		return
 	if id == "hairpin":
 		draw_hairpin(on, hand + along * 14.0, angle)
 		return
@@ -126,10 +144,36 @@ static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) 
 			draw_weapon(on, id, middle + Vector2(-17, 17), -PI / 4.0, time)
 		"needle":
 			draw_weapon(on, id, middle + Vector2(-6, 6), -PI / 4.0, time)
+		"hammer":
+			draw_weapon(on, id, middle + Vector2(-18, 18), -PI / 4.0, time)
+		"quill":
+			draw_weapon(on, id, middle + Vector2(-7, 7), -PI / 4.0, time)
 		"hairpin":
 			draw_hairpin(on, middle, -0.6)
 		"bow":
 			draw_weapon(on, id, middle + Vector2(-2, 2), -PI / 4.0, time)
+		"wick_rope":
+			for i in 3:
+				on.draw_arc(middle + Vector2(0, 3), 15.0 - i * 3.5, 0.0, TAU, 24, INK, 5.0)
+				on.draw_arc(middle + Vector2(0, 3), 15.0 - i * 3.5, 0.0, TAU, 24, Color(0.97, 0.9, 0.72).darkened(i * 0.1), 3.0)
+			on.draw_polyline(PackedVector2Array([middle + Vector2(12, 10), middle + Vector2(20, 14), middle + Vector2(18, 21)]), Color(0.97, 0.9, 0.72), 3.0)
+			on.draw_circle(middle + Vector2(18, 21), 4.0 + sin(time * 6.0), Color(1.0, 0.6, 0.2))
+		"bookmark":
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-9, -20), middle + Vector2(9, -20), middle + Vector2(9, 18), middle + Vector2(0, 9), middle + Vector2(-9, 18)]), Color(0.82, 0.25, 0.32))
+			on.draw_line(middle + Vector2(-6, -17), middle + Vector2(-6, 10), Color(1, 0.55, 0.55), 2.0)
+			on.draw_arc(middle + Vector2(0, -6), 5.0, 0.0, TAU, 14, Color(1.0, 0.82, 0.4), 2.5)
+		"paper_wings":
+			var flap := sin(time * 4.0) * 3.0
+			for side in [-1.0, 1.0]:
+				on.draw_colored_polygon(PackedVector2Array([middle + Vector2(0, 6), middle + Vector2(side * 23, -14 + flap), middle + Vector2(side * 19, 1 + flap), middle + Vector2(side * 13, 10)]), Color(0.96, 0.92, 0.82))
+				on.draw_line(middle + Vector2(0, 6), middle + Vector2(side * 19, 1 + flap), Color(0.68, 0.6, 0.55), 1.5)
+				on.draw_line(middle + Vector2(side * 6, 1), middle + Vector2(side * 17, -8 + flap), Color(0.5, 0.45, 0.55), 1.2)
+		"book_armor":
+			on.draw_rect(Rect2(middle + Vector2(-16, -19), Vector2(32, 38)), INK)
+			on.draw_rect(Rect2(middle + Vector2(-14, -17), Vector2(28, 34)), Color(0.27, 0.42, 0.62))
+			on.draw_rect(Rect2(middle + Vector2(-14, -17), Vector2(6, 34)), Color(0.18, 0.28, 0.45))
+			on.draw_rect(Rect2(middle + Vector2(-4, -12), Vector2(14, 24)), Color(1.0, 0.82, 0.45), false, 2.0)
+			on.draw_circle(middle + Vector2(3, 0), 4.0, Color(1.0, 0.82, 0.45))
 		"thick_wax":
 			var wax := Color(0.86, 0.46, 0.36)
 			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-20, -18), middle + Vector2(-8, -13), middle + Vector2(8, -13),
@@ -217,3 +261,12 @@ static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) 
 			on.draw_circle(middle + Vector2(0, -11), 9.0 + sin(time * 4.0), Color(1.0, 0.45, 0.15, 0.4))
 			on.draw_circle(middle + Vector2(0, -11), 6.0, Color(1.0, 0.62, 0.22))
 			on.draw_circle(middle + Vector2(-1.5, -13), 2.2, Color(1, 0.95, 0.75))
+
+
+static func draw_quill(on: CanvasItem, middle: Vector2, angle: float) -> void:
+	var along := Vector2.from_angle(angle)
+	var side := along.orthogonal()
+	on.draw_colored_polygon(PackedVector2Array([middle + along * 6.0, middle - along * 6.0 + side * 6.0, middle - along * 20.0 + side * 2.0,
+		middle - along * 17.0 - side * 3.0, middle - along * 5.0 - side * 6.0]), Color(0.93, 0.93, 1.0))
+	on.draw_line(middle - along * 17.0, middle + along * 14.0, INK, 2.5)
+	on.draw_line(middle - along * 6.0 + side * 5.0, middle - along * 11.0, Color(0.6, 0.62, 0.78), 1.2)

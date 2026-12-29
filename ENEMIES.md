@@ -10,6 +10,9 @@ Every enemy in Wick and its numbers. A new enemy gets a new row here.
 | Crystal spider | 3 | 80 | 5 | Pounces on the ground, shoots from walls and ceilings | Hit its shots back to knock it down |
 | Thorn flower | 3 | Doesn't move | 4 | Spits seeds | A seed you hit back does 2 damage to it |
 | Jelly | Can't be beaten | Only bobs | 0 | Stings if you touch it | Hold down and swing to bounce on it |
+| Page bat | 2 | 170 | 3 | Folds into a paper plane and darts at you | Lives in the library. Step aside when it folds, then hit it |
+| Biting book | 4 | 250 | 4 | Hops at you and bites | Looks like a normal closed book until you get close |
+| Ink blot | 4 | 210 | 5 | Slides under you as a puddle, then rises up | Nothing hurts the puddle. Move away when it bubbles, then hit it while it stands |
 | Candle keeper | 8 | 85 | 12 | Swings a fire net, or throws it | Hidden. Gives you one more flame |
 | Mother Moth | 12 | 175 | 10 | Flies at your flame, and a purple orb circles her | Last wave in the Moth Nest. The orb rushes to the top if you get above her, so hit her from the side. Winning there pays 20 more beads |
 | **Golem of Stone** | 24 | 120 | 25 | Punch, ground slam and rock throw. Below half health it also leaps, and roars rocks down from the roof | 7 damage stuns it for 2.6 seconds. Gives you Flare. A rematch pays 12 |

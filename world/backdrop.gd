@@ -9,6 +9,8 @@ extends Node2D
 @export var crystals := false
 ## Snowy mountains instead of wax columns.
 @export var mountains := false
+## Tall bookshelves instead of wax columns.
+@export var shelves := false
 
 
 func _process(_delta: float) -> void:
@@ -38,6 +40,8 @@ func _draw_shape(on: Node2D, x: float, wide: float, middle: float, is_column: bo
 	var dark := color.darkened(0.3)
 	if mountains:
 		_mountain(on, x, wide, middle, lit, dark, dice)
+	elif shelves:
+		_bookshelf(on, x, wide, middle, is_column, lit, dark, dice)
 	elif crystals:
 		_giant_crystals(on, x, wide, middle, is_column, lit, dark, dice)
 	elif is_column:
@@ -59,6 +63,32 @@ func _giant_crystals(on: Node2D, x: float, wide: float, middle: float, hanging: 
 		on.draw_colored_polygon(PackedVector2Array([foot, foot + side * 0.2 + up * 0.7, foot + up, foot + side + up * 0.72, foot + side]), dark)
 		on.draw_polyline(PackedVector2Array([foot - side + up * 0.8, foot + side * 0.2 + up * 0.7, foot + side + up * 0.72]), lit, 3.0)
 		on.draw_polyline(PackedVector2Array([foot - side, foot - side + up * 0.8, foot + up]), lit, 4.0)
+
+
+## A huge shelf full of books. Some reach the roof, some don't.
+func _bookshelf(on: Node2D, x: float, wide: float, middle: float, to_roof: bool, lit: Color, dark: Color, dice: RandomNumberGenerator) -> void:
+	var half := wide * 0.62 + 34.0
+	var top := -300.0 if to_roof else room_size.y - middle * 1.15
+	var ground := room_size.y + 300.0
+	on.draw_rect(Rect2(x - half, top, half * 2.0, ground - top), dark)
+	var y := top + 14.0
+	while y < ground:
+		var tall := dice.randf_range(62, 88)
+		var at := x - half + 14.0
+		while at < x + half - 24.0:
+			var thick := dice.randf_range(9, 21)
+			var high := tall * dice.randf_range(0.6, 0.9)
+			if dice.randf() < 0.86:
+				var cover := color.lerp(lit, dice.randf()) if dice.randf() < 0.7 else color.lerp(Color(0.5, 0.25, 0.25), 0.3)
+				on.draw_rect(Rect2(at, y + tall - high, thick - 2.0, high), cover)
+				on.draw_line(Vector2(at + 1, y + tall - high * 0.75), Vector2(at + thick - 3, y + tall - high * 0.75), lit.lightened(0.12), 2.0)
+			at += thick
+		on.draw_rect(Rect2(x - half, y + tall, half * 2.0, 9), lit)
+		y += tall + 9.0
+	for side in [-1.0, 1.0]:
+		on.draw_line(Vector2(x + side * half, top), Vector2(x + side * half, ground), lit, 8.0)
+	if not to_roof:
+		on.draw_rect(Rect2(x - half - 10, top - 10, half * 2.0 + 20, 16), lit.lightened(0.06))
 
 
 ## A far-off mountain with snow on top, lit from the right by the moon.

@@ -26,6 +26,11 @@ const ITEMS := [
 		"adds": {"attack_damage": 1},
 	},
 	{
+		"id": "hammer", "seller": "smith", "name": "Matchbox Hammer", "price": 55, "slot": "main",
+		"about": "Slow, but it hits three times as hard and knocks enemies back.",
+		"adds": {"attack_damage": 2, "attack_wait": 0.3, "blow_back": 0.7},
+	},
+	{
 		"id": "storm_staff", "seller": "nobody", "name": "Storm Staff", "price": 0, "slot": "main",
 		"about": "Long reach. Every third hit zaps enemies nearby.",
 		"adds": {"attack_reach": 26.0, "attack_wait": 0.06, "zap_damage": 2},
@@ -68,6 +73,17 @@ const ITEMS := [
 		"adds": {"attack_wait": 0.23},
 	},
 	{
+		"id": "quill", "seller": "nobody", "name": "Quill Fan", "price": 0, "slot": "side",
+		"about": "Throws three sharp quills. Best from close by.",
+		"throws": true,
+		"adds": {"attack_wait": 0.2},
+	},
+	{
+		"id": "book_armor", "seller": "nobody", "name": "Book Cover", "price": 0, "slot": "armor",
+		"about": "One more flame, and you stay safe much longer after a hit.",
+		"adds": {"max_health": 1, "safe_seconds_after_hurt": 0.9},
+	},
+	{
 		"id": "thick_wax", "seller": "smith", "name": "Thick Wax Armor", "price": 50, "slot": "armor",
 		"about": "Two more flames of health.",
 		"adds": {"max_health": 2},
@@ -102,6 +118,23 @@ const ITEMS := [
 		"about": "Hold G to breathe fire.",
 		"always_on": true,
 		"adds": {"can_breathe": 1},
+	},
+	# The library keeps this one.
+	{
+		"id": "wick_rope", "seller": "nobody", "name": "Wick Rope", "price": 0,
+		"about": "Hold R near a brass hook to swing. Let go to fly!",
+		"always_on": true,
+		"adds": {"can_rope": 1},
+	},
+	{
+		"id": "bookmark", "seller": "nobody", "name": "Bookmark", "price": 0, "slot": "accessory",
+		"about": "Your rope reaches farther, and swings faster.",
+		"adds": {"rope_reach": 90.0, "swing_push": 350.0, "swing_top_speed": 110.0},
+	},
+	{
+		"id": "paper_wings", "seller": "nobody", "name": "Paper Wings", "price": 0, "slot": "accessory",
+		"about": "Hold jump while you fall to glide.",
+		"adds": {"glides": 1},
 	},
 	# Nobody sells these. They are hidden around the cave (world/treasure.tscn).
 	{

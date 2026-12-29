@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/ink_blot.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(44, 70)
+
+[node name="InkBlot" type="CharacterBody2D"]
+z_index = 4
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1")
+health = 4
+speed = 210.0
+beads = 5
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -35)
+shape = SubResource("body")
+
+[node name="Splash" type="CPUParticles2D" parent="."]
+position = Vector2(0, -20)
+emitting = false
+amount = 14
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+direction = Vector2(0, -1)
+spread = 80.0
+gravity = Vector2(0, 900)
+initial_velocity_min = 120.0
+initial_velocity_max = 320.0
+scale_amount_min = 3.0
+scale_amount_max = 7.0
+color = Color(0.45, 0.32, 0.8, 1)

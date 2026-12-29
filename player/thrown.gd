@@ -1,5 +1,5 @@
 extends Node2D
-## An arrow from the Thread Bow, or the Hairpin Boomerang. It can hit
+## An arrow from the Thread Bow, a quill, or the Hairpin Boomerang. It can hit
 ## anything a swing can hit, and stops at walls.
 
 const GearArt := preload("res://player/gear_art.gd")
@@ -13,6 +13,7 @@ var player: CharacterBody2D
 var velocity := Vector2.ZERO
 var coming_back := false
 var stuck := 0.0            # an arrow stays in the wall for a moment
+var earns := true           # hits with it give embers
 var age := 0.0
 var already_hit: Array = []
 
@@ -30,7 +31,7 @@ func _physics_process(delta: float) -> void:
 		if stuck <= 0.0:
 			queue_free()
 		return
-	if age > 3.0:
+	if age > (0.4 if kind == "quill" else 3.0):
 		queue_free()
 		return
 	if kind == "hairpin":
@@ -38,7 +39,7 @@ func _physics_process(delta: float) -> void:
 		if is_queued_for_deletion():
 			return
 	else:
-		velocity.y += 260.0 * delta  # arrows drop a little
+		velocity.y += (0.0 if kind == "quill" else 260.0) * delta  # arrows drop a little
 	var step := velocity * delta
 	if not coming_back:
 		var ray := PhysicsRayQueryParameters2D.create(position, position + step + step.normalized() * 8.0, 1)
@@ -87,7 +88,7 @@ func _hit_things() -> void:
 		if target in already_hit or not target.has_method("take_hit"):
 			continue
 		already_hit.append(target)
-		player.strike(target, velocity.normalized() if velocity.length() > 1.0 else direction)
+		player.strike(target, velocity.normalized() if velocity.length() > 1.0 else direction, earns)
 		if kind != "hairpin":
 			queue_free()
 			return
@@ -100,5 +101,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if kind == "hairpin":
 		GearArt.draw_hairpin(self, Vector2.ZERO, age * 22.0)
+	elif kind == "quill":
+		GearArt.draw_quill(self, Vector2.ZERO, velocity.angle())
 	else:
 		GearArt.draw_arrow(self, Vector2.ZERO, velocity.angle())

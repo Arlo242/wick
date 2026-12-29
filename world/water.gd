@@ -8,6 +8,9 @@ extends Area2D
 		size = value
 		_update_shape()
 
+## Black ink instead of water. Just as bad for candles!
+@export var ink := false
+
 var shape_node: CollisionShape2D
 var time := 0.0
 
@@ -43,6 +46,9 @@ func _draw() -> void:
 	var body := line.duplicate()
 	body.append(size)
 	body.append(Vector2(0, size.y))
+	if ink:
+		_draw_ink(body, line)
+		return
 	draw_colored_polygon(body, Color(0.12, 0.42, 0.62, 0.85))
 	# Slanted light from above, fading into the deep
 	for i in int(size.x / 85.0):
@@ -59,3 +65,13 @@ func _draw() -> void:
 		var glint := Vector2(fmod(i * 61.0 + time * 9.0, maxf(size.x - 26.0, 1.0)), 13.0 + fmod(i * 7.0, 14.0))
 		draw_line(glint, glint + Vector2(22, 0), Color(0.6, 0.93, 1.0, 0.3 + 0.2 * sin(time * 2.0 + i)), 2.0)
 	draw_polyline(line, Color(0.5, 0.9, 1.0), 3.0)
+
+
+func _draw_ink(body: PackedVector2Array, line: PackedVector2Array) -> void:
+	draw_colored_polygon(body, Color(0.12, 0.07, 0.24))
+	for i in int(size.x / 70.0):
+		var x := fmod(i * 97.0 + time * 14.0, maxf(size.x - 60.0, 1.0))
+		draw_line(Vector2(x, 14 + fmod(i * 11.0, 26.0)), Vector2(x + 44, 14 + fmod(i * 11.0, 26.0)), Color(0.5, 0.36, 0.85, 0.35), 2.5)
+		var pop := fmod(time * 0.5 + i * 0.41, 1.0)
+		draw_arc(Vector2(fmod(i * 131.0 + 30.0, size.x), 3.0), pop * 11.0, PI, TAU, 10, Color(0.6, 0.45, 0.95, 1.0 - pop), 2.5)
+	draw_polyline(line, Color(0.55, 0.4, 0.95), 3.5)
