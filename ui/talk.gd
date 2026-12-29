@@ -114,11 +114,16 @@ func _choose() -> void:
 func _buy(item: Dictionary) -> void:
 	if player.gear.has(item.id):
 		remark = "You already have that."
+	elif item.has("made_of") and _pieces(item) < item.pieces:
+		remark = "Bring me %d more pieces of %s. Look in %s." % [item.pieces - _pieces(item), item.made_of, item.found_in]
+		Sfx.play("fizzle")
 	elif player.beads < item.price:
 		remark = "You need %d more beads." % (item.price - player.beads)
 		Sfx.play("fizzle")
 	else:
 		player.add_beads(-item.price)
+		if item.has("made_of"):
+			player.pieces[item.made_of] -= item.pieces
 		player.get_gear(item)
 		remark = item.get("thanks", "Sold! Put it on at a lit lantern.")
 		items = _things_for_sale()  # something hidden may show up now
@@ -184,4 +189,13 @@ func _make_room(rows: int) -> void:
 
 
 func _note(item: Dictionary) -> String:
-	return "(%s)" % ("yours" if player.gear.has(item.id) else "%d beads" % item.price)
+	if player.gear.has(item.id):
+		return "(yours)"
+	if item.has("made_of"):
+		return "(%d of %d %s)" % [mini(_pieces(item), item.pieces), item.pieces, item.made_of]
+	return "(%d beads)" % item.price
+
+
+## How many of the pieces for this Wick has.
+func _pieces(item: Dictionary) -> int:
+	return player.pieces.get(item.made_of, 0)

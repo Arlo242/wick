@@ -90,8 +90,10 @@ signal died
 var health := 5
 var embers := 0             # earned by hitting enemies, spent on healing
 var beads := 0              # money, dropped by beaten enemies
+var spikes := 0             # damage to enemies that hurt Wick, with Coral Armor
 var extra_beads := 0        # more beads from every enemy, with the Lucky Button
 var gear := {}              # everything Wick owns from gear.gd
+var pieces: Dictionary = {}  # how many pieces of coral and such
 var slots := Gear.slots_at_start()  # what is in each slot, "" for nothing
 var hand := "main"          # which weapon is in use: "main", "side" or "side2"
 var worn := {}              # everything that counts right now
@@ -706,6 +708,8 @@ func _check_enemies() -> void:
 	for enemy in hurtbox.get_overlapping_bodies():
 		if enemy.has_method("take_hit") and not enemy.dead and not enemy.get("harmless") and not enemy.is_in_group("frozen"):
 			hurt_from(enemy.global_position.x)
+			if spikes > 0:
+				enemy.take_hit(spikes, Vector2(signf(enemy.global_position.x - global_position.x), 0))
 			return
 
 
@@ -796,6 +800,19 @@ func fell_in_water() -> void:
 		global_position = last_safe_spot
 
 
+## Pieces of coral and such, for the smith to make things from.
+func add_piece(kind: String) -> void:
+	pieces[kind] = pieces.get(kind, 0) + 1
+	Sfx.play("lantern")
+	var words := "You found a piece of %s! You have %d." % [kind, pieces[kind]]
+	for item in Gear.ITEMS:
+		if item.get("made_of", "") == kind and not gear.has(item.id):
+			words = "You found a piece of %s!   %d of %d" % [kind, pieces[kind], item.pieces]
+			if pieces[kind] >= item.pieces:
+				words += "\nThe smith in the village can make something from these."
+	get_tree().call_group("hud", "show_message", words)
+
+
 func add_beads(amount: int) -> void:
 	beads += amount
 	beads_changed.emit(beads)
@@ -857,7 +874,7 @@ func _use_gear() -> void:
 
 ## What the save file remembers about Wick.
 func things_to_save() -> Dictionary:
-	return {"can_dash": can_dash, "can_double_jump": can_double_jump, "can_cast": can_cast, "beads": beads, "gear": gear, "slots": slots, "hand": hand}
+	return {"can_dash": can_dash, "can_double_jump": can_double_jump, "can_cast": can_cast, "beads": beads, "gear": gear, "pieces": pieces, "slots": slots, "hand": hand}
 
 
 func use_saved(things: Dictionary) -> void:
@@ -865,6 +882,7 @@ func use_saved(things: Dictionary) -> void:
 	can_double_jump = things.get("can_double_jump", false)
 	can_cast = things.can_cast
 	gear = things.gear
+	pieces = things.get("pieces", {})
 	var worn_before: Dictionary = things.get("worn", {})
 	if gear.has("wax_heart"):  # what a keeper's flame was called in older saves
 		gear.erase("wax_heart")
@@ -899,6 +917,7 @@ func new_game() -> void:
 	can_double_jump = false
 	can_cast = false
 	gear.clear()
+	pieces.clear()
 	slots = Gear.slots_at_start()
 	hand = "main"
 	_add_starting_gear()

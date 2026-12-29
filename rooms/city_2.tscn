@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://world/current.gd" id="current"]
 [ext_resource type="Script" path="res://world/door.gd" id="door"]
 [ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+[ext_resource type="Script" path="res://world/piece.gd" id="piece"]
 [ext_resource type="PackedScene" path="res://enemies/puffer.tscn" id="puffer"]
 [ext_resource type="PackedScene" path="res://enemies/anglerfish.tscn" id="anglerfish"]
 
@@ -188,6 +189,18 @@ position = Vector2(1050, 1400)
 
 [node name="Candle5" parent="." instance=ExtResource("candle")]
 position = Vector2(300, 1330)
+
+[node name="Coral1" type="Area2D" parent="."]
+position = Vector2(2300, 1400)
+script = ExtResource("piece")
+
+[node name="Coral2" type="Area2D" parent="."]
+position = Vector2(790, 1400)
+script = ExtResource("piece")
+
+[node name="Coral3" type="Area2D" parent="."]
+position = Vector2(100, 160)
+script = ExtResource("piece")
 
 [node name="Puffer1" parent="." instance=ExtResource("puffer")]
 position = Vector2(2300, 860)

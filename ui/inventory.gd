@@ -282,6 +282,9 @@ func _found() -> String:
 			flames += 1
 	if flames > 0:
 		found.append("%d Keeper's Flame%s" % [flames, "s" if flames > 1 else ""])
+	for kind: String in player.pieces:
+		if player.pieces[kind] > 0:
+			found.append("%d %s" % [player.pieces[kind], kind])
 	return "Always with you:  " + ",  ".join(found) if not found.is_empty() else ""
 
 

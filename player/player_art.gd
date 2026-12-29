@@ -79,6 +79,13 @@ func _draw() -> void:
 		draw_rect(Rect2(-13, top + 28, 26, 11), cover)
 		draw_rect(Rect2(-13, top + 28, 4, 11), cover.darkened(0.3))
 		draw_circle(Vector2(3, top + 33), 2.5, Color(1.0, 0.82, 0.45))
+	if player.worn.has("coral_armor"):
+		draw_rect(Rect2(-13, top + 27, 26, 12), Color(0.9, 0.42, 0.48))
+		for i in 3:
+			draw_circle(Vector2(-8 + i * 8, top + 33), 2.0, Color(1.0, 0.75, 0.72))
+		for side in [-1.0, 1.0]:
+			for low in [28.0, 36.0]:
+				draw_line(Vector2(side * 12, top + low), Vector2(side * 20, top + low - 5), Color(1.0, 0.68, 0.68), 3.5)
 	if player.worn.has("shell_armor"):
 		for i in 5:
 			draw_circle(Vector2(-11.0 + i * 5.5, top + 32.0 + absf(i - 2.0) * -1.5), 5.0, Color(0.95, 0.66, 0.6) if i % 2 == 0 else Color(0.8, 0.48, 0.5))

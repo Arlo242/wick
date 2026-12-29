@@ -163,6 +163,14 @@ const ITEMS := [
 		"about": "Three more flames, but it is heavy, so you run slower.",
 		"adds": {"max_health": 3, "run_speed": -45.0},
 	},
+	# The smith makes this one out of pieces of coral (world/piece.gd).
+	{
+		"id": "coral_armor", "seller": "smith", "name": "Coral Armor", "price": 0, "slot": "armor",
+		"about": "Two more flames, and its spikes hurt anything that bumps into you.",
+		"made_of": "coral", "pieces": 5, "found_in": "the drowned city",
+		"thanks": "Five pieces, all done! Put it on at a lit lantern.",
+		"adds": {"max_health": 2, "spikes": 2},
+	},
 	# Nobody sells these. They are hidden around the cave (world/treasure.tscn).
 	{
 		"id": "lucky_button", "seller": "nobody", "name": "Lucky Button", "price": 0, "slot": "accessory",

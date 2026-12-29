@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://world/lantern.tscn" id="lantern"]
 [ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
 [ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
+[ext_resource type="Script" path="res://world/piece.gd" id="piece"]
 [ext_resource type="PackedScene" path="res://enemies/big_angler.tscn" id="big_angler"]
 
 [node name="city_3" type="Node2D"]
@@ -137,6 +138,10 @@ position = Vector2(1840, 540)
 
 [node name="Candle2" parent="." instance=ExtResource("candle")]
 position = Vector2(330, 540)
+
+[node name="Coral1" type="Area2D" parent="."]
+position = Vector2(450, 1240)
+script = ExtResource("piece")
 
 [node name="BigAngler1" parent="." instance=ExtResource("big_angler")]
 position = Vector2(800, 960)

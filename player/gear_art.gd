@@ -2,6 +2,7 @@ extends RefCounted
 ## Pictures of the gear. Wick's hand, the corner of the screen and the
 ## inventory all use these. "on" is the thing that does the drawing.
 
+const Piece := preload("res://world/piece.gd")
 const INK := Color(0.13, 0.09, 0.12)
 ## Wood, stone and sparkle colors.
 const STAFFS := {
@@ -204,6 +205,12 @@ static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) 
 			on.draw_circle(middle, 12.0, Color(0.93, 0.88, 0.97))
 			on.draw_circle(middle + Vector2(3, 3), 8.0, Color(0.82, 0.74, 0.92))
 			on.draw_circle(middle + Vector2(-4, -4), 3.5, Color.WHITE)
+		"coral_armor":
+			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-17, -13), middle + Vector2(-7, -17), middle + Vector2(0, -11), middle + Vector2(7, -17), middle + Vector2(17, -13), middle + Vector2(12, 0), middle + Vector2(12, 18), middle + Vector2(-12, 18), middle + Vector2(-12, 0)]), Color(0.9, 0.42, 0.48))
+			for side in [-1.0, 1.0]:
+				for spike in [Vector2(17, -13), Vector2(12, 2), Vector2(12, 13)]:
+					on.draw_line(middle + spike * Vector2(side, 1), middle + (spike + Vector2(8, -5)) * Vector2(side, 1), Color(1.0, 0.72, 0.7), 4.0)
+			Piece.draw_coral(on, middle + Vector2(0, 14), 0.6)
 		"shell_armor":
 			var shell := PackedVector2Array([middle + Vector2(0, 19)])
 			for i in 9:
