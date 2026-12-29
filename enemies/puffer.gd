@@ -3,6 +3,7 @@ extends "res://enemies/drip.gd"
 ## spikes, and hits just bounce off. Then it shoots its spikes and is small
 ## again. That is when to hit it.
 
+const Paint := preload("res://enemies/paint.gd")
 const Spike := preload("res://enemies/spike.gd")
 
 @export var sees_from := 260.0
@@ -94,27 +95,62 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var big := 19.0 + puffed * 17.0 + sin(time * 5.0) * 1.0
-	var skin := Color(1.0, 0.76, 0.32).lerp(Color.WHITE, flash)
-	var belly := Color(1.0, 0.94, 0.78)
-	var ink := Color(0.24, 0.14, 0.2)
-	if puffed > 0.1:
-		for i in 14:
-			var a := i * TAU / 14.0 + sin(time * 24.0) * 0.03
-			var out := Vector2.from_angle(a)
-			var side := out.orthogonal() * 4.0
-			draw_colored_polygon(PackedVector2Array([out * (big - 3.0) + side, out * (big + 15.0 * puffed), out * (big - 3.0) - side]), Color(0.95, 0.5, 0.25))
+	var skin := Color(0.72, 0.52, 0.24).lerp(Color.WHITE, flash)
+	var belly := Color(0.97, 0.93, 0.82).lerp(Color.WHITE, flash)
+	var dark := Color(0.28, 0.17, 0.12)
+	var fin := Color(0.95, 0.68, 0.3)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1.0))
+	if puffed > 0.1:
+		# Spines all around, behind the body
+		for i in 26:
+			var way := Vector2.from_angle(i * TAU / 26.0 + sin(time * 24.0) * 0.02)
+			Paint.spike(self, way * (big - 3.0), way * (big + (15.0 if i % 2 else 11.0) * puffed), 2.8, Color(0.93, 0.78, 0.52))
+	# See-through fins with thin rays
 	var wag := sin(time * 11.0) * 6.0
-	draw_colored_polygon(PackedVector2Array([Vector2(-big + 4, 0), Vector2(-big - 16, -10 + wag), Vector2(-big - 10, wag * 0.5), Vector2(-big - 16, 10 + wag)]), Color(0.92, 0.52, 0.28))
-	draw_circle(Vector2.ZERO, big + 2.0, ink)
-	draw_circle(Vector2.ZERO, big, skin)
-	draw_arc(Vector2(0, 0), big * 0.68, 0.35, PI - 0.35, 16, belly, big * 0.5)
-	for spot in [Vector2(-0.5, -0.45), Vector2(-0.1, -0.68), Vector2(-0.7, -0.05)]:
-		draw_circle(spot * big, big * 0.12, Color(0.85, 0.5, 0.25))
-	draw_circle(Vector2(big * 0.45, -big * 0.22), 6.5, Color.WHITE)
-	draw_circle(Vector2(big * 0.45 + 2.0, -big * 0.22), 3.2, ink)
+	var tail := Vector2(-big + 3, 0)
+	_fin(tail, [Vector2(-big - 7, -7 + wag * 0.5), Vector2(-big - 18, -12 + wag), Vector2(-big - 20, -4 + wag), Vector2(-big - 19, 4 + wag), Vector2(-big - 18, 12 + wag), Vector2(-big - 7, 7 + wag * 0.5)], fin)
+	_fin(Vector2(-big * 0.55, -big * 0.72), [Vector2(-big * 0.35, -big * 0.9), Vector2(-big * 0.55, -big - 9 + wag * 0.3), Vector2(-big * 0.85, -big - 7 + wag * 0.4), Vector2(-big * 0.95, -big * 0.55)], fin)
+	_fin(Vector2(-big * 0.55, big * 0.72), [Vector2(-big * 0.35, big * 0.9), Vector2(-big * 0.6, big + 8 - wag * 0.3), Vector2(-big * 0.9, big + 4 - wag * 0.3), Vector2(-big * 0.95, big * 0.55)], fin)
+	# Brown on top and white below, as on a real pufferfish
+	var body := PackedVector2Array()
+	for i in 30:
+		body.append(Vector2.from_angle(TAU * i / 30.0) * Vector2(big * (1.06 - puffed * 0.06), big))
+	Paint.fill(self, body, Vector2.ZERO, func(spot: Vector2) -> Color:
+		return Paint.shade(skin.lerp(belly, smoothstep(0.0, 0.42, spot.y)), spot), [0.18, 0.35, 0.5, 0.66, 0.82, 0.94, 1.0])
+	for i in 20:
+		var out := sqrt((i + 0.5) / 20.0) * 0.86
+		var spot := Vector2.from_angle(i * 2.39996) * out
+		if spot.y < 0.1 and spot.distance_to(Vector2(0.45, -0.22)) > 0.34:
+			Paint.ball(self, spot * big, Vector2(1.5, 1.5) + Vector2(big, big) * 0.06 * (1.2 - out), Color(dark, 0.85), 0.0)
+	if puffed > 0.1:
+		for i in 24:
+			var spot := Vector2.from_angle(i * 2.39996 + 0.8) * sqrt((i + 1.0) / 25.0) * 0.8
+			if spot.distance_to(Vector2(0.55, -0.1)) > 0.4:
+				Paint.spike(self, spot * big, spot * big + spot * 13.0 * puffed + Vector2(0, -2), 2.0, Color(0.96, 0.86, 0.64))
+	# A gill, a bulging eye, and a small beak
+	draw_polyline(Paint.bend(Vector2(big * 0.08, -big * 0.3), Vector2(-big * 0.1, 0), Vector2(big * 0.08, big * 0.3), 6), Color(dark, 0.7), 1.8, true)
+	Paint.ball(self, Vector2(big * 0.47, -big * 0.24), Vector2(9, 8.6), skin.darkened(0.1))
+	Paint.eye(self, Vector2(big * 0.5, -big * 0.24), 6.4, Vector2(0.5, 0), Color(0.2, 0.62, 0.6), Color(1.0, 0.95, 0.76))
 	if state == "puff":
-		draw_line(Vector2(big * 0.2, -big * 0.55), Vector2(big * 0.72, -big * 0.38), ink, 3.0)
-	draw_circle(Vector2(big * 0.86, big * 0.2), 3.6 + puffed * 2.0, ink)
-	draw_colored_polygon(PackedVector2Array([Vector2(-3, 3), Vector2(-14, 9 + wag * 0.6), Vector2(-3, 12)]), Color(0.92, 0.52, 0.28))
+		Paint.tube(self, Paint.bend(Vector2(big * 0.5 - 8, -big * 0.24 - 9), Vector2(big * 0.5, -big * 0.24 - 9), Vector2(big * 0.5 + 8, -big * 0.24 - 3), 5), [1.0, 2.4, 3.0, 3.0, 2.4, 1.0], skin.darkened(0.25))
+	var mouth := Vector2(big * 0.95, big * 0.18)
+	Paint.ball(self, mouth, Vector2(5.2, 5.4 + puffed * 1.5), Color(0.86, 0.6, 0.48))
+	draw_circle(mouth + Vector2(1.2, 0), 3.0 + puffed, Color(0.16, 0.05, 0.07))
+	for side in [-1.0, 1.0]:
+		draw_rect(Rect2(mouth.x - 0.8, mouth.y + (-3.4 if side < 0.0 else 0.8), 3.6, 2.6), Color(0.97, 0.94, 0.84))
+	_fin(Vector2(big * 0.02, big * 0.2), [Vector2(-4, big * 0.05), Vector2(-14, big * 0.12 + wag * 0.6), Vector2(-16, big * 0.36 + wag * 0.7), Vector2(-10, big * 0.52 + wag * 0.5), Vector2(-1, big * 0.42)], fin)
+	draw_circle(Vector2(-big * 0.3, -big * 0.6), 2.0 + puffed, Color(1, 1, 1, 0.55))
 	draw_set_transform(Vector2.ZERO)
+
+
+## A thin fin you can almost see through, spread out from one spot.
+func _fin(root: Vector2, tips: Array, color: Color) -> void:
+	var shape := PackedVector2Array([root])
+	shape.append_array(PackedVector2Array(tips))
+	var colors := PackedColorArray([color.darkened(0.35)])
+	for tip in tips:
+		colors.append(Color(color.lightened(0.2), 0.6))
+	draw_polygon(shape, colors)
+	for i in tips.size() - 1:
+		for k in 2:
+			draw_line(root, tips[i].lerp(tips[i + 1], k * 0.5), Color(color.darkened(0.5), 0.55), 1.0, true)

@@ -26,7 +26,7 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Switch between main and side weapon | Q |
 | Talk to someone, or change gear at a lit lantern | E, Enter, Up or W |
 | Save | Hit a lit lantern |
-| Firegate (after you talk to Umber in the village) | T at a lit lantern |
+| Firegate (after you talk to Umber in Emberhold, inside the volcano) | T at a lit lantern |
 | Double jump (won from the moths) | Jump again in the air |
 | Map (fills in as you explore) | M or Tab |
 | Put a torch pin on the map, or take it out | X or click, while the map is open |

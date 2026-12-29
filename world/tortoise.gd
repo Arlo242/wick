@@ -1,6 +1,6 @@
 @tool
 extends "res://world/villager.gd"
-## Umber, the old shaman tortoise of Tallow Village. Candles have melted onto
+## Umber, the old shaman tortoise of Emberhold. Candles have melted onto
 ## his shell for a hundred years. He teaches Firegate.
 
 const SKIN := Color(0.5, 0.56, 0.4)

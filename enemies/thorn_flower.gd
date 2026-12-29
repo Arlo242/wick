@@ -2,6 +2,8 @@ extends StaticBody2D
 ## A flower rooted to one spot that spits thorny seeds at Wick. It opens wide
 ## just before it spits. Swing at a seed to bat it back for double damage.
 
+const Paint := preload("res://enemies/paint.gd")
+
 @export var health := 3
 @export var embers_per_hit := 1
 ## Wax beads dropped when beaten. The smith takes these as money.
@@ -78,25 +80,52 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var green := Color(0.32, 0.55, 0.34)
-	var petal := Color(0.82, 0.32, 0.6).lerp(Color.WHITE, flash)
+	var green := Color(0.27, 0.45, 0.24)
+	var petal := Color(0.76, 0.22, 0.46).lerp(Color.WHITE, flash)
 	var head := Vector2(facing * (6.0 - open * 8.0) + sin(time * 1.7) * 3.0, -46 + sin(time * 2.3) * 2.0)
-	# Leaves and a thorny stem
+	# Broad leaves with veins
 	for side in [-1.0, 1.0]:
-		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(side * 18, -14), Vector2(side * 36, -6), Vector2(side * 16, 1)]), green)
-		draw_line(Vector2(side * 4, -2), Vector2(side * 30, -7), green.lightened(0.25), 2.0)
-	draw_polyline(PackedVector2Array([Vector2(0, 0), Vector2(-facing * 6.0, -20), head]), green.darkened(0.15), 7.0)
-	for i in 3:
-		draw_line(Vector2(-facing * 4.0, -8.0 - i * 9), Vector2(-facing * 13.0, -12.0 - i * 9), green.lightened(0.2), 2.5)
-	# Petals spread when it is about to spit
+		for leaf in [[38.0, -5.0, 0.2], [27.0, -21.0, 0.0]]:
+			var tip := Vector2(side * leaf[0], leaf[1])
+			var shape := Paint.bend(Vector2.ZERO, tip * 0.5 + Vector2(0, -13), tip, 7)
+			var under := Paint.bend(tip, tip * 0.5 + Vector2(0, 5), Vector2.ZERO, 7)
+			shape.append_array(under.slice(1, 7))
+			var color := green.darkened(float(leaf[2]))
+			Paint.fill(self, shape, tip * 0.48 + Vector2(0, -2), func(spot: Vector2) -> Color: return color.lightened(0.16 - spot.y * 0.22).darkened(spot.length() * 0.22))
+			draw_line(Vector2.ZERO, tip * 0.94, color.lightened(0.35), 1.4, true)
+			for i in range(1, 5):
+				var at := tip * (0.16 * i)
+				draw_line(at, at + Vector2(side * 5, -4), Color(color.lightened(0.3), 0.7), 1.0, true)
+				draw_line(at, at + Vector2(side * 5, 2.5), Color(color.lightened(0.3), 0.5), 1.0, true)
+	# A bent stem full of thorns
+	var stem := Paint.bend(Vector2(0, 0), Vector2(-facing * 13.0, -24), head, 10)
+	for i in range(1, 9):
+		var way := (stem[i + 1] - stem[i - 1]).normalized().orthogonal() * (1.0 if i % 2 else -1.0)
+		Paint.spike(self, stem[i], stem[i] + way * 11.0 + Vector2(0, -3), 2.4, Color(0.6, 0.4, 0.28))
+	Paint.tube(self, stem, Paint.taper(5.2, 3.8, 10), green.darkened(0.08))
+	# Two rings of petals. They spread when it is about to spit
+	for ring in 2:
+		for i in 9:
+			var way := Vector2.from_angle((i + ring * 0.5) * TAU / 9.0 + sin(time * 0.8) * 0.08)
+			var long := (29.0 if ring == 0 else 22.0) + open * 7.0
+			var side := way.orthogonal() * (7.4 if ring == 0 else 5.8)
+			var shape := PackedVector2Array([head + way * 7.0 + side * 0.4, head + way * long * 0.5 + side * 0.95, head + way * long * 0.8 + side * 0.85, head + way * long * 0.97 + side * 0.25,
+				head + way * long * 0.92, head + way * long * 0.97 - side * 0.25, head + way * long * 0.8 - side * 0.85, head + way * long * 0.5 - side * 0.95, head + way * 7.0 - side * 0.4])
+			var color := petal.darkened(0.3 if ring == 0 else 0.06)
+			Paint.fill(self, shape, head + way * long * 0.55, func(spot: Vector2) -> Color:
+				return color.lightened(maxf(spot.dot(way), 0.0) * 0.32).darkened(maxf(-spot.dot(way), 0.0) * 0.45 + maxf(way.y, 0.0) * 0.15))
+			for vein in [-0.45, 0.0, 0.45]:
+				draw_line(head + way * 9.0, head + way * long * 0.82 + side * vein, Color(petal.darkened(0.55), 0.4), 0.9, true)
+	# A heart packed with tiny seeds, around a mouth with hooked teeth
+	Paint.ball(self, head, Vector2(14.5, 14.5), Color(0.62, 0.4, 0.14).lerp(Color.WHITE, flash))
+	for i in 54:
+		var out := sqrt(i / 54.0) * 13.5
+		var at := head + Vector2.from_angle(i * 2.39996) * out
+		draw_circle(at, 1.25, Color(0.98, 0.78, 0.32) if out > 8.0 else Color(0.5, 0.27, 0.1))
+	var mouth := head + Vector2(facing * 4.0, 2)
+	var gape := 4.5 + open * 7.0
+	Paint.ball(self, mouth, Vector2(gape + 1.8, gape + 1.8), Color(0.52, 0.12, 0.2))
+	draw_circle(mouth, gape, Color(0.1, 0.02, 0.05))
 	for i in 9:
-		var way := Vector2.from_angle(i * TAU / 9.0 + time * 0.2)
-		var long := 25.0 + open * 7.0
-		var side := way.orthogonal() * 8.0
-		draw_colored_polygon(PackedVector2Array([head + way * 8.0 + side * 0.5, head + way * long * 0.7 + side, head + way * long, head + way * long * 0.7 - side, head + way * 8.0 - side * 0.5]), petal if i % 2 else petal.darkened(0.18))
-	draw_circle(head, 15.0, Color(0.97, 0.78, 0.35).lerp(Color.WHITE, flash))
-	draw_circle(head + Vector2(facing * 5.0, 4), 3.0 + open * 6.0, Color(0.25, 0.08, 0.2))
-	for side in [-1.0, 1.0]:
-		var eye := head + Vector2(facing * 4.0 + side * 6.0, -5)
-		draw_circle(eye, 2.6, Color(0.2, 0.08, 0.16))
-		draw_line(eye + Vector2(-side * 3.0, -2.5), eye + Vector2(side * 4.0, -6.0), Color(0.2, 0.08, 0.16), 2.0)
+		var way := Vector2.from_angle(TAU * i / 9.0 + 0.2)
+		Paint.spike(self, mouth + way * (gape + 0.8), mouth + way * gape * 0.42, 1.7, Color(0.96, 0.92, 0.78))

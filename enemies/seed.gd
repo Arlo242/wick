@@ -1,6 +1,8 @@
 extends Area2D
 ## A thorny seed spat by a thorn flower. Hit it with the match to bat it back.
 
+const Paint := preload("res://enemies/paint.gd")
+
 var velocity := Vector2.ZERO
 var batted := false     # true once Wick has hit it back
 var time_left := 4.0
@@ -54,9 +56,12 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var color := Color(1.0, 0.75, 0.3) if batted else Color(0.62, 0.3, 0.62)
-	for i in 8:
-		var way := Vector2.from_angle(i * TAU / 8.0 + time * 6.0)
-		draw_colored_polygon(PackedVector2Array([way.orthogonal() * 4.0 + way * 7.0, way * 17.0, -way.orthogonal() * 4.0 + way * 7.0]), color.lightened(0.25))
-	draw_circle(Vector2.ZERO, 10.0, color)
-	draw_circle(Vector2(-3, -3), 3.5, color.lightened(0.5))
+	# A hard burr, covered in hooks
+	var color := Color(0.95, 0.62, 0.2) if batted else Color(0.42, 0.24, 0.3)
+	for i in 11:
+		var way := Vector2.from_angle(i * TAU / 11.0 + time * 6.0)
+		Paint.spike(self, way * 7.0, way * 17.5, 2.6, color.lightened(0.22), 0.22)
+	Paint.ball(self, Vector2.ZERO, Vector2(10.5, 10.5), color)
+	for i in 6:
+		var way := Vector2.from_angle(i * TAU / 6.0 + time * 6.0) * 5.0
+		Paint.spike(self, way, way * 1.9, 2.0, color.lightened(0.35), 0.22)

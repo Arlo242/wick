@@ -3,6 +3,7 @@ extends "res://enemies/drip.gd"
 ## out, hold Wick tight, and shriek so that every enemy in the room comes.
 ## Jump again and again to tear free, or hit the book until it lets go.
 
+const Paint := preload("res://enemies/paint.gd")
 const Alarm := preload("res://enemies/alarm.gd")
 
 ## How long it holds on. If Wick is still stuck then, it squeezes: one flame.
@@ -93,36 +94,51 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var cover := Color(0.34, 0.2, 0.5).lerp(Color.WHITE, flash)
-	var dark := cover.darkened(0.4)
-	var page := Color(0.93, 0.86, 0.72).lerp(Color.WHITE, flash)
-	var ink := Color(0.12, 0.08, 0.16)
-	var gold := Color(0.95, 0.74, 0.36)
+	var cover := Color(0.27, 0.15, 0.36).lerp(Color.WHITE, flash)
+	var page := Color(0.86, 0.76, 0.58).lerp(Color.WHITE, flash)
+	var ink := Color(0.07, 0.04, 0.1)
+	var gold := Color(0.86, 0.64, 0.3)
 	if out < 0.08:
 		# Lying shut. Look closely: the clasp is an eye, and something peeks out
-		draw_rect(Rect2(-44, -5, 88, 5), dark)
-		draw_rect(Rect2(-40, -15, 82, 10), page)
-		for y in [-12.5, -10.0, -7.5]:
-			draw_line(Vector2(-40, y), Vector2(42, y), Color(0.68, 0.58, 0.48), 1.0)
-		draw_rect(Rect2(-44, -21, 88, 6), cover)
-		draw_rect(Rect2(-44, -21, 7, 21), cover)
-		draw_line(Vector2(-44, -21), Vector2(44, -21), cover.lightened(0.3), 1.5)
-		for x in [-36.0, 38.0]:
-			draw_rect(Rect2(x - 6, -21, 12, 6), gold)
-		draw_circle(Vector2(4, -13), 7.5, gold)
-		var lid := 0.6 + 4.6 * clampf(sin(time * 0.9) * 3.0 - 1.6, 0.0, 1.0)
-		draw_circle(Vector2(4, -13), 5.0, ink)
-		draw_rect(Rect2(0, -13 - lid / 2.0, 8, lid), Color(0.75, 1.0, 0.5))
+		_board(Rect2(-45, -5, 90, 5), cover.darkened(0.35))
+		draw_polygon(PackedVector2Array([Vector2(-41, -16), Vector2(42, -16), Vector2(42, -5), Vector2(-41, -5)]), PackedColorArray([page.darkened(0.5), page.darkened(0.4), page, page.darkened(0.15)]))
+		for i in 7:
+			var y := -14.6 + i * 1.5
+			draw_line(Vector2(-40, y), Vector2(42 - i % 3, y), Color(0.38, 0.27, 0.2, 0.55), 0.8, true)
+		_board(Rect2(-45, -22, 90, 7), cover)
+		Paint.ball(self, Vector2(-43, -11), Vector2(6, 11.5), cover)
+		for x in [-34.0, 30.0]:
+			draw_polygon(PackedVector2Array([Vector2(x, -23), Vector2(x + 12, -23), Vector2(x + 12, -14), Vector2(x, -14)]), PackedColorArray([gold.lightened(0.3), gold, gold.darkened(0.5), gold.darkened(0.35)]))
+			for k in 2:
+				Paint.ball(self, Vector2(x + 3 + k * 6, -19), Vector2(1.5, 1.5), gold.lightened(0.2))
+		for i in 8:
+			draw_line(Vector2(-19 + i * 6, -18.5), Vector2(-16 + i * 6, -18.5), Color(gold, 0.65), 1.0, true)
+		Paint.ball(self, Vector2(4, -13), Vector2(9.5, 9.5), gold)
+		Paint.eye(self, Vector2(4, -13), 6.2, Vector2(sin(time * 0.7), 0.1), Color(0.55, 0.85, 0.25), Color(0.9, 0.88, 0.66))
+		var wake := clampf(sin(time * 0.9) * 3.0 - 1.6, 0.0, 1.0)
+		var lid := 6.6 * (1.0 - wake * 0.8)
+		for side in [-1.0, 1.0]:
+			Paint.ball(self, Vector2(4, -13 + side * (7.4 - lid * 0.5)), Vector2(7.4, lid * 0.56), cover.lightened(0.1))
 		var peek := maxf(sin(time * 1.3), 0.0) * 13.0
 		if peek > 1.0:
 			_tentacle(Vector2(40, -10), Vector2(46 + peek * 0.5, -8), Vector2(43 + peek, -13 - peek * 0.4 + sin(time * 5.0) * 2.0), 3.5)
 		return
 	# Wide open, with the dark between its pages
-	draw_colored_polygon(PackedVector2Array([Vector2(-62, 0), Vector2(62, 0), Vector2(56, -8), Vector2(0, -3), Vector2(-56, -8)]), cover)
+	draw_polygon(PackedVector2Array([Vector2(-64, 0), Vector2(-57, -9), Vector2(0, -3), Vector2(57, -9), Vector2(64, 0)]), PackedColorArray([cover.darkened(0.4), cover.lightened(0.2), cover.darkened(0.3), cover.lightened(0.2), cover.darkened(0.4)]))
 	for side in [-1.0, 1.0]:
-		draw_colored_polygon(PackedVector2Array([Vector2(side * 4, -4), Vector2(side * 54, -9), Vector2(side * 50, -17), Vector2(side * 26, -19), Vector2(side * 4, -11)]), page)
-		draw_line(Vector2(side * 16, -14), Vector2(side * 46, -13), Color(0.6, 0.5, 0.45), 1.5)
-	draw_circle(Vector2(0, -9), 12.0, ink)
+		for i in 4:
+			# Loose, curling pages on top of each other
+			var lift := i * 2.3 + sin(time * 8.0 + i) * 0.8 * out
+			var sheet := Paint.bend(Vector2(side * 4, -5 - i), Vector2(side * 27, -15 - lift * 1.6), Vector2(side * (54 - i * 3), -8 - lift), 8)
+			sheet.append(Vector2(side * (53 - i * 3), -5 - lift))
+			sheet.append(Vector2(side * 4, -3))
+			var near_dark := page.darkened(0.5 - i * 0.05)
+			var colors := PackedColorArray()
+			for k in sheet.size():
+				colors.append(near_dark.lerp(page.lightened(0.04 * i), clampf(k / 6.0, 0.0, 1.0)) if k < 10 else near_dark)
+			draw_polygon(sheet, colors)
+			draw_polyline(sheet.slice(0, 9), Color(0.36, 0.25, 0.2, 0.6), 0.9, true)
+	Paint.ball(self, Vector2(0, -9), Vector2(17, 9), ink)
 	var grip := out * out
 	var shake := sin(time * 40.0) * 5.0 * jerk
 	# Loose ones waving behind
@@ -146,16 +162,29 @@ func _draw() -> void:
 		draw_rect(Rect2(-36, -112, 72.0 * tugs / tugs_needed, 6), Color(0.75, 1.0, 0.5))
 
 
-## A bendy arm that gets thinner towards the tip, with suckers along it.
-func _tentacle(from: Vector2, bend: Vector2, tip: Vector2, thick: float) -> void:
-	var skin := Color(0.42, 0.22, 0.62).lerp(Color.WHITE, flash)
-	var points: Array[Vector2] = []
-	for i in 15:
-		var t := i / 14.0
-		points.append(from.lerp(bend, t).lerp(bend.lerp(tip, t), t))
-	for i in 15:
-		draw_circle(points[i], thick * (1.0 - i / 19.0) + 1.6, Color(0.14, 0.07, 0.22))
-	for i in 15:
-		draw_circle(points[i], thick * (1.0 - i / 19.0), skin)
-	for i in range(2, 14, 2):
-		draw_circle(points[i] + Vector2(0, thick * 0.3), thick * 0.3 * (1.0 - i / 24.0), Color(0.86, 0.62, 0.95))
+## One side of the cover: leather with a lit edge on top.
+func _board(box: Rect2, color: Color) -> void:
+	draw_polygon(PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]),
+		PackedColorArray([color.lightened(0.24), color.lightened(0.14), color.darkened(0.4), color.darkened(0.3)]))
+	draw_line(box.position, Vector2(box.end.x, box.position.y), color.lightened(0.42), 1.2, true)
+
+
+## A wet, bendy arm that gets thinner towards the tip, with suckers along it.
+func _tentacle(from: Vector2, over: Vector2, tip: Vector2, thick: float) -> void:
+	var skin := Color(0.42, 0.18, 0.44).lerp(Color.WHITE, flash)
+	var path := Paint.bend(from, over, tip, 16)
+	Paint.tube(self, path, Paint.taper(thick + 2.4, 1.9, 16), Color(0.09, 0.03, 0.12))
+	Paint.tube(self, path, Paint.taper(thick + 1.2, 1.0, 16), skin)
+	for i in range(1, 15):
+		var side := (path[i + 1] - path[i - 1]).normalized().orthogonal()
+		if side.y < 0.0:
+			side = -side
+		var wide := lerpf(thick, 1.0, i / 16.0)
+		# Suckers underneath, and spots and shine on top
+		var at := path[i] + side * wide * 0.6
+		draw_circle(at, wide * 0.36, Color(0.86, 0.62, 0.72))
+		draw_circle(at, wide * 0.17, Color(0.34, 0.1, 0.28))
+		if i % 3 == 0:
+			draw_circle(path[i] - side * wide * 0.25, wide * 0.22, Color(0.2, 0.06, 0.26, 0.6))
+		if i % 2:
+			draw_circle(path[i] - side * wide * 0.6, wide * 0.16, Color(1, 0.9, 1, 0.6))

@@ -7,6 +7,7 @@ extends CharacterBody2D
 ##          it leaps back again, and drops fireballs on the way
 ## Enough hits stun it, and its head drops to the ground.
 
+const Paint := preload("res://enemies/paint.gd")
 const Splash := preload("res://enemies/splash.gd")
 const PARTS := 14
 
@@ -328,13 +329,19 @@ func _draw() -> void:
 		var wide := _width(i)
 		var along := (parts[i - 1] - parts[i]).normalized()
 		var side := along.orthogonal()
-		# Glowing gap between two plates of rock, then the plate and its spikes
-		draw_circle(at + along * 9.0, wide - 4.0, hot)
-		draw_circle(at, wide, rock.darkened(0.25))
-		draw_circle(at - side * signf(side.y) * 5.0, wide - 6.0, rock)
-		draw_line(at - side * wide * 0.5, at + side * wide * 0.4 + along * 6.0, Color(hot, 0.65 + 0.3 * sin(time * 4.0 + i)), 3.0)
 		var back := side if side.y < 0.0 else -side
-		draw_colored_polygon(PackedVector2Array([at + back * (wide - 5.0) - along * 9.0, at + back * (wide + 15.0) - along * 6.0, at + back * (wide - 5.0) + along * 9.0]), rock.lightened(0.12))
+		# Molten flesh shows between two plates of rock
+		Paint.ball(self, at + along * 9.0, Vector2(wide - 3.0, wide - 3.0), hot)
+		# Little legs, like a centipede has
+		for way in [-1.0, 1.0]:
+			var root: Vector2 = at + side * way * (wide - 6.0)
+			Paint.spike(self, root, root + side * way * 13.0 - along * (6.0 + 5.0 * sin(time * 9.0 + i * 0.9)), 3.6, rock.lightened(0.08), 0.25 * way)
+		Paint.spike(self, at + back * (wide - 7.0), at + back * (wide + 17.0) - along * 12.0, 7.0, rock.lightened(0.12), 0.12)
+		Paint.stone(self, at, Vector2(wide * 1.7, wide * 2.12), along.angle(), 400 + i, rock)
+		# Cracks that glow and fade
+		var glow := Color(hot, 0.5 + 0.4 * sin(time * 4.0 + i))
+		draw_polyline(PackedVector2Array([at - side * wide * 0.7 - along * 4.0, at - side * wide * 0.3 + along * 3.0, at - side * wide * 0.05 - along * 4.0, at + side * wide * 0.35 + along * 4.0, at + side * wide * 0.65]), glow, 2.2, true)
+		draw_line(at - side * wide * 0.05 - along * 4.0, at - side * wide * 0.2 - along * 13.0, glow, 1.6, true)
 	_draw_head(hot, rock)
 
 
@@ -348,20 +355,28 @@ func _draw_head(hot: Color, rock: Color) -> void:
 	draw_set_transform(Vector2.ZERO, turn, Vector2(facing, 1.0))
 	# Jaws open around a glowing throat full of teeth
 	var gape := 0.12 + jaw * 0.55
-	draw_circle(Vector2(6, 2), 30.0, hot)
-	for up in [-1.0, 1.0]:
+	Paint.ball(self, Vector2(6, 2), Vector2(31, 31), hot)
+	Paint.ball(self, Vector2(14, 2), Vector2(16, 7.0 + jaw * 14.0), Color(0.35, 0.05, 0.03))
+	for i in 4:
+		Paint.spike(self, Vector2(-30 + i * 12, -30), Vector2(-54 + i * 15, -64 + i * 6), 7.5 - i, rock.lightened(0.14), -0.18)
+	for up in [1.0, -1.0]:
 		var lip := Vector2.from_angle(up * gape)
 		var out: Vector2 = -lip.orthogonal() * up
-		var plate := PackedVector2Array([Vector2(-34, up * 16), Vector2(-20, up * 38), Vector2(12, up * 38) + lip * 6.0, lip * 62.0 + out * 6.0, lip * 58.0, lip * 12.0, Vector2(-20, up * 3)])
-		draw_colored_polygon(plate, rock if up < 0.0 else rock.darkened(0.2))
+		var stone := rock if up < 0.0 else rock.darkened(0.2)
+		# Two rows of teeth behind the jaw
+		for i in 7:
+			var root: Vector2 = lip * (15.0 + i * 6.6)
+			Paint.spike(self, root, root - out * (15.0 if i % 2 else 9.0) - lip * 2.0, 3.2, Color(1.0, 0.9, 0.7), 0.1 * up)
+		var plate := PackedVector2Array([Vector2(-36, up * 14), Vector2(-31, up * 30), Vector2(-16, up * 39), Vector2(12, up * 37) + lip * 6.0, lip * 44.0 + out * 17.0, lip * 64.0 + out * 6.0, lip * 61.0 - out * 3.0, lip * 34.0 - out, lip * 12.0, Vector2(-20, up * 3)])
+		Paint.solid(self, plate, Vector2(-4, up * 21) + lip * 10.0, stone)
 		plate.append(plate[0])
-		draw_polyline(plate, rock.darkened(0.5), 2.5)
+		draw_polyline(plate, rock.darkened(0.6), 1.8, true)
+		# Rough stone on top, split by glowing cracks
 		for i in 4:
-			var root := lip * (20.0 + i * 11.0)
-			draw_colored_polygon(PackedVector2Array([root - lip * 5.0, root - out * 12.0, root + lip * 5.0]), Color(1.0, 0.93, 0.78))
-	# Horns, and an eye that glows
-	for i in 2:
-		draw_colored_polygon(PackedVector2Array([Vector2(-26 + i * 18, -34), Vector2(-46 + i * 18, -62 + i * 8), Vector2(-10 + i * 18, -37)]), rock.lightened(0.2))
+			var at: Vector2 = Vector2(-22, up * 23).lerp(lip * 50.0 + out * 8.0, i / 3.2)
+			Paint.stone(self, at, Vector2(24 - i * 3.0, 21 - i * 3.4), up * gape, 420 + i, stone.lightened(0.06))
+			draw_line(at + Vector2(11 - i, -5), at + Vector2(9 - i, 6), Color(hot, 0.55 + 0.35 * sin(time * 5.0 + i)), 1.8, true)
+	# An eye that glows
 	if state == "stunned":
 		for i in 3:
 			var spot := Vector2(-4, -70) + Vector2(cos(time * 5.0 + i * TAU / 3.0) * 34.0, sin(time * 5.0 + i * TAU / 3.0) * 9.0)
@@ -369,7 +384,7 @@ func _draw_head(hot: Color, rock: Color) -> void:
 		draw_line(Vector2(4, -26), Vector2(18, -18), hot, 3.5)
 		draw_line(Vector2(18, -26), Vector2(4, -18), hot, 3.5)
 	else:
-		draw_circle(Vector2(12, -22), 8.0, Color(0.1, 0.04, 0.07))
-		draw_circle(Vector2(13, -22), 5.5, hot.lightened(0.3))
-		draw_line(Vector2(2, -34), Vector2(24, -26), rock.darkened(0.5), 5.0)
+		draw_circle(Vector2(13, -22), 15.0, Color(hot, 0.16))
+		Paint.eye(self, Vector2(13, -22), 8.0, Vector2(0.6, 0.3), Color(0.85, 0.16, 0.04), hot.lightened(0.35))
+		Paint.tube(self, Paint.bend(Vector2(-2, -31), Vector2(12, -36), Vector2(28, -23), 6), [1.5, 3.6, 5.0, 5.4, 4.6, 3.0, 1.0], rock.darkened(0.15))
 	draw_set_transform(Vector2.ZERO)

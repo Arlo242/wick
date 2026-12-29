@@ -10,7 +10,6 @@
 [ext_resource type="Script" path="res://world/villager.gd" id="18"]
 [ext_resource type="Script" path="res://world/house.gd" id="19"]
 [ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
-[ext_resource type="Script" path="res://world/tortoise.gd" id="21"]
 
 [node name="room_7" type="Node2D"]
 script = ExtResource("1")
@@ -187,17 +186,6 @@ tall = 46.0
 wide = 42.0
 wears = "apron"
 shop = "smith"
-
-[node name="Umber" type="Node2D" parent="."]
-z_index = 2
-position = Vector2(1940, 700)
-script = ExtResource("21")
-villager_name = "Umber the Shaman"
-lines = PackedStringArray("Hmmm. Hello, little flame. I am Umber. I am a tortoise, so I am very, very slow.", "Walking to the mountain would take me a whole year. So I learned a better way: Firegate.", "Stand by a lit lantern and press T. A gate of fire opens, and it stays open.", "Open another one at another lantern, and you can step from one to the other. Now you know it too!")
-later_lines = PackedStringArray("Press T at a lit lantern to open a Firegate, or to travel through one.", "I went to the mountain and back this morning. I never even stood up.")
-teaches = "firegate"
-tall = 74.0
-wide = 90.0
 
 [node name="Dot" type="Node2D" parent="."]
 z_index = 2
