@@ -1,16 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://enemies/crystal_crab.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/crystal_spider.gd" id="1"]
 
 [sub_resource type="RectangleShape2D" id="body"]
-size = Vector2(56, 40)
+size = Vector2(48, 30)
 
-[node name="CrystalCrab" type="CharacterBody2D"]
+[node name="CrystalSpider" type="CharacterBody2D"]
 z_index = 4
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("1")
 
 [node name="Shape" type="CollisionShape2D" parent="."]
-position = Vector2(0, -20)
+position = Vector2(0, -16)
 shape = SubResource("body")

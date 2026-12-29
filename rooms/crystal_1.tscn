@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://world/candle.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://enemies/moth.tscn" id="10"]
-[ext_resource type="PackedScene" path="res://enemies/crystal_crab.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://enemies/crystal_spider.tscn" id="24"]
 [ext_resource type="Script" path="res://world/singing_crystal.gd" id="25"]
 [ext_resource type="Script" path="res://world/crystal_bridge.gd" id="26"]
 
@@ -103,6 +103,13 @@ script = ExtResource("2")
 size = Vector2(60, 450)
 waxy_top = false
 
+[node name="HangingRock" type="StaticBody2D" parent="."]
+position = Vector2(1730, 70)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(80, 480)
+waxy_top = false
+
 [node name="DoorToFrozen" type="Area2D" parent="."]
 position = Vector2(-10, 620)
 script = ExtResource("4")
@@ -179,8 +186,13 @@ tall = 28.0
 position = Vector2(3090, 700)
 tall = 34.0
 
-[node name="CrystalCrab1" parent="." instance=ExtResource("24")]
+[node name="CrystalSpider1" parent="." instance=ExtResource("24")]
 position = Vector2(1560, 800)
+
+[node name="CrystalSpider2" parent="." instance=ExtResource("24")]
+position = Vector2(1730, 440)
+clings_to = "right wall"
+patrol = 90.0
 
 [node name="Moth1" parent="." instance=ExtResource("10")]
 position = Vector2(2200, 470)
@@ -206,5 +218,5 @@ offset_right = 1760.0
 offset_bottom = 620.0
 theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
 theme_override_font_sizes/font_size = 20
-text = "The claw blocks your match.\nHit the crab from behind or above."
+text = "Spiders shoot from up high.\nHit the shots back!"
 horizontal_alignment = 1

@@ -49,13 +49,13 @@ Open the project in Godot, then:
 - **The levels:** open any scene in the `rooms/` folder. Drag platforms around, press Ctrl+D to copy one, and change its `size` in the Inspector.
 - **Villagers:** open `rooms/room_7.tscn` (or `room_9.tscn` for the fox), click a villager, and change their name, words and colors in the Inspector.
 - **The music:** open `music.gd`. The top explains how to write a tune, and every note is there to change.
-- **Enemies:** drag `drip`, `moth`, `water_bear`, `crystal_crab`, `thorn_flower` or `jelly` from the `enemies/` folder into a room.
+- **Enemies:** drag `drip`, `moth`, `water_bear`, `crystal_spider`, `thorn_flower` or `jelly` from the `enemies/` folder into a room.
 
 ## What is where
 
 - `main.gd` changes rooms and handles saving, dying and restarting
 - `player/` Wick, and `gear.gd` with everything the smith and the fox sell
-- `enemies/` Drips, moths, water bears, crystal crabs, thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`)
+- `enemies/` Drips, moths, water bears, crystal spiders (they climb walls and ceilings), thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`)
 - `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, cracked walls with secrets behind them (`weak_wall`), singing crystals and their bridges, springy mushrooms, turning cogs, lifts, lasers and their levers, the signpost, the lantern
 - `world/decor.gd` and `world/motes.gd` plants, crystals and dust; pick a room's **Theme** in the Inspector
 - `rooms/` all the levels. After the village (`room_7`) comes `crossroads`, where one way goes to `room_8` and the other to `garden_1` and `garden_2`. After `room_8` come `crystal_1`, `crystal_2`, `mountain_1`, `mountain_2` and then `room_10`. The moth fight (`room_12`) is an extra room off `garden_2`
