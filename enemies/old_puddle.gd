@@ -9,6 +9,7 @@ extends CharacterBody2D
 ##   pound  - lifts both fists and slams the ground, making waves (middle)
 ##   throw  - digs up a boulder and hurls it (far)
 ##   leap   - jumps at Wick, but only once it is below half health
+## The other golems can also punch several times in a row, and leap twice.
 ## Enough hits stun it: it drops to its knees and can't hurt Wick for a while.
 ## Once beaten, it is a pile of rocks when Wick comes back. Pressing E there
 ## puts it together again for another fight.
@@ -20,6 +21,13 @@ extends CharacterBody2D
 @export var walk_speed := 120.0
 @export var charge_speed := 760.0
 @export var boss_name := "Golem of Stone"
+## How long it waits before its next attack. Lower is harder.
+@export var pause_between := 0.9
+## How much time things take when it is angry. 0.75 means a quarter less.
+@export var angry_hurry := 0.75
+## Turn on for a golem that punches again and again, and leaps twice when angry.
+## The Golem of Stone is the first boss, so it doesn't.
+@export var combos := false
 ## The fight starts when Wick comes this close.
 @export var wakes_from := 620.0
 
@@ -43,6 +51,8 @@ var last_attack := ""
 var has_raged := false      # it only loses its temper once
 var jaw := 0.0              # how far its mouth is open
 var stun_damage := 0
+var punches_left := 0       # more punches to come in this attack
+var leaped_twice := false
 var facing := -1.0
 var flash := 0.0
 var time := 0.0
@@ -76,7 +86,7 @@ func _physics_process(delta: float) -> void:
 	var to_player: float = player.global_position.x - global_position.x
 	var time_up := state_left <= 0.0
 	# Below half health, everything takes less time
-	var hurry := 0.75 if _is_angry() else 1.0
+	var hurry := angry_hurry if _is_angry() else 1.0
 	near_pile = state == "pile" and absf(to_player) < 110.0 and not player.frozen
 	match state:
 		"pile":
@@ -109,7 +119,12 @@ func _physics_process(delta: float) -> void:
 		"punch_out":
 			velocity.x = move_toward(velocity.x, 0.0, 1500.0 * delta)
 			_hurt_near_fist(player)
-			if time_up:
+			if time_up and punches_left > 0 and absf(to_player) < 330.0:
+				# Turns to Wick and swings the other fist
+				punches_left -= 1
+				facing = signf(to_player) if to_player != 0.0 else facing
+				_start("punch_back", 0.42 * hurry)
+			elif time_up:
 				_start("rest", 0.75 * hurry)
 
 		"pound_up":
@@ -138,7 +153,11 @@ func _physics_process(delta: float) -> void:
 		"leap":
 			if time_up and is_on_floor():
 				_slam()
-				_start("pound_down", 1.0 * hurry)
+				if combos and _is_angry() and not leaped_twice:
+					leaped_twice = true
+					_start("crouch", 0.5 * hurry)
+				else:
+					_start("pound_down", 1.0 * hurry)
 
 		"stunned":
 			velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
@@ -149,7 +168,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 1800.0 * delta)
 			if time_up:
 				harmless = false  # after a stun, Wick gets a moment to back away
-				_start("walk", 0.9 * hurry)
+				_start("walk", pause_between * hurry)
 		"brace":
 			velocity.x = 0.0
 			if time_up:
@@ -244,12 +263,14 @@ func _choose_attack(distance: float, hurry: float) -> void:
 	last_attack = choices.pick_random()
 	match last_attack:
 		"punch":
+			punches_left = (2 if _is_angry() else 1) if combos else 0
 			_start("punch_back", 0.55 * hurry)
 		"pound":
 			_start("pound_up", 0.7 * hurry)
 		"throw":
 			_start("dig", 0.45 * hurry)
 		"leap":
+			leaped_twice = false
 			_start("crouch", 0.6 * hurry)
 		"roar":
 			_roar(0.9)

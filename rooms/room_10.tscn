@@ -181,6 +181,30 @@ size = Vector2(140, 30)
 position = Vector2(1250, 400)
 holds = "ember_ring"
 
+[node name="WindStep" type="StaticBody2D" parent="."]
+position = Vector2(1000, 520)
+collision_mask = 0
+script = ExtResource("2")
+size = Vector2(130, 30)
+
+[node name="HintHowl" type="Label" parent="."]
+offset_left = 910.0
+offset_top = 560.0
+offset_right = 1290.0
+offset_bottom = 600.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Something big is howling up there."
+horizontal_alignment = 1
+
+[node name="CandleStep" parent="." instance=ExtResource("6")]
+position = Vector2(1100, 520)
+
+[node name="CandleHollow" parent="." instance=ExtResource("6")]
+position = Vector2(1030, 270)
+
 [node name="HollowRock" type="StaticBody2D" parent="."]
 position = Vector2(760, 70)
 collision_mask = 0
@@ -213,5 +237,5 @@ theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
 theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
-text = "The wind howls from up here."
+text = "The wind howls behind this rock."
 horizontal_alignment = 1

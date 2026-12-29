@@ -11,12 +11,15 @@ z_index = 4
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("1")
-max_health = 34
+max_health = 56
 beads = 35
 walk_speed = 125.0
 boss_name = "Ice Golem"
-hits_to_stun = 9
-stun_seconds = 2.2
+hits_to_stun = 14
+stun_seconds = 1.8
+pause_between = 0.55
+angry_hurry = 0.68
+combos = true
 
 [node name="Shape" type="CollisionShape2D" parent="."]
 position = Vector2(0, -52)
