@@ -55,6 +55,7 @@ Open the project in Godot, then:
 
 - `main.gd` changes rooms and handles saving, dying and restarting
 - `player/` Wick, and `gear.gd` with everything the smith and the fox sell
+- `ENEMIES.md` a chart of every enemy and its numbers
 - `enemies/` Drips, moths, water bears, crystal spiders (they climb walls and ceilings), thorn flowers, candle keepers (beat one for an extra flame), bouncy jellies and the boss, Golem of Stone (its files are named `old_puddle`)
 - `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, cracked walls with secrets behind them (`weak_wall`), singing crystals and their bridges, springy mushrooms, turning cogs, lifts, lasers and their levers, the signpost, the lantern
 - `world/decor.gd` and `world/motes.gd` plants, crystals and dust; pick a room's **Theme** in the Inspector
