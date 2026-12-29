@@ -9,24 +9,24 @@ const SLOTS := 2
 
 const ITEMS := [
 	{
-		"id": "blue_match", "seller": "smith", "name": "Blue-Hot Match", "price": 90,
+		"id": "blue_match", "seller": "smith", "name": "Blue-Hot Match", "price": 60,
 		"about": "Every swing hurts twice as much. Always in use.",
 		"always_on": true,
 		"thanks": "Sold! It's in your hand already.",
 		"adds": {"attack_damage": 1},
 	},
 	{
-		"id": "thick_wax", "seller": "smith", "name": "Thick Wax Armor", "price": 70,
+		"id": "thick_wax", "seller": "smith", "name": "Thick Wax Armor", "price": 50,
 		"about": "Two more flames of health.",
 		"adds": {"max_health": 2},
 	},
 	{
-		"id": "ember_pouch", "seller": "smith", "name": "Ember Pouch", "price": 35,
+		"id": "ember_pouch", "seller": "smith", "name": "Ember Pouch", "price": 30,
 		"about": "Carry three more embers.",
 		"adds": {"max_embers": 3},
 	},
 	{
-		"id": "quick_wick", "seller": "smith", "name": "Quick Wick", "price": 25,
+		"id": "quick_wick", "seller": "smith", "name": "Quick Wick", "price": 20,
 		"about": "Heal almost twice as fast.",
 		"adds": {"heal_seconds": -0.35},
 	},
