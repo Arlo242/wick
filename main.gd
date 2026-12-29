@@ -140,6 +140,26 @@ func save_at_lantern() -> bool:
 	return true
 
 
+## Every room with an open Firegate at its lantern.
+func firegates() -> Array[String]:
+	var rooms: Array[String] = []
+	for key: String in progress:
+		if key.ends_with(":firegate"):
+			rooms.append(key.trim_suffix(":firegate"))
+	return rooms
+
+
+## Steps through a Firegate, and out of the one in another room.
+func travel_by_fire(path: String) -> void:
+	if busy:
+		return
+	Sfx.play("flare")
+	add_shake(5.0)
+	await change_room(path, "Lantern")
+	room.get_node("Lantern").arrive()
+	save_at_lantern()
+
+
 func _load_game() -> void:
 	if not FileAccess.file_exists(SAVE_FILE):
 		return

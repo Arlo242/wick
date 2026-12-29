@@ -278,6 +278,8 @@ func _found() -> String:
 		found.append("Fire Breath")
 	if player.can_slam > 0:
 		found.append("Magma Slam")
+	if player.can_gate > 0:
+		found.append("Firegate")
 	var flames := 0
 	for item in Gear.ITEMS:
 		if item.name == "Keeper's Flame" and player.gear.has(item.id):

@@ -3,13 +3,13 @@
 [ext_resource type="Script" path="res://rooms/room.gd" id="room"]
 [ext_resource type="Script" path="res://world/block.gd" id="block"]
 [ext_resource type="Script" path="res://world/backdrop.gd" id="back"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
 [ext_resource type="Script" path="res://world/water.gd" id="water"]
 [ext_resource type="PackedScene" path="res://world/lantern.tscn" id="lantern"]
 [ext_resource type="Script" path="res://world/vent.gd" id="vent"]
 [ext_resource type="Script" path="res://world/piece.gd" id="piece"]
 [ext_resource type="Script" path="res://world/lift.gd" id="lift"]
-[ext_resource type="Script" path="res://world/door.gd" id="door"]
-[ext_resource type="PackedScene" path="res://world/candle.tscn" id="candle"]
 [ext_resource type="PackedScene" path="res://enemies/magma_slug.tscn" id="magma_slug"]
 [ext_resource type="PackedScene" path="res://enemies/lava_hopper.tscn" id="lava_hopper"]
 
@@ -67,8 +67,57 @@ waxy_top = false
 position = Vector2(2740, 70)
 collision_mask = 0
 script = ExtResource("block")
-size = Vector2(60, 530)
+size = Vector2(60, 180)
 waxy_top = false
+
+[node name="RightWallMiddle" type="StaticBody2D" parent="."]
+position = Vector2(2740, 430)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(60, 170)
+waxy_top = false
+
+[node name="Ledge1" type="StaticBody2D" parent="."]
+position = Vector2(2440, 655)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(110, 28)
+
+[node name="Ledge2" type="StaticBody2D" parent="."]
+position = Vector2(2270, 545)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(110, 28)
+
+[node name="FurnaceLedge" type="StaticBody2D" parent="."]
+position = Vector2(2420, 430)
+collision_mask = 0
+script = ExtResource("block")
+size = Vector2(320, 30)
+
+[node name="DoorToFurnace" type="Area2D" parent="."]
+position = Vector2(2770, 250)
+script = ExtResource("door")
+goes_to = "res://rooms/fire_den.tscn"
+arrive_at = "FromChamber"
+
+[node name="FromFurnace" type="Marker2D" parent="."]
+position = Vector2(2660, 430)
+
+[node name="Hint1" type="Label" parent="."]
+offset_left = 2440.0
+offset_top = 300.0
+offset_right = 2720.0
+offset_bottom = 360.0
+theme_override_colors/font_color = Color(1, 0.93, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Something heavy is stomping in there."
+horizontal_alignment = 1
+
+[node name="Candle1" parent="." instance=ExtResource("candle")]
+position = Vector2(2470, 430)
 
 [node name="Floor" type="StaticBody2D" parent="."]
 position = Vector2(0, 780)
@@ -107,13 +156,13 @@ position = Vector2(1260, 780)
 script = ExtResource("vent")
 starts_after = 1.7
 
-[node name="Ledge1" type="StaticBody2D" parent="."]
+[node name="Ledge3" type="StaticBody2D" parent="."]
 position = Vector2(1420, 650)
 collision_mask = 0
 script = ExtResource("block")
 size = Vector2(120, 30)
 
-[node name="Ledge2" type="StaticBody2D" parent="."]
+[node name="Ledge4" type="StaticBody2D" parent="."]
 position = Vector2(1180, 540)
 collision_mask = 0
 script = ExtResource("block")
@@ -135,7 +184,7 @@ script = ExtResource("lift")
 travel = Vector2(490, 0)
 seconds = 3.4
 
-[node name="Ledge3" type="StaticBody2D" parent="."]
+[node name="Ledge5" type="StaticBody2D" parent="."]
 position = Vector2(1985, 640)
 collision_mask = 0
 script = ExtResource("block")
@@ -164,13 +213,13 @@ arrive_at = "FromChamber"
 [node name="FromVillage" type="Marker2D" parent="."]
 position = Vector2(2690, 780)
 
-[node name="Candle1" parent="." instance=ExtResource("candle")]
+[node name="Candle2" parent="." instance=ExtResource("candle")]
 position = Vector2(230, 780)
 
-[node name="Candle2" parent="." instance=ExtResource("candle")]
+[node name="Candle3" parent="." instance=ExtResource("candle")]
 position = Vector2(1640, 780)
 
-[node name="Candle3" parent="." instance=ExtResource("candle")]
+[node name="Candle4" parent="." instance=ExtResource("candle")]
 position = Vector2(2450, 780)
 
 [node name="MagmaSlug1" parent="." instance=ExtResource("magma_slug")]
@@ -188,7 +237,7 @@ rest = 1.9
 position = Vector2(2200, 1080)
 leap_height = 470.0
 
-[node name="Hint1" type="Label" parent="."]
+[node name="Hint2" type="Label" parent="."]
 offset_left = 900.0
 offset_top = 470.0
 offset_right = 1200.0

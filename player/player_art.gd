@@ -13,6 +13,8 @@ var steps := 0.0
 var trail: Array[Vector2] = []  # where Wick has just been, for the dash streak
 
 @onready var player: CharacterBody2D = get_parent()
+var in_rock := false   # swimming in the obsidian ball, not the air bubble
+var roll := 0.0        # how far the ball has turned
 
 
 func _process(delta: float) -> void:
@@ -139,7 +141,11 @@ func _draw() -> void:
 			var rise := fmod(time * 0.9 + i * 0.27, 1.0)
 			draw_circle(Vector2(sin(time * 4.0 + i * 2.2) * 6.0 + back * rise * 2.0, top - 18.0 - rise * 30.0), 1.8 * (1.0 - rise), Color(1.0, 0.75, 0.3, 1.0 - rise))
 
-	if player.bubble > 0.02:
+	if player.swimming():
+		in_rock = player.waters[0].lava or player.can_swim < 1
+	if player.bubble > 0.02 and in_rock:
+		_draw_obsidian_ball(Vector2(0, -34), 43.0 * player.bubble)
+	elif player.bubble > 0.02:
 		var middle := Vector2(0, -34)
 		var big: float = 41.0 * player.bubble + sin(time * 4.0) * 1.2
 		draw_circle(middle, big, Color(0.6, 0.9, 1.0, 0.13))
@@ -238,3 +244,29 @@ func _draw_weapon(top: float) -> void:
 	if player.weapon() != "hairpin" or not is_instance_valid(player.thrown):
 		GearArt.draw_weapon(self, player.weapon(), hand, angle, time)
 	draw_circle(hand, 4.0, WAX)
+
+
+## With Obsidian Armor, Wick rides through lava inside a ball of black glass.
+func _draw_obsidian_ball(middle: Vector2, big: float) -> void:
+	roll += player.velocity.x * get_process_delta_time() / 60.0
+	var rim := PackedVector2Array()
+	var inner := PackedVector2Array()
+	for i in 10:
+		rim.append(middle + Vector2.from_angle(roll + TAU * i / 10.0) * big * (1.0 if i % 2 else 0.95))
+		inner.append(middle + Vector2.from_angle(roll + TAU * (i + 0.5) / 10.0) * big * 0.6)
+	draw_circle(middle, big + 5.0, Color(1.0, 0.5, 0.15, 0.22))
+	# Dark glass all over, so Wick just shows through. Facets around the rim.
+	draw_colored_polygon(inner, Color(0.1, 0.06, 0.16, 0.42))
+	for i in 10:
+		var next := (i + 1) % 10
+		# Each facet is lighter the more it faces the top left
+		var out := (inner[i] - middle).normalized()
+		var shine := maxf(out.dot(Vector2(-0.6, -0.8)), 0.0)
+		var color := Color(0.09, 0.06, 0.14, 0.93).lerp(Color(0.52, 0.42, 0.72, 0.93), shine * 0.75)
+		draw_colored_polygon(PackedVector2Array([rim[i], rim[next], inner[i]]), color)
+		draw_colored_polygon(PackedVector2Array([inner[i], rim[next], inner[next]]), color.darkened(0.25))
+		draw_line(rim[next], inner[i], Color(0.62, 0.52, 0.82, 0.55), 1.2)
+	draw_polyline(inner + PackedVector2Array([inner[0]]), Color(0.7, 0.6, 0.9, 0.6), 1.4)
+	draw_polyline(rim + PackedVector2Array([rim[0]]), Color(1.0, 0.55, 0.2, 0.9), 2.4)
+	draw_line(middle + Vector2(-0.5, -0.62) * big, middle + Vector2(-0.16, -0.8) * big, Color(1, 1, 1, 0.85), 3.0)
+	draw_circle(middle + Vector2(-0.62, -0.44) * big, 2.2, Color(1, 1, 1, 0.8))

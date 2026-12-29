@@ -24,14 +24,16 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Swim, once you have the Air Bubble | Arrow keys or WASD, jump at the top to leap out |
 | Glide, with the Paper Wings on | Hold jump while you fall |
 | Switch between main and side weapon | Q |
-| Talk to someone, or rest at a lit lantern | E, Enter, Up or W |
+| Talk to someone, or change gear at a lit lantern | E, Enter, Up or W |
+| Save | Hit a lit lantern |
+| Firegate (after you talk to Umber in the village) | T at a lit lantern |
 | Double jump (won from the moths) | Jump again in the air |
 | Map (fills in as you explore) | M or Tab |
 | Put a torch pin on the map, or take it out | X or click, while the map is open |
 | Pause, volume and all the keys | Esc |
 | Start again (erases your save) | Esc, then **Start again** |
 
-Lit lanterns are the only places that save the game. Resting at one also fills
+Lit lanterns are the only places that save the game: just hit one. That also fills
 your flames, and opens your inventory: a main weapon, a side
 weapon, armor and 2 accessories.
 That is the only place to change them. If you run out of flames, you wake up at the last lantern you used.
@@ -69,7 +71,7 @@ Open the project in Godot, then:
 - `world/` ground, water, doors, candles, ice, braziers, warm winds, melting ledges, the moth nest, cracked walls with secrets behind them (`weak_wall`), cracked floors that only a Magma Slam breaks (`weak_floor`), singing crystals and their bridges, springy mushrooms, turning cogs, lifts, lasers and their levers, lava (it is `water.gd` with **Lava** ticked), fire vents, rising lava, the signpost, brass hooks for the rope, the lantern
 - `world/decor.gd` and `world/motes.gd` plants, crystals and dust; pick a room's **Theme** in the Inspector
 - `world/piece.gd` the pieces of coral hidden in the drowned city, and of obsidian and magma hidden in the volcano. Five of a kind make armor, or the Magma Scythe, at a shop. The magma is at the bottom of lava pools, and Wick can swim in lava once he wears Obsidian Armor. To make armor from something else, add it to `player/gear.gd` with `made_of` and `pieces`, like `coral_armor`.
-- `rooms/` all the levels. After the village (`room_7`) comes `crossroads`, where one way goes to `room_8` and the other to `garden_1` and `garden_2`. After `room_8` come `crystal_1`, `crystal_2`, `mountain_1`, `mountain_2` (with `mountain_3`, the Thunder Golem's summit, up a wall you need claws for) and then `room_10`. The low way out on the left of the crossroads goes to `library_1`, `library_2` and `library_3`, and on to the drowned city: `city_1`, `city_2` and `city_3`. A shaft in the ground of `mountain_1` goes down into the volcano: `volcano_1`, `volcano_2`, the village `emberhold` and `volcano_3` (with `worm_den`, the Magma Worm's room, off `volcano_1`), which climbs back up to `mountain_1`. The moth fight (`room_12`) is an extra room off `garden_2`
+- `rooms/` all the levels. After the village (`room_7`) comes `crossroads`, where one way goes to `room_8` and the other to `garden_1` and `garden_2`. After `room_8` come `crystal_1`, `crystal_2`, `mountain_1`, `mountain_2` (with `mountain_3`, the Thunder Golem's summit, up a wall you need claws for) and then `room_10`. The low way out on the left of the crossroads goes to `library_1`, `library_2` and `library_3`, and on to the drowned city: `city_1`, `city_2` and `city_3`. A shaft in the ground of `mountain_1` goes down into the volcano: `volcano_1`, `volcano_2`, the village `emberhold` and `volcano_3` (with `worm_den`, the Magma Worm's room, off `volcano_1`, and the Fire Golem's `fire_den`, off `volcano_2`), which climbs back up to `mountain_1`. The moth fight (`room_12`) is an extra room off `garden_2`
 - `ui/` health flames, messages and the map (`map.gd` has a list saying where each room goes)
 - `sfx.gd` sound effects
 - `music.gd` the music. Each area has its own tune, written as notes you can change

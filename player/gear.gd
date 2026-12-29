@@ -225,6 +225,12 @@ const ITEMS := [
 		"always_on": true,
 		"adds": {"can_slam": 1},
 	},
+	{
+		"id": "firegate", "seller": "nobody", "name": "Firegate", "price": 0,
+		"about": "Press T at a lit lantern to open a gate of fire.\nYou can travel to any other lantern with a gate.",
+		"always_on": true,
+		"adds": {"can_gate": 1},
+	},
 	# Hidden under cracked floors.
 	{
 		"id": "heavy_boots", "seller": "nobody", "name": "Heavy Boots", "price": 0, "slot": "accessory",

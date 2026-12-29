@@ -3,6 +3,8 @@ extends Node2D
 ## A candle person Wick can talk to. Type what they say in "lines", one box
 ## of talk per entry. Their looks can all be changed in the Inspector.
 
+const Gear := preload("res://player/gear.gd")
+
 @export var villager_name := "Villager"
 @export var lines: PackedStringArray = ["Hello!"]
 ## What they say after the first talk. Leave empty to repeat the first lines.
@@ -11,6 +13,9 @@ extends Node2D
 @export var shop := ""
 ## Turn on if talking to them fills up all of Wick's flames.
 @export var heals := false
+
+## The id in gear.gd of something they teach for free. Empty for nothing.
+@export var teaches := ""
 
 @export_group("Looks")
 @export var wax := Color(0.9, 0.75, 0.62)
@@ -43,6 +48,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func _talk(player: Node2D) -> void:
+	if teaches != "" and not player.gear.has(teaches):
+		player.get_gear(Gear.find(teaches))
+		Sfx.play("lantern")
 	var main := get_tree().get_first_node_in_group("main")
 	var met_before: bool = main.is_finished("met " + villager_name)
 	var words := later_lines if met_before and not later_lines.is_empty() else lines

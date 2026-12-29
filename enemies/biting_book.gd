@@ -67,8 +67,9 @@ func _draw() -> void:
 	var bite := open * (0.5 + 0.28 * sin(time * 12.0)) if is_on_floor() else open * 0.95
 	var spine := Vector2(24, -17)
 	for half in [1.0, -1.0]:
-		var turn: float = half * bite * 0.75
-		var at := func(x: float, y: float) -> Vector2: return spine + Vector2(x, y).rotated(-turn if half > 0.0 else -turn)
+		# The top half swings up. The bottom half only moves a little.
+		var turn: float = bite * 1.2 if half > 0.0 else -bite * (0.12 if is_on_floor() else 0.35)
+		var at := func(x: float, y: float) -> Vector2: return spine + Vector2(x, y).rotated(turn)
 		var box := [Vector2(-52, 0), Vector2(0, 0), Vector2(0, half * -15.0), Vector2(-52, half * -15.0)]
 		var pages := PackedVector2Array()
 		for corner in [Vector2(-48, 0), Vector2(-2, 0), Vector2(-2, half * -10.0), Vector2(-48, half * -10.0)]:
@@ -94,6 +95,6 @@ func _draw() -> void:
 				draw_line(at.call(-36.0, -28.0), at.call(-18.0, -23.0), ink, 3.5)
 	if open > 0.5:
 		# A long red bookmark for a tongue
-		var tongue := PackedVector2Array([spine + Vector2(-10, 0), spine + Vector2(-34, 3 + sin(time * 9.0) * 3.0), spine + Vector2(-54, 9 + sin(time * 9.0 + 1.0) * 5.0)])
+		var tongue := PackedVector2Array([spine + Vector2(-10, 0), spine + Vector2(-34, -5 + sin(time * 9.0) * 3.0), spine + Vector2(-56, -3 + sin(time * 9.0 + 1.0) * 5.0)])
 		draw_polyline(tongue, Color(0.95, 0.35, 0.42), 6.0)
 	draw_set_transform(Vector2.ZERO)

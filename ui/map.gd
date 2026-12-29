@@ -31,7 +31,7 @@ const ROOMS := {
 	"room_13": Vector2(47175, -4320),
 	"ice_den": Vector2(26965, -3420),
 	"wind_den": Vector2(38915, -5400),
-	"fire_den": Vector2(50575, -5480),
+	"fire_den": Vector2(43275, -2110),
 	"library_1": Vector2(17905, -400),
 	"library_2": Vector2(15425, -200),
 	"library_3": Vector2(12545, 50),
@@ -287,6 +287,8 @@ func _draw_room(room_name: String) -> void:
 	draw_rect(box, Color(1.0, 0.85, 0.5) if here else color, false, 3.0 if here else 1.5)
 	var lit: bool = main.progress.has("res://rooms/%s.tscn:lantern" % room_name)
 	for lantern: Vector2 in picture.lanterns:
+		if main.progress.has("res://rooms/%s.tscn:firegate" % room_name):
+			_draw_gate(corner + lantern * zoom)
 		_draw_lantern(corner + lantern * zoom, lit)
 	if not far:
 		var font := ThemeDB.fallback_font
@@ -302,6 +304,16 @@ func _draw_lantern(foot: Vector2, lit: bool) -> void:
 	draw_rect(Rect2(foot + Vector2(-5, -15) * much, Vector2(10, 14) * much), Color(1.0, 0.82, 0.4) if lit else Color(0.28, 0.28, 0.38))
 	draw_rect(Rect2(foot + Vector2(-5, -15) * much, Vector2(10, 14) * much), Color(0.08, 0.07, 0.12), false, 1.5)
 	draw_line(foot + Vector2(-7, -16) * much, foot + Vector2(7, -16) * much, Color(0.75, 0.72, 0.85), 2.5 * much)
+
+
+## A ring of fire around a lantern with an open Firegate.
+func _draw_gate(foot: Vector2) -> void:
+	var much := 0.6 if far else 1.0
+	var middle := foot + Vector2(0, -9) * much
+	draw_arc(middle, 17.0 * much, 0, TAU, 26, Color(1.0, 0.4, 0.15), 4.0 * much)
+	for i in 8:
+		var out := Vector2.from_angle(TAU * i / 8.0 + time * 0.6)
+		draw_circle(middle + out * 18.0 * much, 2.6 * much, Color(1.0, 0.8, 0.35))
 
 
 ## A little burning torch. Its point marks the exact place.

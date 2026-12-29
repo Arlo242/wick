@@ -15,7 +15,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if $Talk.use_input(event) or $Inventory.use_input(event) or $Map.use_input(event) or $Paused.use_input(event):
+	if $Talk.use_input(event) or $Inventory.use_input(event) or $Firegate.use_input(event) or $Map.use_input(event) or $Paused.use_input(event):
 		return
 	# At the end, R starts the game again. While playing, use the pause screen.
 	if game_finished and event.is_action_pressed("restart"):
@@ -49,6 +49,12 @@ func start_talk(who: String, words: PackedStringArray, shop: String) -> void:
 func start_equip(saved: bool) -> void:
 	_hide_message()
 	$Inventory.start(saved)
+
+
+## Lanterns with an open Firegate call this.
+func start_firegate() -> void:
+	_hide_message()
+	$Firegate.start()
 
 
 func show_title(text: String) -> void:

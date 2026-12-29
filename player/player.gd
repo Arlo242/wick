@@ -65,6 +65,7 @@ signal died
 @export var hits_to_zap := 3  # every third hit does the staff's trick
 
 @export_group("Fire breath spell")
+@export var can_gate := 0  # 1 once Umber has taught Wick to open Firegates
 @export var can_breathe := 0  # 1 once the shaman on the mountain has taught it
 @export var breath_reach := 165.0
 @export var breath_damage := 1

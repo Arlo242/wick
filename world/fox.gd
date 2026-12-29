@@ -3,23 +3,11 @@ extends "res://world/villager.gd"
 ## Rowan, the shaman fox. Talks and sells like any villager, but looks like
 ## a fox. In his den he sells fire. On the mountain he teaches Fire Breath.
 
-const Gear := preload("res://player/gear.gd")
-
 const FUR := Color(0.93, 0.48, 0.2)
 const DARK_FUR := Color(0.72, 0.32, 0.14)
 const CREAM := Color(1.0, 0.92, 0.8)
 const PAINT := Color(0.72, 0.42, 1.0)
 const DARK := Color(0.16, 0.09, 0.12)
-
-## The id in gear.gd of a spell he teaches for free. Empty for none.
-@export var teaches := ""
-
-
-func _talk(player: Node2D) -> void:
-	super(player)
-	if teaches != "" and not player.gear.has(teaches):
-		player.get_gear(Gear.find(teaches))
-		Sfx.play("lantern")
 
 
 func _draw() -> void:

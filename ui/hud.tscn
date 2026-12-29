@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ui/embers.gd" id="3"]
 [ext_resource type="Script" path="res://ui/beads.gd" id="4"]
 [ext_resource type="Script" path="res://ui/talk.gd" id="5"]
+[ext_resource type="Script" path="res://ui/firegate.gd" id="20"]
 [ext_resource type="Script" path="res://ui/map.gd" id="6"]
 [ext_resource type="Script" path="res://ui/pause.gd" id="7"]
 [ext_resource type="Script" path="res://ui/inventory.gd" id="8"]
@@ -138,6 +139,15 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.02, 0.02, 0.05, 0.75)
 script = ExtResource("8")
+
+[node name="Firegate" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03, 0.01, 0.03, 0.8)
+script = ExtResource("20")
 
 [node name="Map" type="ColorRect" parent="."]
 visible = false

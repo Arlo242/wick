@@ -13,7 +13,7 @@
 script = ExtResource("1")
 title = "The Furnace"
 room_size = Vector2(1560, 860)
-theme = "ember"
+theme = "volcano"
 
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.8, 0.58, 0.52, 1)
@@ -25,6 +25,7 @@ room_size = Vector2(1560, 860)
 distance = 0.6
 color = Color(0.2, 0.08, 0.06, 1)
 pattern = 501
+volcano = true
 
 [node name="BackdropMiddle" type="Node2D" parent="."]
 z_index = -20
@@ -33,6 +34,7 @@ room_size = Vector2(1560, 860)
 distance = 0.35
 color = Color(0.27, 0.1, 0.075, 1)
 pattern = 511
+volcano = true
 
 [node name="BackdropNear" type="Node2D" parent="."]
 z_index = -10
@@ -41,6 +43,7 @@ room_size = Vector2(1560, 860)
 distance = 0.15
 color = Color(0.34, 0.13, 0.09, 1)
 pattern = 521
+volcano = true
 
 [node name="Ceiling" type="StaticBody2D" parent="."]
 position = Vector2(0, 0)
@@ -80,10 +83,10 @@ starts_open = true
 [node name="DoorBack" type="Area2D" parent="."]
 position = Vector2(-10, 480)
 script = ExtResource("4")
-goes_to = "res://rooms/room_13.tscn"
+goes_to = "res://rooms/volcano_2.tscn"
 arrive_at = "FromFurnace"
 
-[node name="FromHeart" type="Marker2D" parent="."]
+[node name="FromChamber" type="Marker2D" parent="."]
 position = Vector2(110, 660)
 
 [node name="Candle1" parent="." instance=ExtResource("6")]
