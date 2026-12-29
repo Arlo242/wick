@@ -22,6 +22,7 @@ var embers_when_open := 1
 
 
 func _ready() -> void:
+	add_to_group("zappable")
 	time = position.x
 	embers_when_open = embers_per_hit
 	if friendly:

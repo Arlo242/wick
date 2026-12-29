@@ -41,6 +41,7 @@ var squash := 0.0
 
 
 func _ready() -> void:
+	add_to_group("zappable")
 	add_to_group("crystal_spiders")
 	time = position.x
 	home = position

@@ -47,6 +47,19 @@ signal died
 @export var flare_wait := 0.5
 @export var flare_size := 1.0
 
+@export_group("Storm Staff")
+@export var zap_damage := 0   # more than 0 while the staff is in Wick's hand
+@export var zap_reach := 300.0
+@export var hits_to_zap := 3
+
+@export_group("Fire breath spell")
+@export var can_breathe := 0  # 1 once the shaman on the mountain has taught it
+@export var breath_reach := 165.0
+@export var breath_damage := 1
+## Seconds between burns, and how long one ember lasts.
+@export var breath_every := 0.24
+@export var breath_per_ember := 0.45
+
 @export_group("Healing")
 @export var max_embers := 9
 @export var embers_to_heal := 3
@@ -58,7 +71,7 @@ var beads := 0              # money, dropped by beaten enemies
 var extra_beads := 0        # more beads from every enemy, with the Lucky Button
 var gear := {}              # everything Wick owns from gear.gd
 var slots := Gear.slots_at_start()  # what is in each slot, "" for nothing
-var hand := "main"          # which weapon is in use, "main" or "side"
+var hand := "main"          # which weapon is in use: "main", "side" or "side2"
 var worn := {}              # everything that counts right now
 var numbers_at_start := {}  # so a new game can undo the gear
 var heal_time := 0.0        # how long the heal button has been held
@@ -74,6 +87,10 @@ var dash_cooldown := 0.0
 var dash_ready := true      # one dash per jump, back when you land
 var air_jump_ready := true  # one extra jump, back when you land or bounce
 var flare_cooldown := 0.0
+var storm := 0              # hits since the staff last zapped
+var breathing := false
+var breath_time := 0.0      # how much longer the last ember burns
+var burn_wait := 0.0
 var wall_left := 0.0        # you can still jump just after letting go of a wall
 var wall_side := 0.0        # which way is away from that wall
 var push_left := 0.0        # no steering just after a wall jump
@@ -119,6 +136,7 @@ func _physics_process(delta: float) -> void:
 	if frozen or dead:
 		velocity = Vector2.ZERO
 		heal_time = 0.0
+		breathing = false
 		return
 
 	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
@@ -136,6 +154,7 @@ func _physics_process(delta: float) -> void:
 			_switch_weapon()
 			_attack()
 			_cast_flare()
+		_breathe(delta)
 	move_and_slide()
 
 	if is_on_floor():
@@ -163,9 +182,10 @@ func _run(delta: float) -> void:
 	if knocked_left > 0.0 or push_left > 0.0:
 		return
 	var direction := Input.get_axis("move_left", "move_right")
-	if absf(direction) > 0.1 and attack_left <= 0.0:
+	if absf(direction) > 0.1 and attack_left <= 0.0 and not breathing:
 		facing = signf(direction)
-	velocity.x = move_toward(velocity.x, direction * run_speed, 3600.0 * delta)
+	var top_speed := run_speed * (0.45 if breathing else 1.0)
+	velocity.x = move_toward(velocity.x, direction * top_speed, 3600.0 * delta)
 
 
 ## With the Clockwork Claws, pushing against a wall makes Wick slide slowly.
@@ -267,11 +287,21 @@ func bounce(speed: float) -> void:
 func _switch_weapon() -> void:
 	if not Input.is_action_just_pressed("switch_weapon") or attack_left > 0.0:
 		return
-	if slots.side[0] == "":
+	var ready := weapons_ready()
+	if ready.size() < 2:
 		return  # nothing to switch to yet
-	hand = "side" if hand == "main" else "main"
+	hand = ready[(ready.find(hand) + 1) % ready.size()]
 	Sfx.play("clink")
 	_use_gear()
+
+
+## The slots with a weapon in them, in the order the switch button goes.
+func weapons_ready() -> Array:
+	return ["main", "side", "side2"].filter(func(kind: String) -> bool: return slots[kind][0] != "")
+
+
+func has_belt() -> bool:
+	return slots.accessory.has("tool_belt")
 
 
 ## The weapon in Wick's hand, by its id in gear.gd.
@@ -320,7 +350,38 @@ func strike(target: Node, direction: Vector2) -> void:
 	if "embers_per_hit" in target:
 		_collect_embers(target)
 	target.take_hit(attack_damage, direction)
+	if zap_damage > 0 and "embers_per_hit" in target:
+		storm += 1
+		if storm >= hits_to_zap:
+			storm = 0
+			_zap(target)
 	get_tree().call_group("main", "add_shake", 3.0)
+
+
+## Lightning jumps from the thing Wick hit to up to three others close by. If it
+## is all alone, it takes the whole zap itself.
+func _zap(first: Node2D) -> void:
+	var middle := Vector2(0, -26)
+	var others: Array = []
+	for node in get_tree().get_nodes_in_group("zappable"):
+		if node != first and not node.dead and not node.get("harmless") \
+				and node.global_position.distance_to(first.global_position) < zap_reach:
+			others.append(node)
+	others.sort_custom(func(a: Node2D, b: Node2D) -> bool:
+		return a.global_position.distance_squared_to(first.global_position) < b.global_position.distance_squared_to(first.global_position))
+	others = others.slice(0, 3)
+	if others.is_empty() and not first.dead:
+		others = [first]
+	var path := PackedVector2Array([global_position + middle, first.global_position + middle])
+	for other: Node2D in others:
+		if other != first:
+			path.append(other.global_position + middle)
+		other.take_hit(zap_damage, Vector2(signf(other.global_position.x - global_position.x), 0))
+	var spark := Node2D.new()
+	spark.set_script(preload("res://player/zap.gd"))
+	spark.path = path
+	first.get_parent().add_child(spark)
+	Sfx.play("zap")
 
 
 func _hit_things_in_front() -> void:
@@ -368,6 +429,48 @@ func _cast_flare() -> void:
 	flare.kind = "fox" if worn.has("fox_fire") else "blue" if worn.has("blue_fire") else "plain"
 	flare.position = position + Vector2(facing * 6.0, -30)
 	get_tree().call_group("main", "add_to_room", flare)
+
+
+## Hold the button to breathe fire. It burns everything close in front of Wick,
+## melts ice, and slowly uses up embers.
+func _breathe(delta: float) -> void:
+	breathing = can_breathe > 0 and Input.is_action_pressed("breathe") and dash_left <= 0.0 \
+			and knocked_left <= 0.0 and attack_left <= 0.0 and (breath_time > 0.0 or embers > 0)
+	if can_breathe > 0 and Input.is_action_just_pressed("breathe") and not breathing:
+		Sfx.play("fizzle")
+	if not breathing:
+		return
+	breath_time -= delta
+	if breath_time <= 0.0:
+		if embers <= 0:
+			breathing = false
+			return
+		set_embers(embers - 1)
+		breath_time = breath_per_ember
+	burn_wait -= delta
+	if burn_wait > 0.0:
+		return
+	burn_wait = breath_every
+	Sfx.play("breath")
+	var mouth := global_position + Vector2(0, -28)
+	var space := get_world_2d().direct_space_state
+	var ray := PhysicsRayQueryParameters2D.create(mouth, mouth + Vector2(facing * breath_reach, 0), 1)
+	var wall := space.intersect_ray(ray)
+	var reach := breath_reach
+	if not wall.is_empty():
+		reach = absf(wall.position.x - mouth.x)
+		if wall.collider.has_method("melt"):
+			wall.collider.melt()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(maxf(reach, 20.0), 66)
+	var search := PhysicsShapeQueryParameters2D.new()
+	search.shape = box
+	search.transform = Transform2D(0.0, mouth + Vector2(facing * reach / 2.0, 0))
+	search.collision_mask = 4  # the "enemies" layer
+	search.collide_with_areas = true
+	for found in space.intersect_shape(search):
+		if found.collider.has_method("take_hit"):
+			found.collider.take_hit(breath_damage, Vector2(facing, 0))
 
 
 func _collect_embers(enemy: Node2D) -> void:
@@ -447,17 +550,25 @@ func _add_starting_gear() -> void:
 ## already, the two change places.
 func put_in_slot(kind: String, number: int, id: String) -> void:
 	var row: Array = slots[kind]
+	var before: String = row[number]
 	var other := row.find(id) if id != "" else -1
 	if other >= 0:
 		row[other] = row[number]
 	row[number] = id
-	if slots.side[0] == "":
-		hand = "main"
+	if id != "" and kind in ["side", "side2"]:
+		# The same weapon can't be in both side slots
+		var twin: Array = slots["side2" if kind == "side" else "side"]
+		if twin[0] == id:
+			twin[0] = before
 	_use_gear()
 
 
 ## Works out every number again from what Wick is wearing and holding.
 func _use_gear() -> void:
+	if not has_belt():
+		slots["side2"] = [""]
+	if slots[hand][0] == "":
+		hand = "main"
 	worn.clear()
 	for item in Gear.ITEMS:
 		if gear.has(item.id) and item.has("always_on"):
@@ -507,6 +618,8 @@ func use_saved(things: Dictionary) -> void:
 				slots.main[0] = id
 			elif item.has("slot") and slots[item.slot].has(""):
 				slots[item.slot][slots[item.slot].find("")] = id
+	if not slots.has("side2"):
+		slots["side2"] = [""]
 	_use_gear()
 	add_beads(things.beads - beads)
 	refill()

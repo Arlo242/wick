@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://world/brazier.tscn" id="16"]
 [ext_resource type="Script" path="res://world/melting_ledge.gd" id="23"]
 [ext_resource type="PackedScene" path="res://world/lantern.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://world/treasure.tscn" id="treasure"]
 
 [node name="room_11" type="Node2D"]
 script = ExtResource("1")
@@ -202,3 +203,12 @@ horizontal_alignment = 1
 [node name="Lantern" parent="." instance=ExtResource("8")]
 position = Vector2(2920, 760)
 message = "The heart of the cave is close now."
+
+[node name="TreasureLedge" type="StaticBody2D" parent="."]
+position = Vector2(2595, 435)
+script = ExtResource("2")
+size = Vector2(130, 30)
+
+[node name="Treasure" parent="." instance=ExtResource("treasure")]
+position = Vector2(2665, 435)
+holds = "tool_belt"

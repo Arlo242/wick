@@ -30,6 +30,8 @@ func _ready() -> void:
 	sounds["chime2"] = _make(1109, 1102, 0.9, 0.0, 0.28)
 	sounds["flutter"] = _make(380, 820, 0.18, 0.3, 0.3)
 	sounds["zap"] = _make(1700, 260, 0.2, 0.25, 0.22)
+	sounds["roar"] = _make(95, 48, 1.1, 0.5, 0.9)
+	sounds["breath"] = _make(210, 130, 0.3, 0.9, 0.35)
 	sounds["lantern"] = _make(330, 990, 1.1, 0.03, 0.45)
 	for i in 8:
 		var voice := AudioStreamPlayer.new()

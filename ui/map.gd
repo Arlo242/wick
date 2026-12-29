@@ -25,6 +25,7 @@ const ROOMS := {
 	"room_12": Vector2(24665, -940),
 	"mountain_1": Vector2(33715, -3400),
 	"mountain_2": Vector2(37495, -4100),
+	"mountain_3": Vector2(40775, -5050),
 	"room_10": Vector2(40775, -3700),
 	"room_11": Vector2(43655, -4080),
 	"room_13": Vector2(47175, -4320),

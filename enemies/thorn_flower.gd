@@ -21,6 +21,7 @@ var facing := -1.0
 
 
 func _ready() -> void:
+	add_to_group("zappable")
 	add_to_group("thorn_flowers")
 	time = position.x
 

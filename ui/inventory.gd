@@ -24,11 +24,8 @@ var closing := false
 func start(saved: bool) -> void:
 	player = get_tree().get_first_node_in_group("player")
 	player.frozen = true
-	spots.clear()
-	for kind: String in Gear.SLOTS:
-		for number in Gear.SLOTS[kind]:
-			spots.append([kind, number])
 	spot = 0
+	_find_spots()
 	choosing = false
 	remark = "Game saved. Your flames are full again." if saved else "The game could not be saved. Your flames are full again."
 	_find_things()
@@ -110,11 +107,23 @@ func _move(step: int) -> void:
 	Sfx.play("talk")
 
 
+## Every slot Wick has. The second side slot only shows with the Tool Belt on.
+func _find_spots() -> void:
+	var here: Array = spots[spot] if spot < spots.size() else []
+	spots = []
+	for kind: String in Gear.SLOTS:
+		if kind == "side2" and not player.has_belt():
+			continue
+		for number in Gear.SLOTS[kind]:
+			spots.append([kind, number])
+	spot = maxi(spots.find(here), 0)
+
+
 ## What could go in the picked slot: everything of that kind, or nothing.
 func _find_things() -> void:
 	things = []
 	for item in Gear.ITEMS:
-		if item.get("slot", "") == spots[spot][0] and player.gear.has(item.id):
+		if item.get("slot", "") == spots[spot][0].trim_suffix("2") and player.gear.has(item.id):
 			things.append(item.id)
 	if spots[spot][0] != "main":
 		things.append("")  # Wick always keeps a main weapon
@@ -140,6 +149,8 @@ func _pick() -> void:
 	get_tree().get_first_node_in_group("main").save_at_lantern()
 	Sfx.play("heal")
 	choosing = false
+	_find_spots()
+	_find_things()
 
 
 func _stop_choosing() -> void:
@@ -161,7 +172,8 @@ func _close() -> void:
 
 
 func _slot_box(i: int) -> Rect2:
-	return Rect2(BOX.position + Vector2(36, 92 + i * 76), Vector2(400, 68))
+	var high := 380.0 / spots.size()
+	return Rect2(BOX.position + Vector2(36, 92 + i * high), Vector2(400, high - 8.0))
 
 
 ## The rows get thinner when there are a lot of things to show.
@@ -196,18 +208,19 @@ func _draw_slot(i: int) -> void:
 	draw_rect(box, Color(GOLD, 0.15 if picked else 0.04))
 	if picked:
 		draw_rect(box, Color(GOLD, 0.35 if choosing else 0.9), false, 2.0)
-	var middle := box.position + Vector2(40, 34)
-	draw_circle(middle, 29.0, Color(0.02, 0.02, 0.05, 0.8))
-	draw_arc(middle, 29.0, 0.0, TAU, 32, Color(GREY, 0.4), 1.5)
+	var half := box.size.y / 2.0
+	var middle := box.position + Vector2(40, half)
+	draw_circle(middle, half - 5.0, Color(0.02, 0.02, 0.05, 0.8))
+	draw_arc(middle, half - 5.0, 0.0, TAU, 32, Color(GREY, 0.4), 1.5)
 	if id != "":
-		_draw_icon(id, middle)
+		_draw_icon(id, middle, half / 40.0)
 	var label: String = Gear.SLOT_NAMES[kind]
 	if Gear.SLOTS[kind] > 1:
 		label += " %d" % (spots[i][1] + 1)
 	if kind == player.hand:
 		label += "   (in your hand)"
-	_write(label, box.position + Vector2(84, 26), 16, GREY)
-	_write(Gear.find(id).name if id != "" else "Empty", box.position + Vector2(84, 52), 22, CREAM if id != "" else Color(GREY, 0.6))
+	_write(label, box.position + Vector2(84, half - 8.0), 16, GREY)
+	_write(Gear.find(id).name if id != "" else "Empty", box.position + Vector2(84, half + 17.0), 22, CREAM if id != "" else Color(GREY, 0.6))
 
 
 func _draw_thing(i: int) -> void:
@@ -243,6 +256,8 @@ func _found() -> String:
 		found.append("Double jump")
 	if player.can_cast:
 		found.append("Fox Fire" if player.gear.has("fox_fire") else "Blue Fire" if player.gear.has("blue_fire") else "Flare")
+	if player.can_breathe > 0:
+		found.append("Fire Breath")
 	var flames := 0
 	for item in Gear.ITEMS:
 		if item.name == "Keeper's Flame" and player.gear.has(item.id):

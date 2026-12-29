@@ -22,6 +22,29 @@ static func draw_weapon(on: CanvasItem, id: String, hand: Vector2, angle: float,
 			var spot := neck - along * (3.0 + i * 3.5)
 			on.draw_line(spot - side, spot + side, Color(0.85, 0.25, 0.25), 2.0)
 		return
+	if id == "storm_staff":
+		# A twisted, burnt branch holding a storm crystal in its fork
+		var side := along.orthogonal()
+		var end := hand - along * 26.0
+		var fork := hand + along * 38.0
+		var wood := PackedVector2Array([end, hand - along * 8.0 + side * 1.5, hand + along * 14.0 - side * 2.0, fork])
+		on.draw_polyline(wood, INK, 8.0)
+		on.draw_polyline(wood, Color(0.42, 0.32, 0.46), 5.0)
+		for way in [-1.0, 1.0]:
+			var claw := PackedVector2Array([fork, fork + along * 7.0 + side * way * 10.0, fork + along * 20.0 + side * way * 8.0])
+			on.draw_polyline(claw, INK, 6.0)
+			on.draw_polyline(claw, Color(0.52, 0.4, 0.56), 3.5)
+		for i in 3:
+			on.draw_line(hand - along * (2.0 + i * 4.0) - side * 3.5, hand - along * (2.0 + i * 4.0) + side * 3.5, Color(1.0, 0.8, 0.35), 2.0)
+		var gem := fork + along * 13.0
+		on.draw_circle(gem, 15.0 + sin(time * 9.0) * 2.0, Color(1.0, 0.88, 0.35, 0.22))
+		on.draw_colored_polygon(PackedVector2Array([gem + along * 11.0, gem + side * 7.0, gem - along * 9.0, gem - side * 7.0]), Color(1.0, 0.84, 0.3))
+		on.draw_colored_polygon(PackedVector2Array([gem + along * 11.0, gem + side * 2.0, gem - along * 9.0, gem - side * 7.0]), Color(1.0, 0.97, 0.75))
+		for i in 2:
+			var a := time * 5.0 + i * PI
+			var spot := gem + Vector2.from_angle(a) * 12.0
+			on.draw_polyline(PackedVector2Array([spot, spot + Vector2.from_angle(a + 0.7) * 6.0, spot + Vector2.from_angle(a) * 11.0]), Color(0.8, 0.65, 1.0), 1.8)
+		return
 	if id == "hairpin":
 		draw_hairpin(on, hand + along * 14.0, angle)
 		return
@@ -89,6 +112,8 @@ static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) 
 	match id:
 		"match", "blue_match":
 			draw_weapon(on, id, middle + Vector2(-12, 12), -PI / 4.0, time)
+		"storm_staff":
+			draw_weapon(on, id, middle + Vector2(-9, 9), -PI / 4.0, time)
 		"spear":
 			draw_weapon(on, id, middle + Vector2(-17, 17), -PI / 4.0, time)
 		"needle":
@@ -164,6 +189,14 @@ static func draw_icon(on: CanvasItem, id: String, middle: Vector2, time: float) 
 			for x in [-11.0, 0.0, 11.0]:
 				var root := middle + Vector2(x * 0.7, -4)
 				on.draw_colored_polygon(PackedVector2Array([root + Vector2(-4, 0), root + Vector2(x * 0.5 + 2.0, -17), root + Vector2(4, 0)]), Color(0.9, 0.93, 1.0))
+		"tool_belt":
+			var leather := Color(0.6, 0.38, 0.22)
+			on.draw_arc(middle + Vector2(0, -22), 27.0, 0.45, PI - 0.45, 20, leather.darkened(0.35), 13.0)
+			on.draw_arc(middle + Vector2(0, -22), 27.0, 0.45, PI - 0.45, 20, leather, 9.0)
+			on.draw_rect(Rect2(middle + Vector2(-6, -2), Vector2(12, 13)), Color(1.0, 0.82, 0.45), false, 3.0)
+			for x in [-17.0, 17.0]:
+				on.draw_rect(Rect2(middle + Vector2(x - 6, 0), Vector2(12, 15)), leather.darkened(0.2))
+				on.draw_line(middle + Vector2(x, 2), middle + Vector2(x, -13), Color(0.8, 0.84, 0.94), 3.0)
 		"warm_coal":
 			on.draw_colored_polygon(PackedVector2Array([middle + Vector2(-18, 6), middle + Vector2(-11, -12), middle + Vector2(5, -17),
 				middle + Vector2(18, -4), middle + Vector2(13, 13), middle + Vector2(-8, 16)]), Color(0.24, 0.18, 0.22))

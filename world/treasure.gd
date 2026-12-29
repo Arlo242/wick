@@ -6,7 +6,10 @@ extends Area2D
 const Gear := preload("res://player/gear.gd")
 const GearArt := preload("res://player/gear_art.gd")
 
-@export_enum("lucky_button", "thimble", "moth_ribbon", "jelly_bell", "petal_shoes", "gear_claws", "warm_coal", "ember_ring") var holds := "lucky_button"
+@export_enum("lucky_button", "thimble", "moth_ribbon", "jelly_bell", "petal_shoes", "gear_claws", "tool_belt", "warm_coal", "ember_ring", "storm_staff") var holds := "lucky_button"
+
+## If this is set, it stays hidden until that is done in this room, like "boss".
+@export var waits_for := ""
 
 var time := 0.0
 
@@ -18,6 +21,20 @@ func _ready() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player and player.gear.has(holds):
 		queue_free()
+	elif waits_for != "" and not get_tree().get_first_node_in_group("main").is_finished(waits_for):
+		hide()
+		monitoring = false
+		add_to_group("gates")
+
+
+func open_for(what: String) -> void:
+	if what == waits_for:
+		show()
+		set_deferred("monitoring", true)
+
+
+func close_up() -> void:
+	pass
 
 
 func _on_body_entered(player: Node2D) -> void:

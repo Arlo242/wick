@@ -169,6 +169,8 @@ func _keys() -> Array:
 		keys.append(["Dash", "V, K or right click"])
 	if player.can_cast:
 		keys.append(["Flare", "E, L or B" + cost])
+	if player.can_breathe > 0:
+		keys.append(["Fire Breath", "Hold G   (uses up embers)"])
 	keys.append(["Talk, or rest", "E or Enter"])
 	keys.append(["Map", "M or Tab"])
 	return keys

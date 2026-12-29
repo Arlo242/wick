@@ -260,9 +260,31 @@ horizontal_alignment = 1
 [node name="FarPeakEnd" type="StaticBody2D" parent="."]
 position = Vector2(2950, 0)
 script = ExtResource("2")
-size = Vector2(50, 200)
+size = Vector2(50, 20)
 waxy_top = false
 
 [node name="Treasure" parent="." instance=ExtResource("treasure")]
 position = Vector2(2850, 200)
 holds = "warm_coal"
+
+[node name="DoorToSummit" type="Area2D" parent="."]
+position = Vector2(2970, 20)
+script = ExtResource("4")
+goes_to = "res://rooms/mountain_3.tscn"
+arrive_at = "FromPeak"
+
+[node name="FromSummit" type="Marker2D" parent="."]
+position = Vector2(2885, 200)
+
+[node name="Hint9" type="Label" parent="."]
+offset_left = 2250.0
+offset_top = 400.0
+offset_right = 2620.0
+offset_bottom = 460.0
+theme_override_colors/font_color = Color(1, 0.9, 0.75, 0.9)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Something rumbles up there.
+Only claws could climb this wall."
+horizontal_alignment = 1

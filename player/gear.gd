@@ -9,8 +9,9 @@ extends RefCounted
 ## Something with "needs" stays hidden until Wick has the thing it names.
 
 ## How many of each kind Wick can carry at once.
-const SLOTS := {"main": 1, "side": 1, "armor": 1, "accessory": 2}
-const SLOT_NAMES := {"main": "Main weapon", "side": "Side weapon", "armor": "Armor", "accessory": "Accessory"}
+## "side2" is a second place for a side weapon. It needs the Tool Belt.
+const SLOTS := {"main": 1, "side": 1, "side2": 1, "armor": 1, "accessory": 2}
+const SLOT_NAMES := {"main": "Main weapon", "side": "Side weapon", "side2": "Second side weapon", "armor": "Armor", "accessory": "Accessory"}
 
 const ITEMS := [
 	{
@@ -23,6 +24,11 @@ const ITEMS := [
 		"id": "blue_match", "seller": "smith", "name": "Blue-Hot Match", "price": 60, "slot": "main",
 		"about": "Every swing hurts twice as much.",
 		"adds": {"attack_damage": 1},
+	},
+	{
+		"id": "storm_staff", "seller": "nobody", "name": "Storm Staff", "price": 0, "slot": "main",
+		"about": "Long reach. Every third hit zaps enemies nearby.",
+		"adds": {"attack_reach": 26.0, "attack_wait": 0.06, "zap_damage": 2},
 	},
 	{
 		"id": "spear", "seller": "smith", "name": "Toothpick Spear", "price": 25, "slot": "side",
@@ -75,6 +81,13 @@ const ITEMS := [
 		"thanks": "The fox breathes on your flame. Your Flare is Fox Fire now!",
 		"adds": {"flare_damage": 2, "flare_size": 0.4},
 	},
+	# The shaman on the mountain teaches this one.
+	{
+		"id": "fire_breath", "seller": "nobody", "name": "Fire Breath", "price": 0,
+		"about": "Hold G to breathe fire.",
+		"always_on": true,
+		"adds": {"can_breathe": 1},
+	},
 	# Nobody sells these. They are hidden around the cave (world/treasure.tscn).
 	{
 		"id": "lucky_button", "seller": "nobody", "name": "Lucky Button", "price": 0, "slot": "accessory",
@@ -105,6 +118,11 @@ const ITEMS := [
 		"id": "gear_claws", "seller": "nobody", "name": "Clockwork Claws", "price": 0, "slot": "accessory",
 		"about": "Hold on to walls, and jump off them.",
 		"adds": {"wall_jumps": 1},
+	},
+	{
+		"id": "tool_belt", "seller": "nobody", "name": "Tool Belt", "price": 0, "slot": "accessory",
+		"about": "Opens a slot for a second side weapon.",
+		"adds": {},
 	},
 	{
 		"id": "warm_coal", "seller": "nobody", "name": "Warm Coal", "price": 0, "slot": "accessory",
@@ -141,4 +159,4 @@ static func find(id: String) -> Dictionary:
 
 ## What Wick carries in a new game.
 static func slots_at_start() -> Dictionary:
-	return {"main": ["match"], "side": [""], "armor": [""], "accessory": ["", ""]}
+	return {"main": ["match"], "side": [""], "side2": [""], "armor": [""], "accessory": ["", ""]}

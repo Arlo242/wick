@@ -104,6 +104,8 @@ func _draw() -> void:
 			var rise := fmod(time * 0.9 + i * 0.27, 1.0)
 			draw_circle(Vector2(sin(time * 4.0 + i * 2.2) * 6.0 + back * rise * 2.0, top - 18.0 - rise * 30.0), 1.8 * (1.0 - rise), Color(1.0, 0.75, 0.3, 1.0 - rise))
 
+	if player.breathing:
+		_draw_breath(top)
 	_draw_weapon(top)
 	if player.heal_time > 0.0:
 		_draw_healing(top)
@@ -137,6 +139,19 @@ func _draw_healing(top: float) -> void:
 		draw_circle(spot, 3.0, Color(1.0, 0.8, 0.4, pull))
 
 
+## Puffs of fire that grow and fade as they fly.
+func _draw_breath(top: float) -> void:
+	var kind := "fox" if player.worn.has("fox_fire") else "blue" if player.worn.has("blue_fire") else "plain"
+	var colors: Array = preload("res://player/flare.gd").COLORS[kind]
+	for i in 22:
+		var t := fmod(time * 2.6 + i / 22.0, 1.0)
+		var spot := Vector2(14.0 + t * (player.breath_reach - 22.0), top + 22.0 + sin(i * 2.4 + time * 9.0) * 26.0 * t)
+		draw_circle(spot, 5.0 + 15.0 * sin(t * PI * 0.8), Color(colors[0].lerp(colors[1], 1.0 - t), 0.6 * (1.0 - t * 0.75)))
+	for i in 8:
+		var t := fmod(time * 3.2 + i / 8.0, 1.0)
+		draw_circle(Vector2(14.0 + t * player.breath_reach * 0.55, top + 22.0 + sin(i * 3.1) * 9.0 * t), 3.5 + 6.0 * t, Color(1.0, 0.95, 0.75, 0.8 * (1.0 - t)))
+
+
 ## The weapon in Wick's hand, and the slash behind it.
 func _draw_weapon(top: float) -> void:
 	var hand := Vector2(13, top + 28)
@@ -162,7 +177,7 @@ func _draw_weapon(top: float) -> void:
 		if player.throws():
 			outer.clear()
 		var fade := 1.0 - t * 0.6
-		var slash: Color = {"blue_match": Color(0.35, 0.68, 1.0), "spear": Color(0.95, 0.86, 0.6), "needle": Color(0.8, 0.88, 1.0)}.get(player.weapon(), Color(1.0, 0.62, 0.2))
+		var slash: Color = {"blue_match": Color(0.35, 0.68, 1.0), "storm_staff": Color(0.85, 0.7, 1.0), "spear": Color(0.95, 0.86, 0.6), "needle": Color(0.8, 0.88, 1.0)}.get(player.weapon(), Color(1.0, 0.62, 0.2))
 		if not outer.is_empty():
 			draw_colored_polygon(outer + inner, Color(slash, fade * 0.85))
 			draw_polyline(outer, Color(1.0, 0.95, 0.75, fade), 3.0)

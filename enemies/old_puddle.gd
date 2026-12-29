@@ -1,6 +1,9 @@
 extends CharacterBody2D
 ## Golem of Stone, the boss, held together by cave water.
+## (The Thunder Golem in thunder_golem.gd is built on top of this.)
 ##
+## It wakes with a roar, and roars again when it is down to half health. From
+## then on its heart burns red, it is faster, and roars shake the roof loose.
 ## It stomps closer, then picks an attack that suits how far away Wick is:
 ##   punch  - pulls one fist back, then steps in and swings (close)
 ##   pound  - lifts both fists and slams the ground, making waves (middle)
@@ -15,6 +18,7 @@ extends CharacterBody2D
 ## Wax beads dropped when beaten. The smith takes these as money.
 @export var beads := 25
 @export var walk_speed := 120.0
+@export var boss_name := "Golem of Stone"
 ## The fight starts when Wick comes this close.
 @export var wakes_from := 620.0
 
@@ -23,12 +27,20 @@ extends CharacterBody2D
 @export var hits_to_stun := 7
 @export var stun_seconds := 2.6
 
+# The colors, so another golem can look different
+var stone_color := Color(0.33, 0.35, 0.45)
+var calm_color := Color(0.4, 0.88, 1.0)
+var angry_color := Color(1.0, 0.3, 0.2)
+var wave_color := Color(0.3, 0.7, 0.92)
+
 var health := 24
 var dead := false
 var harmless := false       # true while stunned, so touching it is safe
 var state := "asleep"
 var state_left := 0.0
 var last_attack := ""
+var has_raged := false      # it only loses its temper once
+var jaw := 0.0              # how far its mouth is open
 var stun_damage := 0
 var facing := -1.0
 var flash := 0.0
@@ -45,6 +57,7 @@ var fists := {-1.0: Vector2(-64, -36), 1.0: Vector2(64, -36)}
 
 
 func _ready() -> void:
+	add_to_group("zappable")
 	health = max_health
 	var main := get_tree().get_first_node_in_group("main")
 	if main and main.is_finished("boss"):
@@ -74,8 +87,17 @@ func _physics_process(delta: float) -> void:
 				_start_fight()
 		"walk":
 			_walk(to_player, delta, hurry)
-			if time_up:
+			if time_up and _is_angry() and not has_raged:
+				has_raged = true
+				_roar(1.3)
+			elif time_up:
 				_choose_attack(absf(to_player), hurry)
+
+		"roar":
+			velocity.x = 0.0
+			get_tree().call_group("main", "add_shake", 3.5)
+			if time_up:
+				_start("walk", 0.5 * hurry)
 
 		"punch_back":
 			velocity.x = move_toward(velocity.x, -facing * 40.0, 600.0 * delta)
@@ -122,19 +144,44 @@ func _physics_process(delta: float) -> void:
 			if time_up:
 				_start("rest", 0.6)
 				_show_health()
-		"rest", "pound_down", "throw_out":
+		"rest", "pound_down", "throw_out", "call_out":
 			velocity.x = move_toward(velocity.x, 0.0, 1800.0 * delta)
 			if time_up:
 				harmless = false  # after a stun, Wick gets a moment to back away
 				_start("walk", 0.9 * hurry)
+		_:
+			_other_state(player, delta, hurry, time_up)
 	move_and_slide()
 
 
+## For attacks that only another golem has.
+func _other_state(_player: Node2D, _delta: float, _hurry: float, _time_up: bool) -> void:
+	pass
+
+
+## A roar can't hurt, but once it is angry it brings rocks down from the roof.
+func _roar(seconds: float) -> void:
+	_start("roar", seconds)
+	Sfx.play("roar")
+	if _is_angry():
+		_shake_things_loose()
+
+
+func _shake_things_loose() -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	for i in 5:
+		var x: float = player.global_position.x + [0.0, -190.0, 190.0, -380.0, 380.0][i] + randf_range(-30.0, 30.0)
+		if x < 90.0 or x > 1330.0:
+			continue
+		_throw(Vector2(x, 100.0) - position, Vector2.ZERO, "rock", 0.7 + i * 0.12)
+
+
 func _start_fight() -> void:
-	get_tree().call_group("hud", "show_boss", "Golem of Stone", 1.0)
+	get_tree().call_group("hud", "show_boss", boss_name, 1.0)
 	Music.play("boss")
 	get_tree().call_group("gates", "close_up")
-	_start("walk", 1.0)
+	get_tree().call_group("hud", "show_title", boss_name)
+	_roar(1.5)
 
 
 ## The rocks roll back together. It can't hurt or be hurt until it stands.
@@ -154,7 +201,7 @@ func _wake_again() -> void:
 func _walk(to_player: float, delta: float, hurry: float) -> void:
 	if to_player != 0.0:
 		facing = signf(to_player)
-	if absf(to_player) < 135.0:
+	if absf(to_player) < 135.0 * scale.x:
 		# Keeps a little distance, so Wick is never squeezed into a corner
 		velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 		return
@@ -163,19 +210,11 @@ func _walk(to_player: float, delta: float, hurry: float) -> void:
 	velocity.x = facing * walk_speed / hurry * (0.35 + absf(sin(steps)) * 0.95)
 	if int(before / PI) != int(steps / PI):
 		Sfx.play("land")
-		get_tree().call_group("main", "add_shake", 1.5)
+		get_tree().call_group("main", "add_shake", 2.5)
 
 
 func _choose_attack(distance: float, hurry: float) -> void:
-	var choices: Array[String] = []
-	if distance < 210.0:
-		choices = ["punch", "punch", "pound"]
-	elif distance < 430.0:
-		choices = ["pound", "throw"]
-	else:
-		choices = ["throw", "throw", "pound"]
-	if _is_angry():
-		choices.append("leap")
+	var choices := _good_attacks(distance)
 	# Not the same attack twice in a row
 	choices = choices.filter(func(attack: String) -> bool: return attack != last_attack)
 	last_attack = choices.pick_random()
@@ -188,6 +227,27 @@ func _choose_attack(distance: float, hurry: float) -> void:
 			_start("dig", 0.45 * hurry)
 		"leap":
 			_start("crouch", 0.6 * hurry)
+		"roar":
+			_roar(0.9)
+		_:
+			_other_attack(last_attack, hurry)
+
+
+func _good_attacks(distance: float) -> Array:
+	var choices: Array = []
+	if distance < 210.0:
+		choices = ["punch", "punch", "pound"]
+	elif distance < 430.0:
+		choices = ["pound", "throw"]
+	else:
+		choices = ["throw", "throw", "pound"]
+	if _is_angry():
+		choices.append_array(["leap", "roar"])
+	return choices
+
+
+func _other_attack(_attack: String, _hurry: float) -> void:
+	pass
 
 
 func _start(new_state: String, seconds: float) -> void:
@@ -200,8 +260,8 @@ func _is_angry() -> bool:
 
 
 func _hurt_near_fist(player: Node2D) -> void:
-	var gap: Vector2 = (player.global_position + Vector2(0, -25) - global_position - fists[facing]).abs()
-	if gap.x < 34.0 and gap.y < 46.0:
+	var gap: Vector2 = (player.global_position + Vector2(0, -25) - global_position - fists[facing] * scale.x).abs()
+	if gap.x < 34.0 * scale.x and gap.y < 46.0 * scale.x:
 		player.hurt_from(global_position.x)
 
 
@@ -209,23 +269,25 @@ func _slam() -> void:
 	Sfx.play("thud")
 	get_tree().call_group("main", "add_shake", 9.0)
 	for side in [-1.0, 1.0]:
-		_throw(Vector2(side * 80.0, 0), Vector2(side * 380.0, 0), "wave")
+		_throw(Vector2(side * 80.0 * scale.x, 0), Vector2(side * 380.0, 0), "wave")
 
 
 func _throw_rock(player: Node2D) -> void:
 	Sfx.play("swing")
-	var from := Vector2(facing * 20.0, -150)
+	var from := Vector2(facing * 20.0, -150) * scale.x
 	# Works out the arc that lands on Wick after one second
 	var way: Vector2 = player.global_position + Vector2(0, -25) - global_position - from
 	_throw(from, Vector2(clampf(way.x, -900.0, 900.0), way.y - 550.0), "rock")
 
 
-func _throw(from: Vector2, speed: Vector2, kind: String) -> void:
+func _throw(from: Vector2, speed: Vector2, kind: String, hang := 0.0) -> void:
 	var splash := Node2D.new()
 	splash.set_script(preload("res://enemies/splash.gd"))
 	splash.position = position + from
 	splash.velocity = speed
 	splash.kind = kind
+	splash.hang = hang
+	splash.color = wave_color
 	splash.z_index = 4
 	get_parent().add_child(splash)
 
@@ -255,7 +317,7 @@ func take_hit(damage: int, direction: Vector2) -> void:
 
 
 func _show_health() -> void:
-	var words := "Golem of Stone is stunned!" if state == "stunned" else "Golem of Stone"
+	var words := boss_name + " is stunned!" if state == "stunned" else boss_name
 	get_tree().call_group("hud", "show_boss", words, maxf(float(health) / max_health, 0.0))
 
 
@@ -264,7 +326,7 @@ func _fall_apart() -> void:
 	get_tree().call_group("main", "enemy_beaten", self)
 	collision_layer = 0
 	Sfx.play("splat")
-	get_tree().call_group("hud", "show_boss", "Golem of Stone", 0.0)
+	get_tree().call_group("hud", "show_boss", boss_name, 0.0)
 	Music.play(get_parent().theme)
 	get_tree().call_group("main", "add_shake", 14.0)
 	get_tree().call_group("main", "finish", "boss")
@@ -352,11 +414,30 @@ func _move_body(delta: float) -> void:
 			want_crouch = 1.25
 			want_droop = 17.0
 			want_lean = facing * 9.0 + sin(time * 3.0) * 4.0
+		"roar":
+			front = Vector2(facing * 92.0, -96)
+			back = Vector2(-facing * 92.0, -96)
+			want_lean = -facing * 9.0
+			want_droop = -9.0
+			quick = 8.0
 		"rest":
 			front.y += 6.0
 			back.y += 6.0
 			want_crouch = 0.25
 			quick = 5.0
+	var other := _other_pose(front, back)
+	if not other.is_empty():
+		front = other.front
+		back = other.back
+		want_lean = other.lean
+		want_crouch = other.crouch
+		quick = other.quick
+	var want_jaw := 0.0
+	if state == "roar":
+		want_jaw = 1.0 + sin(time * 40.0) * 0.12
+	elif state in ["punch_out", "pound_up", "leap", "call", "charge"]:
+		want_jaw = 0.55
+	jaw = lerpf(jaw, want_jaw, 1.0 - exp(-14.0 * delta))
 	var ease_by := 1.0 - exp(-quick * delta)
 	fists[facing] = fists[facing].lerp(front, ease_by)
 	fists[-facing] = fists[-facing].lerp(back, ease_by)
@@ -365,9 +446,13 @@ func _move_body(delta: float) -> void:
 	droop = lerpf(droop, want_droop, 1.0 - exp(-8.0 * delta))
 
 
+func _other_pose(_front: Vector2, _back: Vector2) -> Dictionary:
+	return {}
+
+
 func _draw() -> void:
 	var stunned := state == "stunned"
-	var water := Color(1.0, 0.45, 0.35) if _is_angry() else Color(0.4, 0.88, 1.0)
+	var water := angry_color if _is_angry() else calm_color
 	if state == "asleep" or stunned:
 		water = water.darkened(0.5)
 	var breath := sin(time * (6.0 if stunned else 2.5)) * 1.5
@@ -381,6 +466,9 @@ func _draw() -> void:
 		var step := sin(steps + (PI if side > 0.0 else 0.0)) if walking else 0.0
 		var foot := Vector2(side * (27.0 + crouch * 9.0) + step * 9.0 * facing, -15.0 - maxf(cos(steps + (PI if side > 0.0 else 0.0)), 0.0) * (11.0 if walking else 0.0))
 		_rock(foot, Vector2(38, 32), 3 + int(side), 0.82)
+
+	if crumble < 0.1:
+		_spikes(chest)
 
 	# The far arm goes behind the body
 	_arm(-facing, chest, water)
@@ -411,8 +499,8 @@ func _draw() -> void:
 
 	if near_pile:
 		var font := ThemeDB.fallback_font
-		draw_string_outline(font, Vector2(-150, -90), "Press E to fight the golem again", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, 6, Color(0.1, 0.06, 0.1))
-		draw_string(font, Vector2(-150, -90), "Press E to fight the golem again", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color(1, 0.95, 0.82))
+		draw_string_outline(font, Vector2(-150, -105), "Press E to fight the golem again", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, 6, Color(0.1, 0.06, 0.1))
+		draw_string(font, Vector2(-150, -105), "Press E to fight the golem again", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color(1, 0.95, 0.82))
 
 	if stunned and not dead:
 		# Drops of water circle its head
@@ -429,11 +517,15 @@ func _head(head: Vector2, water: Color) -> void:
 			var stub := 11.0 + fmod(i * 7.0, 9.0)
 			draw_rect(Rect2(head.x + x - 4, head.y - 14 - stub, 8, stub + 4), Color(0.75, 0.68, 0.62))
 			draw_line(Vector2(head.x + x, head.y - 14 - stub), Vector2(head.x + x + 2, head.y - 20 - stub), Color(0.1, 0.08, 0.1), 2.0)
-	_rock(head, Vector2(52, 36), 20, 1.12)
+	if crumble < 0.1:
+		_horns(head)
+		_jaw(head, water)
+	_rock(head, Vector2(56, 34), 20, 1.12)
 	if crumble >= 0.1:
 		return
 	var brow := head + Vector2(facing * 6.0, -3)
-	draw_rect(Rect2(brow.x - 19, brow.y - 5, 38, 11), Color(0.07, 0.07, 0.13))
+	draw_colored_polygon(PackedVector2Array([brow + Vector2(-22, -8), brow + Vector2(0, -2), brow + Vector2(22, -8),
+		brow + Vector2(20, 7), brow + Vector2(-20, 7)]), Color(0.04, 0.03, 0.07))
 	for x in [-10.0, 10.0]:
 		var eye := brow + Vector2(x, 0.5)
 		if state == "asleep":
@@ -442,8 +534,51 @@ func _head(head: Vector2, water: Color) -> void:
 			draw_line(eye + Vector2(-4, -4), eye + Vector2(4, 4), Color.WHITE, 2.0)
 			draw_line(eye + Vector2(-4, 4), eye + Vector2(4, -4), Color.WHITE, 2.0)
 		else:
-			draw_circle(eye, 4.5, water)
-			draw_circle(eye + Vector2(facing, 0), 2.0, Color.WHITE)
+			# Narrow burning eyes, slanting down to the middle
+			var out := signf(x)
+			draw_circle(eye, 9.0, Color(water, 0.22))
+			draw_colored_polygon(PackedVector2Array([eye + Vector2(out * 8, -5), eye + Vector2(out * 6, 3.5), eye + Vector2(-out * 6, 3.5)]), water)
+			draw_circle(eye + Vector2(facing + out, 0.8), 1.8, Color.WHITE)
+			if _is_angry():
+				# Fire trails up from the eyes
+				for i in 3:
+					var rise := fmod(time * 1.8 + i / 3.0, 1.0)
+					draw_circle(eye + Vector2(out * (7.0 + rise * 7.0) - lean * rise * 0.5, -5.0 - rise * 20.0), 3.2 * (1.0 - rise), Color(water, 0.8 - rise * 0.7))
+
+
+## Two big horns that curl up.
+func _horns(head: Vector2) -> void:
+	for side in [-1.0, 1.0]:
+		var root := head + Vector2(side * 22.0, -8)
+		var bend := head + Vector2(side * 43.0, -20)
+		var tip := head + Vector2(side * 40.0, -47)
+		var dark := stone_color.darkened(0.55).lerp(Color.WHITE, flash)
+		draw_colored_polygon(PackedVector2Array([root + Vector2(0, -8), bend + Vector2(-side * 5, -7), tip, bend + Vector2(side * 5, 4), root + Vector2(0, 9)]), dark)
+		draw_polyline(PackedVector2Array([root + Vector2(0, -6), bend + Vector2(-side * 4, -6), tip]), stone_color.lightened(0.25), 2.0)
+
+
+## A jaw full of stone teeth, with the glow inside showing when it opens.
+func _jaw(head: Vector2, water: Color) -> void:
+	var open := jaw * 17.0
+	var middle := head + Vector2(facing * 5.0, 13)
+	if open > 1.5:
+		draw_rect(Rect2(middle.x - 17, middle.y - 4, 34, open + 6), Color(0.05, 0.02, 0.05))
+		draw_circle(middle + Vector2(0, open * 0.45), minf(open * 0.7, 11.0), Color(water, 0.75))
+	_rock(middle + Vector2(0, open + 7), Vector2(44, 17), 21, 0.8)
+	for i in 5:
+		var x := (i - 2) * 7.5
+		var low := middle + Vector2(x, open + 2)
+		draw_colored_polygon(PackedVector2Array([low + Vector2(-3.4, 1), low + Vector2(0, -8), low + Vector2(3.4, 1)]), Color(0.82, 0.8, 0.76))
+
+
+## Jagged spikes of rock on its back and shoulders.
+func _spikes(chest: Vector2) -> void:
+	for spike in [[-50.0, -20.0, -80.0, -60.0], [-32.0, -26.0, -46.0, -76.0], [32.0, -26.0, 46.0, -76.0], [50.0, -20.0, 80.0, -60.0]]:
+		var root := chest + Vector2(spike[0], spike[1])
+		var tip := chest + Vector2(spike[2], spike[3])
+		var side := (tip - root).normalized().orthogonal() * 12.0
+		draw_colored_polygon(PackedVector2Array([root + side, tip, root - side]), stone_color.darkened(0.5).lerp(Color.WHITE, flash))
+		draw_colored_polygon(PackedVector2Array([root + side * 0.6, tip.lerp(root, 0.1), root - side * 0.1]), stone_color.lightened(0.08).lerp(Color.WHITE, flash))
 
 
 ## An arm bends at the elbow between the shoulder and wherever the fist is.
@@ -455,7 +590,12 @@ func _arm(side: float, chest: Vector2, water: Color) -> void:
 		draw_polyline(PackedVector2Array([shoulder, elbow, fist]), water.darkened(0.25), 12.0)
 	_rock(elbow, Vector2(27, 26), 30 + int(side), 0.88)
 	_rock(shoulder, Vector2(40, 34), 40 + int(side), 1.06)
-	_rock(fist, Vector2(42, 37), 50 + int(side), 1.0)
+	_rock(fist, Vector2(46, 41), 50 + int(side), 1.0)
+	if crumble < 0.1:
+		# Claws of sharp stone
+		for i in 3:
+			var root := fist + Vector2(side * 10.0 + (i - 1) * 11.0, 13)
+			draw_colored_polygon(PackedVector2Array([root + Vector2(-5, 0), root + Vector2(side * 3.0, 15), root + Vector2(5, 0)]), stone_color.darkened(0.45).lerp(Color.WHITE, flash))
 
 
 ## One lumpy boulder: a dark edge, a face, a sunlit top and a patch of moss.
@@ -479,7 +619,7 @@ func _rock(middle: Vector2, size: Vector2, looks: int, bright: float) -> void:
 		edge.append(middle + (corner * 1.0).rotated(turn))
 		face.append(middle + (corner * 0.88).rotated(turn))
 		top.append(middle + (Vector2(corner.x * 0.7, corner.y * 0.32 - size.y * 0.2)).rotated(turn))
-	var stone := Color(0.42 * bright, 0.45 * bright, 0.56 * bright)
+	var stone := Color(stone_color.r * bright, stone_color.g * bright, stone_color.b * bright)
 	draw_colored_polygon(edge, stone.darkened(0.5).lerp(Color.WHITE, flash))
 	draw_colored_polygon(face, stone.lerp(Color.WHITE, flash))
 	draw_colored_polygon(top, stone.lightened(0.2).lerp(Color.WHITE, flash))
@@ -496,6 +636,6 @@ func _rock(middle: Vector2, size: Vector2, looks: int, bright: float) -> void:
 		var moss := middle + Vector2(-size.x * 0.22, -size.y * 0.36).rotated(turn)
 		for i in 3:
 			var tuft := moss + Vector2(i * size.x * 0.12, (i % 2) * 3.0)
-			draw_circle(tuft, size.y * 0.1, Color(0.3, 0.56, 0.42).lerp(Color.WHITE, flash))
+			draw_circle(tuft, size.y * 0.1, Color(0.22, 0.42, 0.33).lerp(Color.WHITE, flash))
 			draw_line(tuft, tuft + Vector2(0, size.y * (0.16 + i * 0.05)), Color(0.24, 0.46, 0.36), 2.0)
 			draw_circle(tuft - Vector2(1, 2), size.y * 0.05, Color(0.5, 0.75, 0.52))

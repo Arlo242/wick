@@ -31,6 +31,7 @@ var time := 0.0
 
 
 func _ready() -> void:
+	add_to_group("zappable")
 	time = position.x
 	home_x = position.x
 	var player := get_tree().get_first_node_in_group("player")

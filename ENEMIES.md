@@ -12,11 +12,12 @@ Every enemy in Wick and its numbers. A new enemy gets a new row here.
 | Jelly | Can't be beaten | Only bobs | 0 | Stings if you touch it | Hold down and swing to bounce on it |
 | Candle keeper | 8 | 85 | 12 | Swings a fire net, or throws it | Hidden. Gives you one more flame |
 | Mother Moth | 12 | 175 | 10 | Flies at your flame, and a purple orb circles her | Last wave in the Moth Nest. The orb rushes to the top if you get above her, so hit her from the side. Winning there pays 20 more beads |
-| **Golem of Stone** | 24 | 120 | 25 | Punch, ground slam, rock throw, and a leap below half health | 7 damage stuns it for 2.6 seconds. Gives you Flare. A rematch pays 12 |
+| **Golem of Stone** | 24 | 120 | 25 | Punch, ground slam and rock throw. Below half health it also leaps, and roars rocks down from the roof | 7 damage stuns it for 2.6 seconds. Gives you Flare. A rematch pays 12 |
+| **Thunder Golem** | 40 | 130 | 40 | Punch, ground slam, lightning bolts, and a charge across the room. Below half health it also leaps and roars more lightning | The ground glows where a bolt will hit. 10 damage stuns it for 2.2 seconds. Drops the Storm Staff, and guards the shaman who teaches Fire Breath. A rematch pays 20 |
 
-- **Health** is how many swings it takes with a plain match or a side weapon. The Blue-Hot Match does 2 damage a swing, so about half as many. Flare does 3 damage.
+- **Health** is how many swings it takes with a plain match or a side weapon. The Blue-Hot Match does 2 damage a swing, so about half as many. The Storm Staff does 1, plus a zap of 2 on every third hit. Flare does 3 damage, and Fire Breath about 4 a second.
 - **Speed** is in pixels per second. Wick runs at 330.
 - **Beads** are for the first time you beat it. If the same one comes back, it pays half.
 - **Damage:** every hit from any enemy costs Wick one flame.
 
-To change a number, open the enemy's file in `enemies/` (Mother Moth is in `rooms/room_12.tscn`, and the golem's file is `old_puddle.gd`).
+To change a number, open the enemy's file in `enemies/` (Mother Moth is in `rooms/room_12.tscn`, and the Golem of Stone's file is `old_puddle.gd`, and `thunder_golem.gd` builds on it).
