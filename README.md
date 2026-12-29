@@ -22,8 +22,8 @@ Or open Godot, click **Import**, choose `project.godot` in this folder, then pre
 | Double jump (won from the moths) | Jump again in the air |
 | Map (fills in as you explore) | M or Tab |
 | Put a torch pin on the map, or take it out | X or click, while the map is open |
-| Pause, and change the volume | Esc, then the arrow keys |
-| Start again (erases your save) | Esc, then R twice |
+| Pause, volume and all the keys | Esc |
+| Start again (erases your save) | Esc, then **Start again** |
 
 Lit lanterns are the only places that save the game. Resting at one also fills
 your flames. If you run out of flames, you wake up at the last lantern you used.

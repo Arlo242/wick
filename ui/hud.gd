@@ -1,15 +1,13 @@
 extends CanvasLayer
-## Everything drawn on top of the game: flames, room names, messages, the map.
+## Everything drawn on top of the game: flames, room names, messages, the map,
+## and the pause screen.
 
 @onready var black: ColorRect = $Black
 @onready var title_label: Label = $Title
 @onready var ending: Label = $Ending
-@onready var paused: ColorRect = $Paused
 var title_tween: Tween
 var message_tween: Tween
 var game_finished := false
-var sure_about_restart := false
-@onready var pause_words: String = $Paused/Text.text
 
 
 func _ready() -> void:
@@ -17,49 +15,11 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if $Talk.use_input(event) or $Map.use_input(event):
+	if $Talk.use_input(event) or $Map.use_input(event) or $Paused.use_input(event):
 		return
-	if event.is_action_pressed("pause"):
-		get_tree().paused = not get_tree().paused
-		paused.visible = get_tree().paused
-		sure_about_restart = false
-		$Paused/Text.text = pause_words
-		_show_volume()
-	elif paused.visible and not sure_about_restart and _change_volume(event):
-		_show_volume()
-	# R only works while paused or at the end, so it can't be pressed by accident.
-	elif event.is_action_pressed("restart") and (get_tree().paused or game_finished):
-		if not game_finished and not sure_about_restart:
-			sure_about_restart = true
-			$Paused/Volume.hide()
-			$Paused/Text.text = "START AGAIN?\n\nThis erases your saved game.\n\nR: yes, start from the beginning\nEsc: no, keep playing"
-			return
-		get_tree().paused = false
-		paused.hide()
+	# At the end, R starts the game again. While playing, use the pause screen.
+	if game_finished and event.is_action_pressed("restart"):
 		get_parent().restart()
-
-
-## While paused: left and right for the music, up and down for the sounds.
-func _change_volume(event: InputEvent) -> bool:
-	for key in [["move_left", -1], ["move_right", 1]]:
-		if event.is_action_pressed(key[0]):
-			Music.change_music_volume(key[1])
-			return true
-	for key in [["aim_down", -1], ["aim_up", 1]]:
-		if event.is_action_pressed(key[0]):
-			Music.change_sound_volume(key[1])
-			Sfx.play("clink")
-			return true
-	return false
-
-
-func _show_volume() -> void:
-	$Paused/Volume.show()
-	$Paused/Volume.text = "Music (left / right):  %s\nSounds (up / down):  %s" % [_dots(Music.music_volume), _dots(Music.sound_volume)]
-
-
-func _dots(volume: int) -> String:
-	return "●".repeat(volume) + "○".repeat(10 - volume)
 
 
 func show_health(health: int, max_health: int) -> void:

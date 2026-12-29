@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://ui/beads.gd" id="4"]
 [ext_resource type="Script" path="res://ui/talk.gd" id="5"]
 [ext_resource type="Script" path="res://ui/map.gd" id="6"]
+[ext_resource type="Script" path="res://ui/pause.gd" id="7"]
 
 [node name="HUD" type="CanvasLayer"]
 process_mode = 3
@@ -137,31 +138,6 @@ visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.02, 0.02, 0.05, 0.8)
-
-[node name="Text" type="Label" parent="Paused"]
-offset_top = 40.0
-offset_right = 1280.0
-offset_bottom = 590.0
-theme_override_font_sizes/font_size = 28
-text = "PAUSED
-
-Move: arrow keys or A / D
-Jump: Space or Z
-Swing: X, J or left mouse button
-Dash: V, K or right mouse button (once you find it)
-Flare: E, L or B (a gift from the boss, uses 3 embers)
-Heal: hold F or C (uses 3 embers)
-Talk to someone, or rest and save at a lit lantern: E or Enter
-Hold up or down while swinging to aim
-Map: M
-Esc: keep playing      R: start again"
-horizontal_alignment = 1
-
-[node name="Volume" type="Label" parent="Paused"]
-offset_top = 610.0
-offset_right = 1280.0
-offset_bottom = 700.0
-theme_override_colors/font_color = Color(1, 0.8, 0.45, 1)
-theme_override_font_sizes/font_size = 24
-horizontal_alignment = 1
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.05, 0.75)
+script = ExtResource("7")
